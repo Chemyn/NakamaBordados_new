@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Nakama Hero Manager
- * Description: Editor del video/imagen del "hero" que se muestra en la portada (y opcionalmente por página). Expone la configuración vía REST para el frontend Next.js.
- * Version: 1.0
+ * Description: Configura el video o carrusel de la portada y los fondos por página. Expone la configuración vía REST para el frontend Next.js.
+ * Version: 1.1
  * Author: Nakama
  */
 
@@ -27,6 +27,8 @@ function nakama_hero_default_config() {
     return array(
         // Portada (homepage) — video full-bleed, height 90vh.
         'home' => array(
+            'mode' => 'video',
+            'slides' => array(),
             'webm' => 'https://nakamabordados.com/wp-content/uploads/2026/01/banner2.webm',
             'mp4'  => 'https://nakamabordados.com/wp-content/uploads/2026/01/banner2.mp4',
             'url'  => '', // Fallback de URL plana (opcional).
@@ -106,7 +108,18 @@ add_action( 'rest_api_init', function () {
  * @return WP_REST_Response
  */
 function nakama_hero_rest_get() {
-    $response_obj = rest_ensure_response( nakama_hero_get_config() );
+    $config = nakama_hero_get_config();
+    $slides = 'carousel' === $config['home']['mode']
+        ? nakama_hero_slide_images( $config['home']['slides'] )
+        : array();
+    $config['home']['slides'] = array_map( function ( $slide ) {
+        return array(
+            'image' => $slide['image'],
+            'mobile_image' => $slide['mobile_image'],
+        );
+    }, $slides );
+
+    $response_obj = rest_ensure_response( $config );
     // Permitir consulta desde el entorno Next.js (local o cualquier origen).
     $response_obj->header( 'Access-Control-Allow-Origin', '*' );
     $response_obj->header( 'Access-Control-Allow-Methods', 'GET' );
@@ -154,8 +167,20 @@ function nakama_hero_handle_save() {
         wp_die( esc_html__( 'No tienes permisos para hacer esto.', 'nakama' ) );
     }
 
+    $mode = isset( $_POST['home_mode'] ) && 'carousel' === $_POST['home_mode'] ? 'carousel' : 'video';
+    $slides = isset( $_POST['home_slides'] ) && is_array( $_POST['home_slides'] )
+        ? nakama_hero_slide_images( wp_unslash( $_POST['home_slides'] ) )
+        : array();
+
     $config = array(
         'home' => array(
+            'mode' => $mode,
+            'slides' => array_map( function ( $slide ) {
+                return array(
+                    'image_id' => $slide['image_id'],
+                    'mobile_image_id' => $slide['mobile_image_id'],
+                );
+            }, $slides ),
             'webm' => isset( $_POST['home_webm'] ) ? esc_url_raw( wp_unslash( $_POST['home_webm'] ) ) : '',
             'mp4'  => isset( $_POST['home_mp4'] ) ? esc_url_raw( wp_unslash( $_POST['home_mp4'] ) ) : '',
             'url'  => isset( $_POST['home_url'] ) ? esc_url_raw( wp_unslash( $_POST['home_url'] ) ) : '',
@@ -177,9 +202,70 @@ function nakama_hero_handle_save() {
         );
     }
 
+    if ( 'carousel' === $mode && empty( $slides ) ) {
+        add_settings_error( 'nakama_hero', 'empty_carousel', __( 'Agrega al menos una imagen para activar el carrusel y vuelve a guardar la configuración.', 'nakama' ) );
+        return $config;
+    }
+
     update_option( NAKAMA_HERO_OPTION, wp_json_encode( $config ) );
 
     add_settings_error( 'nakama_hero', 'saved', esc_html__( 'Configuración del hero guardada.', 'nakama' ), 'updated' );
+}
+
+/**
+ * Resuelve las imágenes en el orden del editor y omite diapositivas eliminadas.
+ */
+function nakama_hero_slide_images( $rows ) {
+    $slides = array();
+    foreach ( (array) $rows as $row ) {
+        if ( ! is_array( $row ) ) {
+            continue;
+        }
+        $image_id = absint( $row['image_id'] ?? 0 );
+        $image = $image_id && wp_attachment_is_image( $image_id ) ? wp_get_attachment_image_url( $image_id, 'full' ) : false;
+        if ( ! $image ) {
+            continue;
+        }
+
+        $mobile_id = absint( $row['mobile_image_id'] ?? 0 );
+        $mobile = $mobile_id && wp_attachment_is_image( $mobile_id ) ? wp_get_attachment_image_url( $mobile_id, 'full' ) : false;
+        $slides[] = array(
+            'image_id' => $image_id,
+            'image' => $image,
+            'mobile_image_id' => $mobile ? $mobile_id : 0,
+            'mobile_image' => $mobile ?: '',
+        );
+    }
+    return $slides;
+}
+
+function nakama_hero_slide_row( $index, $slide = array() ) {
+    ?>
+    <li class="nk-hero-slide-row" style="background:#fff;border:1px solid #c3c4c7;padding:12px;max-width:640px;">
+        <input type="hidden" data-field="image_id" name="home_slides[<?php echo esc_attr( $index ); ?>][image_id]" value="<?php echo esc_attr( $slide['image_id'] ?? '' ); ?>">
+        <input type="hidden" data-field="mobile_image_id" name="home_slides[<?php echo esc_attr( $index ); ?>][mobile_image_id]" value="<?php echo esc_attr( $slide['mobile_image_id'] ?? '' ); ?>">
+        <p style="display:flex;gap:16px;flex-wrap:wrap;">
+            <span>
+                <strong style="display:block;"><?php esc_html_e( 'Imagen principal', 'nakama' ); ?></strong>
+                <img data-preview="image_id" <?php if ( empty( $slide['image'] ) ) : ?>hidden<?php else : ?>src="<?php echo esc_url( $slide['image'] ); ?>"<?php endif; ?> alt="" width="120" height="72" style="object-fit:cover;">
+            </span>
+            <span>
+                <strong style="display:block;"><?php esc_html_e( 'Imagen para móvil', 'nakama' ); ?></strong>
+                <img data-preview="mobile_image_id" <?php if ( empty( $slide['mobile_image'] ) ) : ?>hidden<?php else : ?>src="<?php echo esc_url( $slide['mobile_image'] ); ?>"<?php endif; ?> alt="" width="72" height="72" style="object-fit:cover;">
+                <span data-mobile-default <?php echo empty( $slide['mobile_image'] ) ? '' : 'hidden'; ?>><?php esc_html_e( 'Usa la imagen principal', 'nakama' ); ?></span>
+            </span>
+        </p>
+        <p>
+            <button type="button" class="button" data-slide-action="mobile"><?php esc_html_e( 'Elegir imagen móvil', 'nakama' ); ?></button>
+            <button type="button" class="button" data-slide-action="clear-mobile" <?php echo empty( $slide['mobile_image'] ) ? 'hidden' : ''; ?>><?php esc_html_e( 'Quitar imagen móvil', 'nakama' ); ?></button>
+        </p>
+        <p>
+            <button type="button" class="button" data-slide-action="up"><?php esc_html_e( 'Subir', 'nakama' ); ?></button>
+            <button type="button" class="button" data-slide-action="down"><?php esc_html_e( 'Bajar', 'nakama' ); ?></button>
+            <button type="button" class="button" data-slide-action="remove"><?php esc_html_e( 'Quitar diapositiva', 'nakama' ); ?></button>
+        </p>
+    </li>
+    <?php
 }
 
 /**
@@ -225,29 +311,50 @@ function nakama_hero_render_admin_page() {
         return;
     }
 
-    nakama_hero_handle_save();
-
-    $config = nakama_hero_get_config();
+    $config = nakama_hero_handle_save() ?? nakama_hero_get_config();
+    $slides = nakama_hero_slide_images( $config['home']['slides'] );
     settings_errors( 'nakama_hero' );
     ?>
     <div class="wrap">
         <h1><?php esc_html_e( 'Nakama Hero', 'nakama' ); ?></h1>
-        <p><?php esc_html_e( 'Edita el video que se muestra en el hero de la portada. Los cambios se reflejan en el sitio Next.js a través del endpoint REST público.', 'nakama' ); ?></p>
+        <p><?php esc_html_e( 'Elige el fondo de la portada. Al cambiar de modo, conservas el video y las imágenes guardadas.', 'nakama' ); ?></p>
 
         <form method="post" action="">
             <?php wp_nonce_field( 'nakama_hero_save', 'nakama_hero_nonce' ); ?>
 
             <h2><?php esc_html_e( 'Hero de la Portada (Homepage)', 'nakama' ); ?></h2>
-            <div style="background:#f6f7f7;border-left:4px solid #2271b1;padding:12px 16px;margin:0 0 16px;max-width:820px;">
-                <strong><?php esc_html_e( 'Tamaño actual:', 'nakama' ); ?></strong>
-                <?php esc_html_e( 'video full-bleed (ancho 100%), alto 90vh, recortado con object-fit: cover y opacidad 0.7. Sube un video horizontal de alta resolución para mejores resultados.', 'nakama' ); ?>
+            <p>
+                <label for="nk-hero-mode"><?php esc_html_e( 'Fondo de la portada', 'nakama' ); ?></label>
+                <select id="nk-hero-mode" name="home_mode">
+                    <option value="video" <?php selected( $config['home']['mode'], 'video' ); ?>><?php esc_html_e( 'Video', 'nakama' ); ?></option>
+                    <option value="carousel" <?php selected( $config['home']['mode'], 'carousel' ); ?>><?php esc_html_e( 'Carrusel de imágenes', 'nakama' ); ?></option>
+                </select>
+            </p>
+            <div id="nk-hero-video-panel">
+                <div style="background:#f6f7f7;border-left:4px solid #2271b1;padding:12px 16px;margin:0 0 16px;max-width:820px;">
+                    <strong><?php esc_html_e( 'Tamaño actual:', 'nakama' ); ?></strong>
+                    <?php esc_html_e( 'video full-bleed (ancho 100%), alto 90vh, recortado con object-fit: cover y opacidad 0.7. Sube un video horizontal de alta resolución para mejores resultados.', 'nakama' ); ?>
+                </div>
+
+                <?php
+                nakama_hero_media_field( 'home_webm', $config['home']['webm'], __( 'Video .webm (recomendado, más ligero)', 'nakama' ), 'video' );
+                nakama_hero_media_field( 'home_mp4', $config['home']['mp4'], __( 'Video .mp4 (respaldo de compatibilidad)', 'nakama' ), 'video' );
+                nakama_hero_media_field( 'home_url', $config['home']['url'], __( 'URL plana (fallback opcional, cualquier formato)', 'nakama' ), 'video' );
+                ?>
             </div>
 
-            <?php
-            nakama_hero_media_field( 'home_webm', $config['home']['webm'], __( 'Video .webm (recomendado, más ligero)', 'nakama' ), 'video' );
-            nakama_hero_media_field( 'home_mp4', $config['home']['mp4'], __( 'Video .mp4 (respaldo de compatibilidad)', 'nakama' ), 'video' );
-            nakama_hero_media_field( 'home_url', $config['home']['url'], __( 'URL plana (fallback opcional, cualquier formato)', 'nakama' ), 'video' );
-            ?>
+            <div id="nk-hero-carousel-panel">
+                <p><?php esc_html_e( 'Las imágenes aparecen en el orden de la lista. Puedes elegir una versión para móvil en cada diapositiva.', 'nakama' ); ?></p>
+                <button type="button" id="nk-hero-add-slides" class="button"><?php esc_html_e( 'Añadir imágenes', 'nakama' ); ?></button>
+                <ol id="nk-hero-slides" style="padding-inline-start:24px;">
+                    <?php foreach ( $slides as $index => $slide ) : ?>
+                        <?php nakama_hero_slide_row( $index, $slide ); ?>
+                    <?php endforeach; ?>
+                </ol>
+                <template id="nk-hero-slide-template">
+                    <?php nakama_hero_slide_row( 0 ); ?>
+                </template>
+            </div>
 
             <hr style="margin:32px 0;" />
 
@@ -292,32 +399,125 @@ function nakama_hero_render_admin_page() {
         </p>
     </div>
 
+    <style>
+        #nk-hero-slides [hidden] { display: none !important; }
+        #nk-hero-slides button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+    </style>
     <script>
     ( function () {
+        function pickMedia( type, multiple, onSelect ) {
+            if ( ! window.wp || ! window.wp.media ) {
+                return;
+            }
+            var frame = wp.media( {
+                title: multiple ? 'Selecciona o sube imágenes' : 'Selecciona o sube un archivo',
+                button: { text: multiple ? 'Añadir imágenes' : 'Usar este archivo' },
+                library: { type: type },
+                multiple: multiple ? 'add' : false
+            } );
+            frame.on( 'select', function () {
+                onSelect( frame.state().get( 'selection' ).toJSON() );
+            } );
+            frame.open();
+        }
+
         document.querySelectorAll( '.nk-hero-media-btn' ).forEach( function ( btn ) {
-            btn.addEventListener( 'click', function ( e ) {
-                e.preventDefault();
-                var targetId = btn.getAttribute( 'data-target' );
-                var type = btn.getAttribute( 'data-type' ) || 'video';
-                var input = document.getElementById( targetId );
-                if ( ! window.wp || ! window.wp.media ) {
-                    return;
-                }
-                var frame = wp.media( {
-                    title: 'Selecciona o sube un archivo',
-                    button: { text: 'Usar este archivo' },
-                    library: { type: type },
-                    multiple: false
-                } );
-                frame.on( 'select', function () {
-                    var attachment = frame.state().get( 'selection' ).first().toJSON();
+            btn.addEventListener( 'click', function () {
+                var input = document.getElementById( btn.dataset.target );
+                pickMedia( btn.dataset.type || 'video', false, function ( attachments ) {
+                    var attachment = attachments[0];
                     if ( input && attachment && attachment.url ) {
                         input.value = attachment.url;
                     }
                 } );
-                frame.open();
             } );
         } );
+
+        var mode = document.getElementById( 'nk-hero-mode' );
+        var videoPanel = document.getElementById( 'nk-hero-video-panel' );
+        var carouselPanel = document.getElementById( 'nk-hero-carousel-panel' );
+        var list = document.getElementById( 'nk-hero-slides' );
+        var template = document.getElementById( 'nk-hero-slide-template' );
+        var addButton = document.getElementById( 'nk-hero-add-slides' );
+
+        function showSelectedMode() {
+            videoPanel.hidden = mode.value !== 'video';
+            carouselPanel.hidden = mode.value !== 'carousel';
+            videoPanel.querySelectorAll( '.nk-hero-url' ).forEach( function ( field ) {
+                field.type = videoPanel.hidden ? 'text' : 'url';
+            } );
+        }
+
+        function updateOrder() {
+            Array.from( list.children ).forEach( function ( row, index ) {
+                row.querySelectorAll( '[data-field]' ).forEach( function ( field ) {
+                    field.name = 'home_slides[' + index + '][' + field.dataset.field + ']';
+                } );
+                row.querySelector( '[data-slide-action="up"]' ).setAttribute( 'aria-disabled', index === 0 );
+                row.querySelector( '[data-slide-action="down"]' ).setAttribute( 'aria-disabled', index === list.children.length - 1 );
+            } );
+        }
+
+        function setImage( row, field, attachment ) {
+            var preview = row.querySelector( '[data-preview="' + field + '"]' );
+            row.querySelector( '[data-field="' + field + '"]' ).value = attachment ? attachment.id : '';
+            preview.hidden = ! attachment;
+            if ( attachment ) {
+                preview.src = attachment.url;
+            } else {
+                preview.removeAttribute( 'src' );
+            }
+            if ( field === 'mobile_image_id' ) {
+                row.querySelector( '[data-mobile-default]' ).hidden = Boolean( attachment );
+                row.querySelector( '[data-slide-action="clear-mobile"]' ).hidden = ! attachment;
+            }
+        }
+
+        addButton.addEventListener( 'click', function () {
+            pickMedia( 'image', true, function ( attachments ) {
+                attachments.forEach( function ( attachment ) {
+                    var row = template.content.firstElementChild.cloneNode( true );
+                    setImage( row, 'image_id', attachment );
+                    list.appendChild( row );
+                } );
+                updateOrder();
+            } );
+        } );
+
+        list.addEventListener( 'click', function ( event ) {
+            var button = event.target.closest( '[data-slide-action]' );
+            if ( ! button || button.getAttribute( 'aria-disabled' ) === 'true' ) {
+                return;
+            }
+            var row = button.closest( '.nk-hero-slide-row' );
+            var action = button.dataset.slideAction;
+            if ( action === 'mobile' ) {
+                pickMedia( 'image', false, function ( attachments ) {
+                    if ( attachments[0] ) {
+                        setImage( row, 'mobile_image_id', attachments[0] );
+                    }
+                } );
+            } else if ( action === 'clear-mobile' ) {
+                setImage( row, 'mobile_image_id', null );
+                row.querySelector( '[data-slide-action="mobile"]' ).focus();
+            } else if ( action === 'remove' ) {
+                var neighbor = row.nextElementSibling || row.previousElementSibling;
+                row.remove();
+                ( neighbor ? neighbor.querySelector( '[data-slide-action="remove"]' ) : addButton ).focus();
+            } else {
+                if ( action === 'up' ) {
+                    row.previousElementSibling.before( row );
+                } else {
+                    row.nextElementSibling.after( row );
+                }
+                button.focus();
+            }
+            updateOrder();
+        } );
+
+        mode.addEventListener( 'change', showSelectedMode );
+        showSelectedMode();
+        updateOrder();
     } )();
     </script>
     <?php

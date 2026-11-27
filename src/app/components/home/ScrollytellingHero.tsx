@@ -1,90 +1,54 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import Link from 'next/link';
+import HomeHeroCarousel, { type HeroSlide } from './HomeHeroCarousel';
+import styles from './ScrollytellingHero.module.css';
 
-interface HeroSources {
+interface HeroVideoSources {
+  mode: 'video';
   webm?: string;
   mp4?: string;
-  /** Override global (all_pages) del Nakama Hero Manager */
+  url?: string;
   video?: string;
   image?: string;
 }
 
-// Current hardcoded defaults — used if no prop is supplied.
+export type HomeHeroMedia = HeroVideoSources | { mode: 'carousel'; slides: HeroSlide[] };
+
 const DEFAULT_WEBM = 'https://nakamabordados.com/wp-content/uploads/2026/01/banner2.webm';
 const DEFAULT_MP4 = 'https://nakamabordados.com/wp-content/uploads/2026/01/banner2.mp4';
 
-export default function ScrollytellingHero({ heroSources }: { heroSources?: HeroSources }) {
-  const { t } = useLanguage();
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Precedencia (igual que HeroBackground): video propio del home >
-  // override global (all_pages) > defaults. No se renderizan <source> vacíos.
+function VideoBackground({ media }: { media: HeroVideoSources }) {
   const sources: { src: string; type?: string }[] = [];
-  let bgImage = '';
-  if (heroSources?.webm || heroSources?.mp4) {
-    if (heroSources.webm) sources.push({ src: heroSources.webm, type: 'video/webm' });
-    if (heroSources.mp4) sources.push({ src: heroSources.mp4, type: 'video/mp4' });
-  } else if (heroSources?.video) {
-    sources.push({ src: heroSources.video });
-  } else if (heroSources?.image) {
-    bgImage = heroSources.image;
+  if (media.webm || media.mp4 || media.url) {
+    if (media.webm) sources.push({ src: media.webm, type: 'video/webm' });
+    if (media.mp4) sources.push({ src: media.mp4, type: 'video/mp4' });
+    else if (media.url) sources.push({ src: media.url });
+  } else if (media.video) {
+    sources.push({ src: media.video });
+  } else if (media.image) {
+    return <div aria-hidden="true" className={styles.image} style={{ backgroundImage: `url(${media.image})` }} />;
   } else {
     sources.push({ src: DEFAULT_WEBM, type: 'video/webm' });
     sources.push({ src: DEFAULT_MP4, type: 'video/mp4' });
   }
-  // key: fuerza el remount del <video> cuando cambian las fuentes; sin esto el
-  // navegador sigue reproduciendo el video anterior (React no llama a load()).
-  const videoKey = sources.map(s => s.src).join('|');
 
   return (
-    <section className="nk-video-hero" style={{ position: 'relative', width: '100%', height: '90vh', overflow: 'hidden', background: '#000' }}>
-      {bgImage ? (
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `url(${bgImage})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            zIndex: 0,
-            opacity: 0.7
-          }}
-        />
-      ) : (
-      <video
-        key={videoKey}
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="nk-hero-video"
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: 'translate(-50%, -50%)',
-          zIndex: 0,
-          opacity: 0.7
-        }}
-      >
-        {sources.map(s => (
-          <source key={s.src} src={s.src} type={s.type} />
-        ))}
-      </video>
-      )}
+    <video key={sources.map(source => source.src).join('|')} autoPlay muted loop playsInline className={`nk-hero-video ${styles.video}`}>
+      {sources.map((source, index) => <source key={index} src={source.src} type={source.type} />)}
+    </video>
+  );
+}
 
-      {/* Overlay Gradient */}
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 40%, rgba(0,0,0,0.8) 100%)', zIndex: 1 }}></div>
+export default function ScrollytellingHero({ heroSources }: { heroSources?: HomeHeroMedia }) {
+  const { t } = useLanguage();
 
-      <div className="nk-container" style={{ position: 'relative', zIndex: 2, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+  const overlay = (
+    <>
+      <div className={styles.gradient} aria-hidden="true" />
+      <div className={`nk-container ${styles.content}`}>
         <div style={{ textAlign: 'center', maxWidth: '800px' }}>
           <span className="nk-store-hero-badge" style={{ background: 'var(--nk-primary)', color: 'white', border: 'none', marginBottom: '20px' }}>
             {t('hero.scrolly.badge')}
@@ -114,18 +78,20 @@ export default function ScrollytellingHero({ heroSources }: { heroSources?: Hero
         </div>
       </div>
 
-      {/* Scroll Indicator */}
-      <div style={{ position: 'absolute', bottom: '30px', left: '50%', transform: 'translateX(-50%)', zIndex: 3, animation: 'bounce 2s infinite' }}>
+      <div className={styles.scrollIndicator} aria-hidden="true">
         <span className="material-icons-outlined" style={{ color: '#fff', fontSize: '32px' }}>keyboard_double_arrow_down</span>
       </div>
+    </>
+  );
 
-      <style jsx>{`
-        @keyframes bounce {
-          0%, 20%, 50%, 80%, 100% {transform: translateX(-50%) translateY(0);}
-          40% {transform: translateX(-50%) translateY(-10px);}
-          60% {transform: translateX(-50%) translateY(-5px);}
-        }
-      `}</style>
+  if (heroSources?.mode === 'carousel' && heroSources.slides.length) {
+    return <HomeHeroCarousel slides={heroSources.slides}>{overlay}</HomeHeroCarousel>;
+  }
+
+  return (
+    <section className={`nk-video-hero ${styles.hero}`}>
+      {heroSources && <VideoBackground media={heroSources.mode === 'video' ? heroSources : { mode: 'video' }} />}
+      {overlay}
     </section>
   );
 }

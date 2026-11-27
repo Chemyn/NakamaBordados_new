@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useLanguage } from './context/LanguageContext';
-import ScrollytellingHero from './components/home/ScrollytellingHero';
+import ScrollytellingHero, { type HomeHeroMedia } from './components/home/ScrollytellingHero';
 import { 
   LazyCategorySection, 
   CategoriesExplore, 
@@ -13,23 +12,46 @@ import { Product } from '@/types/product';
 import { fetchProductsSearch } from './data/products';
 import { apiOrigin } from '@/lib/api-host';
 
-interface HeroSources {
-  webm?: string;
-  mp4?: string;
-  /** Override global (all_pages) del Nakama Hero Manager */
-  video?: string;
-  image?: string;
+interface HomeHeroResponse {
+  home?: {
+    mode?: string;
+    webm?: string;
+    mp4?: string;
+    url?: string;
+    slides?: { image?: string; mobile_image?: string }[];
+  };
+  all_pages?: { video?: string; image?: string };
 }
 
-export default function HomeClientPage({ bestSellers: initialBestSellers, heroSources: initialHeroSources }: { bestSellers: Product[]; heroSources?: HeroSources }) {
+function readHeroMedia(data: HomeHeroResponse | null): HomeHeroMedia {
+  const home = data?.home;
+  if (home?.mode === 'carousel' && Array.isArray(home.slides)) {
+    const slides = home.slides.flatMap(slide => {
+      if (!slide || typeof slide.image !== 'string' || !slide.image) return [];
+      const mobileImage = typeof slide.mobile_image === 'string' ? slide.mobile_image : undefined;
+      return [{ image: slide.image, mobileImage }];
+    });
+    if (slides.length) return { mode: 'carousel', slides };
+  }
+  return {
+    mode: 'video',
+    webm: home?.webm,
+    mp4: home?.mp4,
+    url: home?.url,
+    video: data?.all_pages?.video,
+    image: data?.all_pages?.image,
+  };
+}
+
+export default function HomeClientPage({ bestSellers: initialBestSellers, heroSources: initialHeroSources }: { bestSellers: Product[]; heroSources?: HomeHeroMedia }) {
   const { t } = useLanguage();
   const [bestSellers, setBestSellers] = React.useState<Product[]>(initialBestSellers || []);
-  const [heroSources, setHeroSources] = React.useState<HeroSources | undefined>(initialHeroSources);
+  const [heroSources, setHeroSources] = React.useState<HomeHeroMedia | undefined>(initialHeroSources);
 
   React.useEffect(() => {
     // Cargar Best Sellers si vinieron vacíos (en dev o primera carga estática):
     // los 20 productos con más ventas reales (contador total_sales), no una categoría.
-    if (!bestSellers || bestSellers.length === 0) {
+    if (!initialBestSellers?.length) {
       fetchProductsSearch({ orderby: 'sales', limit: 20 })
         .then(data => {
           if (data && data.products) {
@@ -41,33 +63,33 @@ export default function HomeClientPage({ bestSellers: initialBestSellers, heroSo
         .catch(err => console.error("Error fetching best sellers:", err));
     }
 
-    // Cargar config del hero si no está inicializada (nkcb evita respuestas
-    // cacheadas por LiteSpeed: el video debe reflejar el cambio al instante).
-    if (!heroSources) {
-      fetch((process.env.NEXT_PUBLIC_WP_REST_URL || apiOrigin()) + `/?rest_route=/nakama/v1/hero-config&nkcb=${Date.now()}`)
-        .then(res => {
-          if (res.ok) return res.json();
-          throw new Error('API failed');
-        })
-        .then(data => {
-          if (!data) return;
-          const home = data.home || {};
-          const all = data.all_pages || {};
-          const next: HeroSources = {
-            webm: home.webm || '',
-            mp4: home.mp4 || home.url || '',
-            // Override global: aplica cuando el home no tiene video propio
-            // (misma precedencia que HeroBackground: específico > all_pages).
-            video: all.video || '',
-            image: all.image || '',
-          };
-          if (next.webm || next.mp4 || next.video || next.image) {
-            setHeroSources(next);
-          }
-        })
-        .catch(err => console.log("Using default hero config:", err));
-    }
-  }, []);
+  }, [initialBestSellers]);
+
+  React.useEffect(() => {
+    if (initialHeroSources) return;
+    const controller = new AbortController();
+    let mounted = true;
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+
+    // nkcb evita que LiteSpeed sirva el modo anterior después de guardar en WordPress.
+    fetch((process.env.NEXT_PUBLIC_WP_REST_URL || apiOrigin()) + `/?rest_route=/nakama/v1/hero-config&nkcb=${Date.now()}`, {
+      signal: controller.signal,
+    })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (mounted) setHeroSources(readHeroMedia(data));
+      })
+      .catch(() => {
+        if (mounted) setHeroSources({ mode: 'video' });
+      })
+      .finally(() => window.clearTimeout(timeout));
+
+    return () => {
+      mounted = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [initialHeroSources]);
 
   return (
     <div className="nk-home-page">
