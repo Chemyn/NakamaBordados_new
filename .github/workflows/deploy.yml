@@ -28,6 +28,30 @@ jobs:
           NEXT_PUBLIC_BUILD_ID: ${{ github.sha }}
           NEXT_DEPLOYMENT_ID: ${{ github.sha }}
 
+      - name: Preparar la carpeta del plugin de checkout
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          plugins_url="ftp://${FTP_SERVER}/wp-content/plugins/"
+          ftp_list() {
+            curl --silent --show-error --connect-timeout 20 --max-time 60 \
+              --user "${FTP_USERNAME}:${FTP_PASSWORD}" --list-only --output /dev/null "$@"
+          }
+
+          # Comprueba la raíz de WordPress antes de crear la carpeta del plugin.
+          if ! ftp_list "$plugins_url"; then
+            echo "::error::La cuenta FTP no puede acceder a wp-content/plugins en la raíz del despliegue."
+            exit 1
+          fi
+
+          if ! ftp_list --ftp-create-dirs "${plugins_url}nakama-checkout-tools/"; then
+            echo "::error::La cuenta FTP no puede preparar wp-content/plugins/nakama-checkout-tools."
+            exit 1
+          fi
+
       - name: Desplegar hacia cPanel vía FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
