@@ -22,6 +22,7 @@ interface MaintenanceData {
 // Recursos de la página de mantenimiento (mismos que usaba CMP Coming Soon)
 const MAINTENANCE_BG = 'https://nakamabordados.com/wp-content/uploads/2026/07/Fondo-topaz-cgi-4x-1024x1024.png';
 const DEFAULT_MESSAGE = 'Nuestros nakamas están realizando cambios increíbles en el sitio. ¡Volvemos muy pronto!';
+const PUBLIC_CATALOG_PATHS = ['/', '/store', '/ropa-anime'];
 
 // Redes oficiales (fijas: los defaults del plugin en WP tenían URLs erróneas)
 const SOCIALS = [
@@ -35,6 +36,7 @@ export default function MaintenanceWrapper({ children }: { children: React.React
   const pathname = usePathname();
   const [maintenance, setMaintenance] = useState<MaintenanceData | null>(null);
   const [loading, setLoading] = useState(true);
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
 
   useEffect(() => {
     let active = true;
@@ -59,7 +61,11 @@ export default function MaintenanceWrapper({ children }: { children: React.React
     };
   }, [pathname]);
 
-  if (authLoading || (loading && !pathname.startsWith('/admin') && !pathname.startsWith('/api'))) {
+  const waitingForStatus = authLoading || (loading && !pathname.startsWith('/admin') && !pathname.startsWith('/api'));
+  const isPublicCatalog = PUBLIC_CATALOG_PATHS.includes(normalizedPath) || normalizedPath.startsWith('/ropa-anime/');
+  const renderPublicContent = isPublicCatalog && !maintenance?.maintenanceMode;
+
+  if (waitingForStatus && !renderPublicContent) {
     return (
       <div className="nk-loading-container" style={{ padding: '150px 0', textAlign: 'center', background: 'var(--nk-bg-body)', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
         <div className="nk-spinner" style={{ margin: '0 auto 20px' }}></div>
@@ -70,8 +76,6 @@ export default function MaintenanceWrapper({ children }: { children: React.React
 
   // Normalizar la ruta: con trailingSlash el navegador ve "/mi-cuenta/" y la
   // comparación exacta con "/mi-cuenta" fallaba (el botón de admin "no hacía nada").
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
-
   // Bypass de la pantalla de mantenimiento si:
   // 1. El modo mantenimiento está APAGADO
   // 2. El usuario es administrador (el toggle vive en Mi Cuenta > ADMIN TOOLS)

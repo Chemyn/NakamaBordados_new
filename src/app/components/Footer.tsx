@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <footer className="nk-footer nk-manga-border" style={{ borderLeft: 'none', borderRight: 'none', borderBottom: 'none' }}>
@@ -46,6 +46,7 @@ export default function Footer() {
             <h4 className="nk-footer-heading">{t('nav.store')}</h4>
             <ul className="nk-footer-links">
               <li><Link href="/store">{t('nav.all')}</Link></li>
+              <li><Link href="/ropa-anime/">{language === 'es' ? 'Ropa de anime' : 'Anime clothing'}</Link></li>
               <li><Link href="/store?category=bordados">{t('nav.embroidery')}</Link></li>
               <li><Link href="/store?category=bordado-con-estampado">{t('nav.combo')}</Link></li>
               <li><Link href="/store?category=estampados">{t('nav.prints')}</Link></li>

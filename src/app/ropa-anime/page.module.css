@@ -1,0 +1,104 @@
+.page {
+  line-height: 1.6;
+}
+
+.hero {
+  background: var(--nk-navy);
+  color: #fff;
+  border-bottom: 4px solid var(--nk-primary);
+  padding: clamp(3rem, 8vw, 7rem) 0;
+}
+
+.hero h1 {
+  color: inherit;
+  font: 700 clamp(2.8rem, 8vw, 5.5rem) / 0.95 Teko, sans-serif;
+  margin: 0 0 1rem;
+}
+
+.hero p {
+  max-width: 64ch;
+  margin-bottom: 1.5rem;
+}
+
+.hero a {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+}
+
+.content {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.content h2 {
+  font-size: clamp(1.75rem, 5vw, 2.65rem);
+  margin-bottom: 0.75rem;
+}
+
+.collections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.collections article {
+  border: 2px solid var(--nk-border);
+  background: var(--nk-bg-card);
+  padding: 1.25rem;
+}
+
+.collections h3 {
+  font-size: 1.15rem;
+}
+
+.collections p {
+  margin-bottom: 0;
+}
+
+.content a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.5rem 2rem;
+  padding-inline-start: 1.25rem;
+}
+
+.productCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.productCards a {
+  display: block;
+  height: 100%;
+  border: 2px solid var(--nk-border);
+  background: var(--nk-bg-card);
+}
+
+.productCards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.productCards span {
+  display: block;
+  padding: 0.75rem;
+}
+
+.collectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}

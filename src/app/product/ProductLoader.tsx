@@ -145,5 +145,10 @@ export default function ProductLoader({ slug }: { slug: string }) {
     );
   }
 
-  return <ProductClient initialProduct={product} relatedProducts={related} />;
+  return (
+    <>
+      <link rel="canonical" href={`https://nakamabordados.com/product/?id=${encodeURIComponent(product.id)}`} />
+      <ProductClient initialProduct={product} relatedProducts={related} />
+    </>
+  );
 }

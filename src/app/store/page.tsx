@@ -27,6 +27,27 @@ const SkeletonProductCard = () => (
   </div>
 );
 
+function StoreHero({ title, subtitle }: { title?: string; subtitle?: string }) {
+  const { t, language } = useLanguage();
+  const defaultTitle = language === 'es' ? 'Tienda de ropa de anime' : 'Anime clothing store';
+  const defaultSubtitle = language === 'es'
+    ? 'Explora playeras, sudaderas y gorras con diseños bordados o estampados.'
+    : 'Browse T-shirts, hoodies and caps with embroidered or printed designs.';
+
+  return (
+    <header className="nk-store-hero" style={{ background: 'var(--nk-navy)', color: '#fff', padding: '120px 24px 80px', borderBottom: '4px solid var(--nk-primary)', position: 'relative', overflow: 'hidden' }}>
+      <HeroBackground pageKey="store" />
+      <div style={{ position: 'absolute', inset: 0, opacity: 0.1, backgroundImage: 'radial-gradient(var(--nk-primary) 1px, transparent 0)', backgroundSize: '30px 30px', pointerEvents: 'none', zIndex: 1 }} />
+      <div className="nk-container" style={{ position: 'relative', zIndex: 1 }}>
+        <span className="nk-store-hero-badge" style={{ borderColor: 'var(--nk-primary)', color: 'var(--nk-primary)', background: 'var(--nk-bg-card)', padding: '4px 12px', fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', border: '2px solid' }}>{t('store.hero.badge')}</span>
+        <h1 className="nk-store-hero-title" style={{ color: '#fff', fontFamily: 'Teko', fontSize: 'clamp(3rem, 10vw, 6rem)', lineHeight: 0.9, marginTop: '15px' }}>{title ?? defaultTitle}</h1>
+        <p className="nk-store-hero-subtitle" style={{ color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '1.2rem', maxWidth: '600px', marginTop: '10px' }}>{subtitle ?? defaultSubtitle}</p>
+        {!title && <Link href="/ropa-anime/" style={{ color: 'inherit', textDecoration: 'underline' }}>{language === 'es' ? 'Ver colecciones de anime' : 'Browse anime collections'}</Link>}
+      </div>
+    </header>
+  );
+}
+
 function StoreContent() {
   const { t, language } = useLanguage();
   const searchParams = useSearchParams();
@@ -109,6 +130,7 @@ function StoreContent() {
   const getPageTitle = () => {
     if (searchParam) return t('store.search.results').replace('{query}', searchParam);
     if (tagParam) return t('store.tag.results').replace('{tag}', tagParam);
+    if (categoryParam === 'todas') return undefined;
     
     // Map internal slugs to translations if available
     const slugMap: Record<string, string> = {
@@ -119,26 +141,17 @@ function StoreContent() {
       'lisas': t('nav.plain'),
       'variedad': t('nav.variety'),
       'gorras': t('nav.caps'),
-      'todas': t('nav.all')
     };
     
     return slugMap[categoryParam] || categoryParam.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   };
 
+  const pageTitle = getPageTitle();
+  const pageSubtitle = tagParam ? `${t('store.tag.results').split(':')[0]}: ${tagParam}` : pageTitle ? t('store.hero.subtitle') : undefined;
+
   return (
     <div className="nk-store-page" style={{ background: 'var(--nk-bg-body)', minHeight: '100vh', transition: 'background-color 0.3s ease' }}>
-      <div className="nk-store-hero" style={{ background: 'var(--nk-navy)', color: '#fff', padding: '120px 24px 80px', borderBottom: '4px solid var(--nk-primary)', position: 'relative', overflow: 'hidden' }}>
-        <HeroBackground pageKey="store" />
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.1, backgroundImage: 'radial-gradient(var(--nk-primary) 1px, transparent 0)', backgroundSize: '30px 30px', pointerEvents: 'none', zIndex: 1 }}></div>
-        
-        <div className="nk-container" style={{ position: 'relative', zIndex: 1 }}>
-          <span className="nk-store-hero-badge" style={{ borderColor: 'var(--nk-primary)', color: 'var(--nk-primary)', background: 'var(--nk-bg-card)', padding: '4px 12px', fontWeight: 800, fontSize: '0.8rem', textTransform: 'uppercase', border: '2px solid' }}>{t('store.hero.badge')}</span>
-          <h1 className="nk-store-hero-title" style={{ color: '#fff', fontFamily: 'Teko', fontSize: 'clamp(3rem, 10vw, 6rem)', lineHeight: 0.9, marginTop: '15px' }}>{getPageTitle()}</h1>
-          <p className="nk-store-hero-subtitle" style={{ color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '1.2rem', maxWidth: '600px', marginTop: '10px' }}>
-            {tagParam ? `${t('store.tag.results').split(':')[0]}: ${tagParam}` : t('store.hero.subtitle')}
-          </p>
-        </div>
-        </div>
+      <StoreHero title={pageTitle} subtitle={pageSubtitle} />
 
         <div className="nk-container" style={{ marginTop: '60px', paddingBottom: '120px' }}>
         {loading && products.length === 0 ? (
@@ -274,7 +287,12 @@ function StoreContent() {
 export default function StorePage() {
   const { t } = useLanguage();
   return (
-    <Suspense fallback={<div style={{ padding: '100px 24px', textAlign: 'center', fontFamily: 'Teko', fontSize: '2rem' }}>{t('store.loading')}</div>}>
+    <Suspense fallback={
+      <>
+        <StoreHero />
+        <div style={{ padding: '100px 24px', textAlign: 'center', fontFamily: 'Teko', fontSize: '2rem' }}>{t('store.loading')}</div>
+      </>
+    }>
       <StoreContent />
     </Suspense>
   );

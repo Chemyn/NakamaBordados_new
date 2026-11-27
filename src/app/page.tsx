@@ -1,14 +1,16 @@
-import React from 'react';
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import HomeClientPage from './HomeClientPage';
 
+const title = 'Nakama Bordados | Ropa de anime en México';
+const description = 'Tienda mexicana de ropa de anime. Encuentra playeras, sudaderas, gorras y diseños bordados o estampados. También puedes cotizar tu propio diseño.';
+
 export const metadata: Metadata = {
-  title: 'Nakama Bordados | Streetwear Anime Premium & Bordados de Colección',
-  description: 'La tienda #1 de streetwear anime premium. Bordados de alta densidad, piezas limitadas y diseños exclusivos de tus series favoritas como One Piece, Naruto y Jujutsu Kaisen. ¡Envíos globales!',
+  title,
+  description,
   openGraph: {
-    title: 'Nakama Bordados - Streetwear Anime Premium',
-    description: 'Bordados de alta densidad y diseños exclusivos de anime. ¡Únete a la tripulación!',
-    url: 'https://nakamabordados.com',
+    title,
+    description,
+    url: '/',
     siteName: 'Nakama Bordados',
     // PNG en lugar del .avif anterior: WhatsApp/Facebook/Twitter no muestran
     // preview con AVIF. Banner servido desde public/ (og-banner.png).
@@ -25,50 +27,53 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nakama Bordados - Streetwear Anime Premium',
-    description: 'Bordados de alta densidad y diseños exclusivos de anime. ¡Únete a la tripulación!',
+    title,
+    description,
     images: ['https://nakamabordados.com/og-banner.png'],
   },
   alternates: {
-    canonical: 'https://nakamabordados.com',
+    canonical: '/',
   },
 };
 
-export default async function HomePage() {
-  // Los datos y configuraciones se cargan de forma dinámica en el cliente
-  const bestSellers: any[] = [];
-  const heroSources = undefined;
-
-  // Organization JSON-LD
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'OnlineStore',
-    name: 'Nakama Bordados',
-    url: 'https://nakamabordados.com',
-    logo: 'https://nakamabordados.com/wp-content/uploads/2026/01/logo.png',
-    description: 'Streetwear Anime Premium con bordados de alta densidad.',
-    sameAs: [
-      'https://www.instagram.com/nakamabordados',
-      'https://www.facebook.com/nakamabordados',
-    ],
-    address: {
-      '@type': 'PostalAddress',
-      addressCountry: 'MX',
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://nakamabordados.com/#website',
+      name: 'Nakama Bordados',
+      alternateName: 'NakamaBordados',
+      url: 'https://nakamabordados.com/',
+      inLanguage: 'es-MX',
+      publisher: { '@id': 'https://nakamabordados.com/#store' },
     },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: 'https://nakamabordados.com/store?search={search_term_string}',
-      'query-input': 'required name=search_term_string',
+    {
+      '@type': 'OnlineStore',
+      '@id': 'https://nakamabordados.com/#store',
+      name: 'Nakama Bordados',
+      alternateName: 'NakamaBordados',
+      url: 'https://nakamabordados.com/',
+      logo: 'https://nakamabordados.com/logo.png',
+      description,
+      address: { '@type': 'PostalAddress', addressCountry: 'MX' },
+      sameAs: [
+        'https://www.instagram.com/nakama_bordados/',
+        'https://www.facebook.com/Nakamabordados',
+        'https://www.tiktok.com/@nakamabordados',
+      ],
     },
-  };
+  ],
+};
 
+export default function HomePage() {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <HomeClientPage bestSellers={bestSellers} heroSources={heroSources} />
+      <HomeClientPage bestSellers={[]} />
     </>
   );
 }

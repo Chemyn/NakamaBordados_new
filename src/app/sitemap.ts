@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { apiFetchProductSlugs } from '@/lib/products-api'
+import { clothingCollections } from './ropa-anime/collections'
 
 // Requerido para output: 'export'. Sin new Date() → salida determinista
 // (el FTP incremental no lo re-sube en cada build si no cambió el catálogo).
@@ -17,16 +18,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const productUrls = slugs.map((slug) => ({
-    url: `${baseUrl}/product?id=${slug}`,
+    url: `${baseUrl}/product/?id=${encodeURIComponent(slug)}`,
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }))
 
   const staticUrls = [
-    { url: baseUrl, changeFrequency: 'daily' as const, priority: 1 },
-    { url: `${baseUrl}/store`, changeFrequency: 'daily' as const, priority: 0.8 },
-    { url: `${baseUrl}/drops`, changeFrequency: 'daily' as const, priority: 0.9 },
+    { url: `${baseUrl}/`, changeFrequency: 'daily' as const, priority: 1 },
+    { url: `${baseUrl}/store/`, changeFrequency: 'daily' as const, priority: 0.8 },
+    { url: `${baseUrl}/ropa-anime/`, changeFrequency: 'weekly' as const, priority: 0.8 },
+    { url: `${baseUrl}/drops/`, changeFrequency: 'daily' as const, priority: 0.9 },
   ]
 
-  return [...staticUrls, ...productUrls]
+  const collectionUrls = Object.values(clothingCollections).map(({ path }) => ({ url: `${baseUrl}${path}` }))
+
+  return [...staticUrls, ...collectionUrls, ...productUrls]
 }
