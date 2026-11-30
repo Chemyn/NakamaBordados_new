@@ -2,12 +2,20 @@
 /**
  * Plugin Name: Nakama Checkout Tools
  * Description: Endpoints REST para validación de cupones, moneda, SSO, social login, pedidos de cotización, registro de clientes y sincronización de base de datos local (Next.js).
- * Version: 3.4.2
+ * Version: 3.5.0
  * Author: Nakama
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+// Keep the existing checkout available while an FTP deployment copies the modules.
+if ( is_readable( __DIR__ . '/nakama-sales-carts.php' ) && is_readable( __DIR__ . '/nakama-sales-carts-admin.php' ) ) {
+    require_once __DIR__ . '/nakama-sales-carts.php';
+    if ( is_admin() ) {
+        require_once __DIR__ . '/nakama-sales-carts-admin.php';
+    }
 }
 
 // Duración de la sesión: el plugin "WPGraphQL JWT Authentication" (el que
@@ -1792,6 +1800,10 @@ function nakama_pay_quote_via_checkout( $debug = false ) {
         $dest = ( 'no existe o la llave no coincide' === $result ) ? '/' : '/mi-cuenta/';
         wp_safe_redirect( home_url( $dest ) );
         exit;
+    }
+
+    if ( class_exists( 'Nakama_Sales_Carts', false ) ) {
+        Nakama_Sales_Carts::reset_session();
     }
 
     if ( $debug ) {

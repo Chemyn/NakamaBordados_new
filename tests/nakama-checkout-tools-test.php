@@ -19,6 +19,8 @@ $testNativeCoupons = [
     'RECUPERA20' => ['id' => 20, 'valid' => true, 'type' => 'percent', 'amount' => 20.0],
     'COLLIDE15' => ['id' => 21, 'valid' => true, 'type' => 'percent', 'amount' => 15.0],
 ];
+function is_admin(): bool { return false; }
+
 function add_action(...$args): void {
     global $actions;
     $actions[$args[0]][] = $args[1];
@@ -1049,4 +1051,16 @@ assert_same(null, nakama_graphql_order_quote_checkout_payment_url($ordinaryPendi
 $testCurrentUserId = 0;
 assert_same(false, nakama_find_pending_quote_checkout('176:wc_order_original', '901:2', 'MXN'), 'Anonymous requests cannot recover existing pending orders.');
 
-echo "PHP quote-payment test suite passed.\n";
+$preparedCart = ['customer' => 42, 'products' => [901 => 2], 'quotes' => [176], 'expires' => time() + 3600];
+assert_same(true, Nakama_Sales_Carts::available($preparedCart, 42), 'The assigned customer can open an active sales cart.');
+assert_same(false, Nakama_Sales_Carts::available($preparedCart, 43), 'A different account cannot open a sales cart.');
+assert_same(false, Nakama_Sales_Carts::available($preparedCart + ['revoked' => time()], 42), 'Revocation stops access immediately.');
+assert_same(false, Nakama_Sales_Carts::available(array_replace($preparedCart, ['expires' => time()]), 42), 'An expired link cannot open a cart.');
+$preparedLines = [
+    ['product_id' => 900, 'variation_id' => 901, 'quantity' => 2],
+    ['product_id' => 777, 'variation_id' => 0, 'nakama_quote_order_id' => 176, 'quantity' => 1],
+];
+assert_same(true, Nakama_Sales_Carts::matches($preparedLines, $preparedCart), 'The exact prepared variant and quote can proceed.');
+assert_same(false, Nakama_Sales_Carts::matches([$preparedLines[0]], $preparedCart), 'Checkout must reject a cart that lost a quote.');
+
+echo "PHP quote-payment and sales-cart test suite passed.\n";

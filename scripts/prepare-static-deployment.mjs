@@ -18,6 +18,9 @@ export async function prepareStaticDeployment({ rootDir, buildId }) {
     path.join(rootDir, 'nakama-checkout-tools.php'),
     path.join(checkoutPluginDir, 'nakama-checkout-tools.php'),
   );
+  for (const file of ['nakama-sales-carts.php', 'nakama-sales-carts-admin.php']) {
+    await copyFile(path.join(rootDir, file), path.join(checkoutPluginDir, file));
+  }
   await writeFile(
     path.join(appMetadataDir, 'web-version.json'),
     `${JSON.stringify({ buildId })}\n`,

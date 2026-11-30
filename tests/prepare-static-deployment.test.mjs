@@ -11,6 +11,9 @@ test('packages server rules, the checkout plugin, and a readable version with th
   await mkdir(path.join(rootDir, 'out'), { recursive: true });
   await writeFile(path.join(rootDir, '.htaccess'), '# cache rules\n', 'utf8');
   await writeFile(path.join(rootDir, 'nakama-checkout-tools.php'), '<?php // checkout tools\n', 'utf8');
+  for (const file of ['nakama-sales-carts.php', 'nakama-sales-carts-admin.php']) {
+    await writeFile(path.join(rootDir, file), '<?php // sales carts\n', 'utf8');
+  }
 
   await prepareStaticDeployment({ rootDir, buildId: 'commit-abc123' });
 
@@ -33,4 +36,8 @@ test('packages server rules, the checkout plugin, and a readable version with th
     JSON.parse(await readFile(path.join(rootDir, 'out', 'app', 'web-version.json'), 'utf8')),
     { buildId: 'commit-abc123' },
   );
+  for (const file of ['nakama-sales-carts.php', 'nakama-sales-carts-admin.php']) {
+    const pluginDir = path.join(rootDir, 'out', 'wp-content', 'plugins', 'nakama-checkout-tools');
+    assert.equal(await readFile(path.join(pluginDir, file), 'utf8'), '<?php // sales carts\n');
+  }
 });
