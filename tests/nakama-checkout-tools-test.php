@@ -646,6 +646,7 @@ assert_same(
         'isPaid' => false,
         'total' => '610.41',
         'currency' => 'MXN',
+        'contentIds' => array(),
         'dateCreated' => '2026-09-09T12:00:00+00:00',
         'paymentMethod' => 'bacs',
         'paymentTitle' => 'Transferencia bancaria',
