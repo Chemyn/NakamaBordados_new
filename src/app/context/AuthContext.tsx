@@ -25,6 +25,7 @@ interface Order {
   needsPayment?: boolean;
   /** Decisión server-side para entrar al checkout exclusivo de cotizaciones. */
   nakamaQuotePaymentEligible?: boolean;
+  nakamaQuoteCheckoutPaymentUrl?: string;
   orderNumber: string;
   status: string;
   total: string;
@@ -214,21 +215,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Un deploy sin el campo nuevo no rompe viewer/login ni deja visibles
         // acciones autorizadas solo con datos antiguos del pedido.
         try {
-          const quoteEligibilityQuery = `
+          const fetchQuoteEligibility = (includeCheckoutPaymentUrl: boolean) => fetchGraphQL(`
             query GetOrdersQuotePaymentEligibility {
               customer {
                 orders(first: 20, where: { orderby: { field: DATE, order: DESC } }) {
-                  nodes { id nakamaQuotePaymentEligible }
+                  nodes { id nakamaQuotePaymentEligible ${includeCheckoutPaymentUrl ? 'nakamaQuoteCheckoutPaymentUrl' : ''} }
                 }
               }
             }
-          `;
-          const eligibilityRes = await fetchGraphQL(
-            quoteEligibilityQuery,
+          `,
             {},
             { Authorization: ['Bearer', token].join(' ') },
-            { optionalSchemaFields: ['nakamaQuotePaymentEligible'] },
+            { optionalSchemaFields: ['nakamaQuotePaymentEligible', 'nakamaQuoteCheckoutPaymentUrl'] },
           );
+          let eligibilityRes = await fetchQuoteEligibility(true);
+          if (eligibilityRes.errors?.some((error: { message?: string }) =>
+            error?.message?.startsWith('Cannot query field "nakamaQuoteCheckoutPaymentUrl" on type '),
+          )) {
+            eligibilityRes = await fetchQuoteEligibility(false);
+          }
           const eligibilityNodes = eligibilityRes?.errors
             ? []
             : eligibilityRes?.data?.customer?.orders?.nodes;

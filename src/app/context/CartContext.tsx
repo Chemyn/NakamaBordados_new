@@ -47,7 +47,7 @@ interface CartContextType {
   quoteItems: QuoteCartItem[];
   addQuoteToCart: (quote: QuoteCartItem) => void;
   removeQuoteFromCart: (orderId: number) => void;
-  isQuoteInCart: (orderId: number) => boolean;
+  isQuoteInCart: (quote: QuoteCartItem) => boolean;
   cartCount: number;
   subtotal: number;
   shipping: number;
@@ -410,16 +410,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const isQuoteInCart = (quote: QuoteCartItem) => quoteItems.some(item =>
+    item.orderId === quote.orderId &&
+    item.orderKey === quote.orderKey &&
+    item.folio === quote.folio &&
+    item.totalMXN === quote.totalMXN
+  );
+
   const addQuoteToCart = (quote: QuoteCartItem) => {
-    if (quoteItems.some(q => q.orderId === quote.orderId)) return;
-    saveQuoteItems([...quoteItems, quote]);
+    if (isQuoteInCart(quote)) return;
+
+    const existingIndex = quoteItems.findIndex(item => item.orderId === quote.orderId);
+    const nextQuotes = [...quoteItems];
+    if (existingIndex === -1) {
+      nextQuotes.push(quote);
+    } else {
+      nextQuotes[existingIndex] = quote;
+    }
+    saveQuoteItems(nextQuotes);
   };
 
   const removeQuoteFromCart = (orderId: number) => {
     saveQuoteItems(quoteItems.filter(q => q.orderId !== orderId));
   };
-
-  const isQuoteInCart = (orderId: number) => quoteItems.some(q => q.orderId === orderId);
 
   const clearCart = () => {
     saveCart([]);

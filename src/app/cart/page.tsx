@@ -136,7 +136,7 @@ export default function CartPage() {
               fontWeight: 700,
             }}
           >
-            No pudimos preparar una de tus cotizaciones y detuvimos el checkout para no cobrarte un carrito incompleto. No se realizó ningún cobro. Actualiza Mi Cuenta y vuelve a agregar la cotización.
+            No pudimos preparar una de tus cotizaciones y detuvimos el checkout para no cobrarte un carrito incompleto. No se realizó ningún cobro en este intento. Revisa tus pedidos en <Link href="/mi-cuenta/">Mi cuenta</Link>. Si ya tienes un pedido pendiente con esa cotización, elige «Continuar al pago». Si la cotización sigue disponible, quítala del carrito y agrégala de nuevo.
           </div>
         )}
         

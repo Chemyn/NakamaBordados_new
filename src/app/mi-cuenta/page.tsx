@@ -9,7 +9,7 @@ import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import MaintenanceToggle from '../components/MaintenanceToggle';
 import SocialLoginButtons from '../components/SocialLoginButtons';
-import { openWpAdmin, WP_ADMIN_URL, WP_PASSWORD_RESET_URL } from '@/lib/wp-sso';
+import { openWpAdmin, seedWpSession, WP_ADMIN_URL, WP_PASSWORD_RESET_URL } from '@/lib/wp-sso';
 import { apiOrigin } from '@/lib/api-host';
 import { fetchProductionAccess } from '@/lib/production-api';
 import { fetchWarehouseAccess } from '@/lib/warehouse-api';
@@ -146,6 +146,12 @@ export default function MiCuentaPage() {
   const selectedQuote = user?.orders?.nodes.find(
     order => order.id === selectedQuoteId && canShowQuotePaymentActions(order),
   ) || null;
+  const selectedQuoteCartItem = selectedQuote ? {
+    orderId: selectedQuote.databaseId!,
+    orderKey: selectedQuote.orderKey!,
+    folio: String(selectedQuote.orderNumber),
+    totalMXN: parseFloat(String(selectedQuote.total || '0').replace(/[^0-9.-]/g, '')) || 0,
+  } : null;
   const closeQuotePaymentDialog = React.useCallback(() => setSelectedQuoteId(null), []);
 
   // ?return=/cart/ — el gate de compra manda aquí a autenticarse y al terminar
@@ -618,6 +624,24 @@ export default function MiCuentaPage() {
                                   </button>
                                 </div>
                               )}
+                              {order.nakamaQuoteCheckoutPaymentUrl && (
+                                <div className="nk-order-payment">
+                                  <a
+                                    className="nk-btn nk-order-payment-action"
+                                    href={order.nakamaQuoteCheckoutPaymentUrl}
+                                    onClick={async (event) => {
+                                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                                      event.preventDefault();
+                                      const paymentUrl = event.currentTarget.href;
+                                      await seedWpSession();
+                                      window.location.assign(paymentUrl);
+                                    }}
+                                  >
+                                    <span className="material-icons-outlined" aria-hidden="true">payments</span>
+                                    Continuar al pago
+                                  </a>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -988,20 +1012,15 @@ export default function MiCuentaPage() {
 
         <div className="nk-login-protocol">NAKAMA SECURITY PROTOCOL // GRAND LINE</div>
 
-        {selectedQuote && (
+        {selectedQuote && selectedQuoteCartItem && (
           <QuotePaymentDialog
-            folio={String(selectedQuote.orderNumber)}
-            total={parseFloat(String(selectedQuote.total || '0').replace(/[^0-9.-]/g, '')) || 0}
+            folio={selectedQuoteCartItem.folio}
+            total={selectedQuoteCartItem.totalMXN}
             currency={selectedQuote.currency || 'MXN'}
-            isInCart={isQuoteInCart(selectedQuote.databaseId!)}
+            isInCart={isQuoteInCart(selectedQuoteCartItem)}
             onClose={closeQuotePaymentDialog}
             onAddToCart={() => {
-              addQuoteToCart({
-                orderId: selectedQuote.databaseId!,
-                orderKey: selectedQuote.orderKey!,
-                folio: String(selectedQuote.orderNumber),
-                totalMXN: parseFloat(String(selectedQuote.total || '0').replace(/[^0-9.-]/g, '')) || 0,
-              });
+              addQuoteToCart(selectedQuoteCartItem);
               router.push('/cart/');
             }}
           />

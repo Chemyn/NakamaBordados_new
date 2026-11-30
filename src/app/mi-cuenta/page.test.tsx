@@ -9,6 +9,7 @@ interface TestOrder {
   orderKey?: string;
   needsPayment?: boolean;
   nakamaQuotePaymentEligible?: boolean;
+  nakamaQuoteCheckoutPaymentUrl?: string;
   orderNumber: string;
   status: string;
   total: string;
@@ -512,6 +513,33 @@ describe('MiCuentaPage accessibility and account navigation', () => {
     });
     expect(mocks.router.push).toHaveBeenCalledWith('/cart/');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('links to payment for the existing order when checkout has converted a quote', () => {
+    const paymentUrl = 'https://nakamabordados.com/finalizar-compra/order-pay/2001/?pay_for_order=true&key=wc_order_resume';
+    mocks.auth.user = createUser([
+      createOrder({
+        id: 'pending-mixed-order',
+        orderNumber: 'NK-2001',
+        status: 'pending',
+        needsPayment: true,
+        nakamaQuotePaymentEligible: false,
+        nakamaQuoteCheckoutPaymentUrl: paymentUrl,
+      }),
+      createOrder({
+        id: 'pending-without-resume-url',
+        orderNumber: '2002',
+        status: 'pending',
+        needsPayment: true,
+      }),
+    ]);
+    render(<MiCuentaPage />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Pedidos' }));
+
+    const resumeLink = screen.getByRole('link', { name: /continuar al pago/i });
+    expect(resumeLink).toHaveAttribute('href', paymentUrl);
+    expect(screen.queryByRole('button', { name: /pagar cotización/i })).not.toBeInTheDocument();
+    expect(mocks.cart.addQuoteToCart).not.toHaveBeenCalled();
   });
 
   it('disables adding an eligible quote when it is already in the cart', () => {

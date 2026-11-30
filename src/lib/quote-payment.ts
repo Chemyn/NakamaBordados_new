@@ -7,27 +7,42 @@ export interface QuotePaymentFields {
 interface QuotePaymentEligibilityNode {
   id?: unknown;
   nakamaQuotePaymentEligible?: unknown;
+  nakamaQuoteCheckoutPaymentUrl?: unknown;
+}
+
+interface QuotePaymentActions {
+  nakamaQuotePaymentEligible: boolean;
+  nakamaQuoteCheckoutPaymentUrl?: string;
 }
 
 export function mergeQuotePaymentEligibility<T extends { id: string }>(
   orders: readonly T[],
   nodes: unknown,
-): Array<T & { nakamaQuotePaymentEligible: boolean }> {
-  const eligibleById = new Map<string, boolean>();
+): Array<T & QuotePaymentActions> {
+  const actionsById = new Map<string, QuotePaymentActions>();
 
   if (Array.isArray(nodes)) {
     for (const rawNode of nodes) {
       const node = rawNode as QuotePaymentEligibilityNode;
       if (typeof node?.id === 'string') {
-        eligibleById.set(node.id, node.nakamaQuotePaymentEligible === true);
+        actionsById.set(node.id, {
+          nakamaQuotePaymentEligible: node.nakamaQuotePaymentEligible === true,
+          nakamaQuoteCheckoutPaymentUrl: typeof node.nakamaQuoteCheckoutPaymentUrl === 'string'
+            ? node.nakamaQuoteCheckoutPaymentUrl
+            : undefined,
+        });
       }
     }
   }
 
-  return orders.map(order => ({
-    ...order,
-    nakamaQuotePaymentEligible: eligibleById.get(order.id) === true,
-  }));
+  return orders.map(order => {
+    const actions = actionsById.get(order.id);
+    return {
+      ...order,
+      nakamaQuotePaymentEligible: actions?.nakamaQuotePaymentEligible === true,
+      nakamaQuoteCheckoutPaymentUrl: actions?.nakamaQuoteCheckoutPaymentUrl,
+    };
+  });
 }
 
 export function canShowQuotePaymentActions(order: QuotePaymentFields): boolean {

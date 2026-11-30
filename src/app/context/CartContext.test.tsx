@@ -359,3 +359,27 @@ describe('CartProvider abandoned-cart coupons', () => {
     expect(result.current.couponCode).toBe('');
   });
 });
+
+describe('CartProvider quote recovery', () => {
+  it('replaces a stale quote reference when the customer adds the current quote again', async () => {
+    const savedQuote = { orderId: 81, orderKey: 'wc_order_previous', folio: 'NK-81', totalMXN: 1000 };
+    const otherQuote = { orderId: 82, orderKey: 'wc_order_other', folio: 'NK-82', totalMXN: 500 };
+    const currentQuote = { ...savedQuote, orderKey: 'wc_order_current', totalMXN: 1200 };
+    localStorage.clear();
+    localStorage.setItem('nakama_quote_cart', JSON.stringify([savedQuote, otherQuote]));
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <CartProvider>{children}</CartProvider>
+    );
+    const { result } = renderHook(() => useCart(), { wrapper });
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+
+    expect(result.current.isQuoteInCart(savedQuote)).toBe(true);
+    expect(result.current.isQuoteInCart(currentQuote)).toBe(false);
+    act(() => result.current.addQuoteToCart(currentQuote));
+    act(() => result.current.addQuoteToCart(currentQuote));
+
+    expect(result.current.isQuoteInCart(currentQuote)).toBe(true);
+    expect(result.current.quoteItems).toEqual([currentQuote, otherQuote]);
+    expect(JSON.parse(localStorage.getItem('nakama_quote_cart')!)).toEqual([currentQuote, otherQuote]);
+  });
+});

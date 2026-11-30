@@ -83,7 +83,10 @@ function wp_remote_retrieve_body(mixed $response): string {
     return is_array($response) ? (string) ($response['body'] ?? '') : '';
 }
 function get_post_status(int $id): string { return 'publish'; }
-function wc_get_orders(array $args): array { return []; }
+function wc_get_orders(array $args): array {
+    global $testPendingOrders;
+    return isset($args['customer_id']) ? $testPendingOrders : [];
+}
 function get_current_user_id(): int {
     global $testCurrentUserId;
     return $testCurrentUserId;
@@ -138,6 +141,7 @@ class WP_REST_Request {
 }
 class WP_User {}
 class WC_Abstract_Order {}
+class WC_Order extends WC_Abstract_Order {}
 class WP_Error {}
 
 final class WC_Coupon {
@@ -205,7 +209,7 @@ final class FakeFee {
     }
 }
 
-final class FakeOrder extends WC_Abstract_Order {
+final class FakeOrder extends WC_Order {
     public function __construct(
         private array $meta = [],
         private string $status = 'pending',
@@ -219,7 +223,9 @@ final class FakeOrder extends WC_Abstract_Order {
         private string $orderNumber = '1',
         private string $paymentTitle = 'Método de prueba',
         private string $firstName = 'Cliente',
-        private bool $paid = false
+        private bool $paid = false,
+        private int $customerId = 0,
+        private array $lineItems = [],
     ) {}
 
     public function get_meta(string $key): mixed {
@@ -250,6 +256,9 @@ final class FakeOrder extends WC_Abstract_Order {
         return $this->id;
     }
 
+    public function get_customer_id(): int { return $this->customerId; }
+    public function get_checkout_payment_url(): string { return 'https://example.test/order-pay/' . $this->id; }
+
     public function get_order_key(): string {
         return $this->orderKey;
     }
@@ -268,7 +277,11 @@ final class FakeOrder extends WC_Abstract_Order {
     }
 
     public function get_items(string $type = ''): array {
-        return $type === 'fee' ? $this->fees : [];
+        return match ($type) {
+            'fee' => $this->fees,
+            'line_item' => $this->lineItems,
+            default => [],
+        };
     }
 }
 
@@ -352,6 +365,12 @@ final class FakeErrors {
 final class FakeLineItem {
     public array $meta = [];
 
+    public function __construct(private int $productId = 0, private int $variationId = 0, private int $quantity = 1) {}
+
+    public function get_product_id(): int { return $this->productId; }
+    public function get_variation_id(): int { return $this->variationId; }
+    public function get_quantity(): int { return $this->quantity; }
+
     public function add_meta_data(string $key, mixed $value, bool $unique): void {
         $this->meta[$key] = $value;
     }
@@ -383,6 +402,7 @@ final class FakeTransferSource extends WC_Abstract_Order {
 }
 
 $fakeCart = new FakeCart();
+$testPendingOrders = [];
 $fakeWooCommerce = new FakeWooCommerce($fakeCart);
 $ordersById = [];
 $testNotices = [];
@@ -658,7 +678,7 @@ assert_same(
 );
 
 $testTransients = [];
-$testRemoteResponse = ['body' => json_encode(['conversion_rate' => 0.05])];
+$testRemoteResponse = ['body' => json_encode(['result' => 'success', 'rates' => ['USD' => 0.05]])];
 $liveRate = nakama_get_usd_rate_details();
 assert_same('live', $liveRate['source'] ?? null, 'A successful provider response is identified as live.');
 assert_same(
@@ -1000,5 +1020,33 @@ assert_same(
     isset($eligibleTransferSource->meta['_nakama_quote_folio']),
     'The converted source no longer owns the folio used by the derived order.'
 );
+
+$ordersById[176] = new FakeOrder(
+    id: 176,
+    meta: ['_nakama_quote_folio_ref' => 'NK-176'],
+    status: 'cancelled',
+    orderKey: 'wc_order_original',
+);
+$quoteCheckoutItem = new FakeLineItem(productId: 777);
+$quoteCheckoutItem->meta['_nakama_quote_source_order'] = 176;
+$checkoutItems = [$quoteCheckoutItem, new FakeLineItem(productId: 900, variationId: 901, quantity: 2)];
+$pendingOrder = new FakeOrder(id: 177, customerId: 42, lineItems: $checkoutItems);
+$otherCustomerOrder = new FakeOrder(id: 178, customerId: 43, lineItems: $checkoutItems);
+$paidOrder = new FakeOrder(id: 179, status: 'processing', needsPayment: false, customerId: 42, lineItems: $checkoutItems);
+$ordinaryPendingOrder = new FakeOrder(id: 180, customerId: 42);
+$testPendingOrders = [$otherCustomerOrder, $paidOrder, $pendingOrder];
+$testCurrentUserId = 42;
+
+assert_same($pendingOrder, nakama_find_pending_quote_checkout('176:wc_order_original', '901:2', 'MXN'), 'Retrying the same mixed cart resumes the order already created for this customer.');
+assert_same(false, nakama_find_pending_quote_checkout('176:wc_order_original', '900:2', 'MXN'), 'Changing the variant never resumes an older order.');
+assert_same(false, nakama_find_pending_quote_checkout('176:wc_order_original', '901:1', 'MXN'), 'Changing the quantity never resumes an older order.');
+assert_same(false, nakama_find_pending_quote_checkout('176:wc_order_original', '901:2', 'USD'), 'Changing the currency never resumes an older order.');
+assert_same(false, nakama_find_pending_quote_checkout('176:wrong_key', '901:2', 'MXN'), 'The original quote key is still required.');
+assert_same('https://example.test/order-pay/177', nakama_graphql_order_quote_checkout_payment_url($pendingOrder), 'The current customer can resume a pending order from My Account.');
+assert_same(null, nakama_graphql_order_quote_checkout_payment_url($otherCustomerOrder), 'A payment URL is never returned to another customer.');
+assert_same(null, nakama_graphql_order_quote_checkout_payment_url($paidOrder), 'Paid orders never offer a continuation URL.');
+assert_same(null, nakama_graphql_order_quote_checkout_payment_url($ordinaryPendingOrder), 'The quote action is not shown for ordinary pending orders.');
+$testCurrentUserId = 0;
+assert_same(false, nakama_find_pending_quote_checkout('176:wc_order_original', '901:2', 'MXN'), 'Anonymous requests cannot recover existing pending orders.');
 
 echo "PHP quote-payment test suite passed.\n";

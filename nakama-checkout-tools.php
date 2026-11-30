@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nakama Checkout Tools
  * Description: Endpoints REST para validación de cupones, moneda, SSO, social login, pedidos de cotización, registro de clientes y sincronización de base de datos local (Next.js).
- * Version: 3.4.1
+ * Version: 3.4.2
  * Author: Nakama
  */
 
@@ -551,8 +551,7 @@ function nakama_quote_payment_eligibility( $order ) {
     return array( 'eligible' => true, 'code' => 'eligible' );
 }
 
-/** Resolve quote-payment eligibility without exposing provenance metadata. */
-function nakama_graphql_order_quote_payment_eligible( $source ) {
+function nakama_graphql_resolve_order( $source ) {
     $order = $source instanceof WC_Abstract_Order ? $source : false;
     if ( ! $order ) {
         $order_id = 0;
@@ -568,8 +567,29 @@ function nakama_graphql_order_quote_payment_eligible( $source ) {
         $order = $order_id ? wc_get_order( $order_id ) : false;
     }
 
-    $eligibility = nakama_quote_payment_eligibility( $order );
+    return $order;
+}
+
+/** Resolve quote-payment eligibility without exposing provenance metadata. */
+function nakama_graphql_order_quote_payment_eligible( $source ) {
+    $eligibility = nakama_quote_payment_eligibility( nakama_graphql_resolve_order( $source ) );
     return true === $eligibility['eligible'];
+}
+
+/** Return the existing WooCommerce payment URL for the owner of a converted quote. */
+function nakama_graphql_order_quote_checkout_payment_url( $source ) {
+    $order = nakama_graphql_resolve_order( $source );
+    if ( ! nakama_can_resume_quote_checkout_order( $order, get_current_user_id() ) ) {
+        return null;
+    }
+
+    foreach ( $order->get_items( 'line_item' ) as $item ) {
+        if ( (int) $item->get_meta( '_nakama_quote_source_order' ) > 0 ) {
+            return $order->get_checkout_payment_url();
+        }
+    }
+
+    return null;
 }
 
 add_action( 'graphql_register_types', function () {
@@ -581,6 +601,11 @@ add_action( 'graphql_register_types', function () {
         'type'        => array( 'non_null' => 'Boolean' ),
         'description' => 'Whether this original Nakama quote request can enter the custom payment checkout.',
         'resolve'     => 'nakama_graphql_order_quote_payment_eligible',
+    ) );
+    register_graphql_field( 'Order', 'nakamaQuoteCheckoutPaymentUrl', array(
+        'type'        => 'String',
+        'description' => 'Payment URL for an existing unpaid checkout order containing a converted quote.',
+        'resolve'     => 'nakama_graphql_order_quote_checkout_payment_url',
     ) );
 } );
 
@@ -916,13 +941,15 @@ function nakama_get_usd_rate_details() {
     // Si el caché expiró, calcular EXACTAMENTE como el snippet para que
     // checkout y app nunca diverjan.
     if ( false === $usd_rate ) {
-        $response_api = wp_remote_get(
-            "https://v6.exchangerate-api.com/v6/0f6af8daed019b3b06c10383/pair/{$base}/USD",
-            array( 'timeout' => 10 )
-        );
+        $api_key = defined( 'NAKAMA_EXCHANGE_RATE_API_KEY' ) ? trim( (string) NAKAMA_EXCHANGE_RATE_API_KEY ) : '';
+        $base_code = rawurlencode( $base );
+        $rate_url = '' === $api_key
+            ? "https://open.er-api.com/v6/latest/{$base_code}"
+            : "https://v6.exchangerate-api.com/v6/" . rawurlencode( $api_key ) . "/pair/{$base_code}/USD";
+        $response_api = wp_remote_get( $rate_url, array( 'timeout' => 10 ) );
         if ( ! is_wp_error( $response_api ) ) {
             $data = json_decode( wp_remote_retrieve_body( $response_api ), true );
-            $rate = (float) ( $data['conversion_rate'] ?? 0 );
+            $rate = (float) ( $data['conversion_rate'] ?? $data['rates']['USD'] ?? 0 );
             if ( 'MXN' === $base && $rate > 0 ) {
                 $pesos_por_dolar = max( 1.0, ( 1 / $rate ) - 2 );
                 $rate            = 1 / $pesos_por_dolar;
@@ -1108,6 +1135,12 @@ function nakama_currency_info() {
     $response->header( 'Cache-Control', 'no-cache, must-revalidate, max-age=0' );
     return $response;
 }
+
+add_action( 'wp_footer', function () {
+    if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+        echo '<p style="text-align:center;font-size:0.8em;"><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>';
+    }
+} );
 
 function nakama_check_coupon_logic( WP_REST_Request $request ) {
     $code = strtoupper( preg_replace( '/\s+/', '', sanitize_text_field( $request->get_param( 'code' ) ) ) );
@@ -1383,11 +1416,7 @@ function nakama_cart_bridge_handler() {
         return;
     }
 
-    // 1. Limpiar carrito actual
-    WC()->cart->empty_cart();
-    if ( $debug ) echo "Carrito limpiado.<br>";
-
-    // 2. Parsear items "ID:QTY,ID:QTY" y/o cotizaciones "ID:ORDER_KEY,...".
+    // Referencias "ID:QTY" y "ID:ORDER_KEY" del carrito headless.
     //    Cualquiera de los dos puede faltar (un carrito de solo cotizaciones
     //    es válido), pero no ambos.
     $items_param  = isset( $_GET['items'] )  ? trim( sanitize_text_field( $_GET['items'] ) )  : '';
@@ -1396,6 +1425,21 @@ function nakama_cart_bridge_handler() {
         if ( $debug ) echo "Error: No hay items ni cotizaciones en la URL.<br>";
         return;
     }
+
+    if ( '' !== $quotes_param ) {
+        $pending_order = nakama_find_pending_quote_checkout( $quotes_param, $items_param, $currency ?? '' );
+        if ( $pending_order ) {
+            if ( $debug ) {
+                echo 'Checkout existente recuperado: pedido #' . (int) $pending_order->get_id() . '.';
+                exit;
+            }
+            wp_safe_redirect( $pending_order->get_checkout_payment_url() );
+            exit;
+        }
+    }
+
+    WC()->cart->empty_cart();
+    if ( $debug ) echo "Carrito limpiado.<br>";
 
     if ( '' !== $items_param ) {
         $items_raw = explode( ',', $items_param );
@@ -1568,6 +1612,88 @@ function nakama_add_quote_to_wc_cart( $order_id, $key ) {
     );
 
     return $added ? true : 'no se pudo añadir al carrito';
+}
+
+function nakama_can_resume_quote_checkout_order( $order, $customer_id ) {
+    return $order instanceof WC_Order
+        && $customer_id > 0
+        && (int) $order->get_customer_id() === $customer_id
+        && in_array( $order->get_status(), array( 'pending', 'failed' ), true )
+        && $order->needs_payment();
+}
+
+/**
+ * Resume a previously created order only when it represents the same items.
+ * The saved order retains its shipping and discounts and is reviewed before payment.
+ */
+function nakama_find_pending_quote_checkout( $quotes_param, $items_param, $currency ) {
+    $customer_id = get_current_user_id();
+    if ( ! $customer_id || '' === $quotes_param ) {
+        return false;
+    }
+
+    $requested_lines = array();
+    foreach ( explode( ',', $quotes_param ) as $entry ) {
+        $parts = explode( ':', trim( $entry ), 2 );
+        $quote_id = absint( $parts[0] );
+        $quote_key = trim( $parts[1] ?? '' );
+        $source = $quote_id ? wc_get_order( $quote_id ) : false;
+        if (
+            '' === $quote_key
+            || ! $source
+            || ! hash_equals( $source->get_order_key(), $quote_key )
+            || 'cancelled' !== $source->get_status()
+            || '' === (string) $source->get_meta( '_nakama_quote_folio_ref' )
+        ) {
+            return false;
+        }
+        $requested_lines[ "quote:$quote_id" ] = 1;
+    }
+
+    if ( '' !== $items_param ) {
+        foreach ( explode( ',', $items_param ) as $entry ) {
+            $parts = explode( ':', trim( $entry ), 2 );
+            $product_id = (int) $parts[0];
+            $quantity = (int) ( $parts[1] ?? 0 );
+            if ( $product_id <= 0 || $quantity <= 0 ) {
+                return false;
+            }
+            $key = "product:$product_id";
+            $requested_lines[ $key ] = ( $requested_lines[ $key ] ?? 0 ) + $quantity;
+        }
+    }
+
+    $pending_orders = wc_get_orders( array(
+        'customer_id' => $customer_id,
+        'status'      => array( 'wc-pending', 'wc-failed' ),
+        'limit'       => -1,
+    ) );
+    $matching_order = false;
+    ksort( $requested_lines );
+    foreach ( $pending_orders as $order ) {
+        if (
+            ! nakama_can_resume_quote_checkout_order( $order, $customer_id )
+            || ( '' !== $currency && $currency !== $order->get_currency() )
+        ) {
+            continue;
+        }
+        $order_lines = array();
+        foreach ( $order->get_items( 'line_item' ) as $item ) {
+            $quote_id = (int) $item->get_meta( '_nakama_quote_source_order' );
+            $product_id = $item->get_variation_id() ?: $item->get_product_id();
+            $key = $quote_id ? "quote:$quote_id" : "product:$product_id";
+            $order_lines[ $key ] = ( $order_lines[ $key ] ?? 0 ) + (int) $item->get_quantity();
+        }
+        ksort( $order_lines );
+        if ( $order_lines === $requested_lines ) {
+            if ( $matching_order ) {
+                return false;
+            }
+            $matching_order = $order;
+        }
+    }
+
+    return $matching_order;
 }
 
 /**
@@ -1822,11 +1948,9 @@ add_action( 'woocommerce_checkout_create_order', function ( $order ) {
     }
 }, 20 );
 
-// Al completarse el checkout: cada cotización pagada libera su folio hacia el
-// pedido nuevo y se cancela con nota. Se recorren los LINE ITEMS (no la meta
-// del pedido) para cubrir el caso de varias cotizaciones, y cada origen se
-// revalida: si otro flujo ya la pagó o canceló, solo se deja constancia —
-// nunca una segunda cancelación ni pisar un pedido vivo.
+// Al crear el pedido de pago, se libera el folio y se cierra la cotización
+// original para que no pueda generar otro pedido. El pago se registra en el
+// pedido nuevo. Se recorren las líneas para cubrir varias cotizaciones.
 function nakama_finalize_quote_sources( $order_id, $order ) {
     $src_ids = array();
     foreach ( $order->get_items( 'line_item' ) as $item ) {
@@ -1856,7 +1980,7 @@ function nakama_finalize_quote_sources( $order_id, $order ) {
         // Liberar el folio del original para que el número NK-x identifique al nuevo.
         $src->delete_meta_data( '_nakama_quote_folio' );
         $src->update_meta_data( '_nakama_quote_folio_ref', $folio );
-        $src->add_order_note( sprintf( 'Cotización %s pagada mediante el pedido #%d (checkout normal con envío).', $folio, $order_id ) );
+        $src->add_order_note( sprintf( 'Cotización %s incluida en el pedido #%d (checkout normal con envío). Consulta el estado de ese pedido para confirmar el pago.', $folio, $order_id ) );
         $src->update_status( 'cancelled', 'Reemplazada por el pedido de pago con envío.' );
         $src->save();
     }

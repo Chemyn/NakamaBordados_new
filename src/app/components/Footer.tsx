@@ -88,6 +88,7 @@ export default function Footer() {
         {/* Bottom Credits */}
         <div className="nk-footer-bottom">
           <p className="nk-footer-copyright">&copy; {new Date().getFullYear()} Nakama Bordados. {t('footer.rights')}</p>
+          <a className="nk-dev-link" href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
           <p className="nk-footer-developer">
             {t('footer.dev')}{' '}
             <a href="https://www.imperiodev.com/" target="_blank" rel="noopener noreferrer" className="nk-dev-link">

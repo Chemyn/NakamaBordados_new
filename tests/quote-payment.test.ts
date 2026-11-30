@@ -15,12 +15,17 @@ test('merges the server decision by order ID and fails closed for missing nodes'
 
   const merged = mergeQuotePaymentEligibility(orders, [
     { id: 'order-1', nakamaQuotePaymentEligible: true },
-    { id: 'order-2', nakamaQuotePaymentEligible: false },
+    { id: 'order-2', nakamaQuotePaymentEligible: false, nakamaQuoteCheckoutPaymentUrl: 'https://example.test/order-pay/2/' },
+    { id: 'order-3', nakamaQuoteCheckoutPaymentUrl: false },
   ]);
 
   assert.deepEqual(
     merged.map(order => order.nakamaQuotePaymentEligible),
     [true, false, false],
+  );
+  assert.deepEqual(
+    merged.map(order => order.nakamaQuoteCheckoutPaymentUrl),
+    [undefined, 'https://example.test/order-pay/2/', undefined],
   );
   assert.deepEqual(
     mergeQuotePaymentEligibility(orders, undefined).map(order => order.nakamaQuotePaymentEligible),
