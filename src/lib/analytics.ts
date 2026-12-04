@@ -10,6 +10,7 @@
 
 export const GA_MEASUREMENT_ID = 'G-J7J9RPGN9R';
 export const FB_PIXEL_ID = '300714283117069';
+export const ANALYTICS_READY_EVENT = 'nakama:analytics-ready';
 
 declare global {
   interface Window {
@@ -37,6 +38,35 @@ export interface TrackedProduct {
   currency?: string;
   quantity?: number;
   contentType?: 'product' | 'product_group';
+}
+
+export interface TrackedPurchase {
+  orderId: string | number;
+  value: number;
+  currency?: string;
+  contentIds?: Array<string | number>;
+}
+
+const purchaseMemoryFallback = new Set<string>();
+
+function purchaseStorageKey(orderId: string): string {
+  return `nakama:meta-purchase:${orderId}`;
+}
+
+function wasPurchaseTracked(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === '1' || purchaseMemoryFallback.has(key);
+  } catch {
+    return purchaseMemoryFallback.has(key);
+  }
+}
+
+function rememberPurchase(key: string): void {
+  try {
+    window.localStorage.setItem(key, '1');
+  } catch {
+    purchaseMemoryFallback.add(key);
+  }
 }
 
 /** page_view (GA4) + PageView (Pixel) en cada navegación, incluida la inicial. */
@@ -102,5 +132,34 @@ export function trackAddToCart(product: TrackedProduct): void {
     });
   } catch {
     // El tracking nunca debe romper el carrito.
+  }
+}
+
+/** Respaldo autorizado por WooCommerce para una compra en Procesando. */
+export function trackPurchase(purchase: TrackedPurchase): void {
+  try {
+    const orderId = String(purchase.orderId).trim();
+    const value = Number(purchase.value);
+    if (!orderId || !Number.isFinite(value) || typeof window.fbq !== 'function') return;
+
+    const contentIds = (purchase.contentIds || []).map(id => String(id).trim()).filter(Boolean);
+
+    const storageKey = purchaseStorageKey(orderId);
+    if (wasPurchaseTracked(storageKey)) return;
+
+    window.fbq(
+      'track',
+      'Purchase',
+      {
+        value,
+        currency: (purchase.currency || 'MXN').toUpperCase(),
+        order_id: orderId,
+        ...(contentIds.length ? { content_ids: contentIds, content_type: 'product' } : {}),
+      },
+      { eventID: `nakama-purchase-${orderId}` },
+    );
+    rememberPurchase(storageKey);
+  } catch {
+    // El tracking nunca debe romper la confirmación del pedido.
   }
 }

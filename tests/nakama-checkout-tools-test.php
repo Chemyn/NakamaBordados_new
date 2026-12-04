@@ -117,6 +117,7 @@ function wp_set_current_user(int $id): void {
     $testCurrentUserId = $id;
 }
 function home_url(string $path = ''): string { return 'https://example.test' . $path; }
+function wp_parse_url(string $url, int $component): mixed { return parse_url($url, $component); }
 function esc_url(mixed $value): string { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
 function esc_html(mixed $value): string { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
 function wp_strip_all_tags(mixed $value): string { return strip_tags((string) $value); }
@@ -647,6 +648,7 @@ assert_same(
         'total' => '610.41',
         'currency' => 'MXN',
         'contentIds' => array(),
+        'metaPurchaseBrowserFallback' => false,
         'dateCreated' => '2026-09-09T12:00:00+00:00',
         'paymentMethod' => 'bacs',
         'paymentTitle' => 'Transferencia bancaria',

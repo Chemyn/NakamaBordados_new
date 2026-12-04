@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { apiOrigin } from '@/lib/api-host';
+import { ANALYTICS_READY_EVENT, trackPurchase } from '@/lib/analytics';
+import { getCookieConsent } from '@/lib/cookie-consent';
 import styles from './confirmation.module.css';
 
 interface BankAccount {
@@ -21,6 +23,8 @@ interface OrderConfirmation {
   isPaid: boolean;
   total: string;
   currency: string;
+  contentIds?: string[];
+  metaPurchaseBrowserFallback?: boolean;
   dateCreated: string;
   paymentMethod: string;
   paymentTitle: string;
@@ -131,6 +135,24 @@ export default function PedidoConfirmadoPage() {
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!confirmation?.metaPurchaseBrowserFallback || confirmation.status !== 'processing' || !confirmation.isPaid) return;
+
+    const send = () => {
+      if (getCookieConsent() !== 'accepted') return;
+      trackPurchase({
+        orderId: confirmation.orderNumber,
+        value: Number(confirmation.total),
+        currency: confirmation.currency,
+        contentIds: confirmation.contentIds,
+      });
+    };
+
+    send();
+    window.addEventListener(ANALYTICS_READY_EVENT, send);
+    return () => window.removeEventListener(ANALYTICS_READY_EVENT, send);
+  }, [confirmation]);
 
   const whatsappUrl = useMemo(() => {
     if (!confirmation) return '#';

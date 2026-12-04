@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nakama Checkout Tools
  * Description: Endpoints REST para validación de cupones, moneda, SSO, social login, pedidos de cotización, registro de clientes y sincronización de base de datos local (Next.js).
- * Version: 3.5.1
+ * Version: 3.5.2
  * Author: Nakama
  */
 
@@ -205,10 +205,11 @@ function nakama_get_order_confirmation( WP_REST_Request $request ) {
         }
     }
 
-    $created = $order->get_date_created();
-    $content_ids = array();
+    $created          = $order->get_date_created();
+    $content_ids      = array();
+    $quote_product_id = (int) get_option( 'nakama_quote_product_id' );
     foreach ( $order->get_items( 'line_item' ) as $item ) {
-        if ( ! $item instanceof WC_Order_Item_Product ) {
+        if ( ! $item instanceof WC_Order_Item_Product || $quote_product_id === $item->get_product_id() ) {
             continue;
         }
 
@@ -227,6 +228,7 @@ function nakama_get_order_confirmation( WP_REST_Request $request ) {
         'total'               => (string) $order->get_total(),
         'currency'            => (string) $order->get_currency(),
         'contentIds'          => array_values( array_unique( $content_ids ) ),
+        'metaPurchaseBrowserFallback' => function_exists( 'nakama_meta_purchase_can_fallback' ) && nakama_meta_purchase_can_fallback( $order ),
         'dateCreated'         => $created ? $created->date( 'c' ) : '',
         'paymentMethod'       => $payment_method,
         'paymentTitle'        => wp_strip_all_tags( $order->get_payment_method_title() ),

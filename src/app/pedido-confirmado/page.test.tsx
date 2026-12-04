@@ -44,6 +44,8 @@ describe('PedidoConfirmadoPage', () => {
     mocks.clearCart.mockReset();
     mocks.fbq.mockReset();
     window.fbq = mocks.fbq;
+    window.localStorage.clear();
+    window.localStorage.setItem('nakama_cookie_consent', 'accepted');
     window.history.replaceState({}, '', '/pedido-confirmado/order-received/#order=115&key=wc_order_secret');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -73,6 +75,39 @@ describe('PedidoConfirmadoPage', () => {
     expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
     firstView.unmount();
 
+    render(<PedidoConfirmadoPage />);
+    expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
+    expect(mocks.fbq).not.toHaveBeenCalled();
+  });
+
+  it('uses the browser only when WooCommerce approves fallback for a paid processing order', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...transferConfirmation, isPaid: true, status: 'processing', metaPurchaseBrowserFallback: true, contentIds: ['42'] }),
+    }));
+    delete window.fbq;
+    const firstView = render(<PedidoConfirmadoPage />);
+    expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
+    window.fbq = mocks.fbq;
+    window.dispatchEvent(new Event('nakama:analytics-ready'));
+    expect(mocks.fbq).toHaveBeenCalledWith('track', 'Purchase', {
+      order_id: '115', value: 610.41, currency: 'MXN', content_ids: ['42'], content_type: 'product',
+    }, { eventID: 'nakama-purchase-115' });
+    firstView.unmount();
+
+    render(<PedidoConfirmadoPage />);
+    expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
+    expect(mocks.fbq).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['pending', false, 'accepted'], ['processing', true, 'rejected'],
+  ])('rejects fallback from %s, paid %s, consent %s', async (status, isPaid, consent) => {
+    window.localStorage.setItem('nakama_cookie_consent', consent);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...transferConfirmation, isPaid, status, metaPurchaseBrowserFallback: true }),
+    }));
     render(<PedidoConfirmadoPage />);
     expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
     expect(mocks.fbq).not.toHaveBeenCalled();
