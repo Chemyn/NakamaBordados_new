@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+namespace PixelYourSite {
+    function Facebook(): \FakePixelYourSite { return new \FakePixelYourSite(); }
+}
+
+namespace {
+
 define('ABSPATH', __DIR__ . '/');
 define('DAY_IN_SECONDS', 86400);
 putenv('NAKAMA_META_CAPI_ACCESS_TOKEN=stub-token');
@@ -42,6 +48,8 @@ function wc_get_order(int $id): WC_Order|false { return $GLOBALS['orders'][$id] 
 function home_url(): string { return $GLOBALS['home']; }
 function wp_parse_url(string $url, int $component): string { return parse_url($url, $component); }
 function wp_get_environment_type(): string { return 'production'; }
+function is_admin(): bool { return $GLOBALS['isAdmin'] ?? false; }
+function wp_doing_ajax(): bool { return false; }
 function wc_get_checkout_url(): string { return home_url() . '/finalizar-compra/?key=not-for-meta'; }
 function sanitize_text_field(string $value): string { return trim($value); }
 function wp_unslash(string $value): string { return $value; }
@@ -67,6 +75,18 @@ class WC_Facebookcommerce_Pixel {
 class WC_Facebookcommerce_EventsTracker {
     public function inject_purchase_event(): void {}
     public function inject_add_to_cart_event(): void {}
+}
+class FakePixelYourSite {
+    public static array $tokens = [];
+    public static array $pixels = [];
+    public static bool $purchase = true;
+    public function enabled(): bool { return true; }
+    public function isServerApiEnabled(): bool { return true; }
+    public function getApiToken(): array { return self::$tokens; }
+    public function getPixelIDs(): array { return self::$pixels; }
+    public function setOption(string $key, bool $value): void {
+        if ($key === 'woo_purchase_enabled') self::$purchase = $value;
+    }
 }
 class FakeMetaWordPressOptions {
     public static string $pixel = '';
@@ -216,4 +236,18 @@ expect_same(true, nakama_meta_purchase_can_fallback($legacy), 'A newly processed
 $legacy->update_meta_data('_nakama_meta_purchase_time', time() - DAY_IN_SECONDS - 1);
 expect_same(false, nakama_meta_purchase_can_fallback($legacy), 'Do not report stale confirmations from a different browser.');
 
+FakePixelYourSite::$tokens = ['456' => 'different-pys-token', '300714283117069' => 'nakama-pys-token'];
+expect_same('nakama-pys-token', nakama_meta_capi_token(), 'PixelYourSite must provide the token for the exact dataset.');
+FakePixelYourSite::$pixels = ['300714283117069', '456'];
+nakama_meta_replace_provider_purchase_hooks();
+expect_same(true, FakePixelYourSite::$purchase, 'Keep Purchase tracking for a multi-pixel configuration.');
+FakePixelYourSite::$pixels = ['300714283117069'];
+$isAdmin = true;
+nakama_meta_replace_provider_purchase_hooks();
+expect_same(true, FakePixelYourSite::$purchase, 'Do not affect the admin settings when they are saved.');
+$isAdmin = false;
+nakama_meta_replace_provider_purchase_hooks();
+expect_same(false, FakePixelYourSite::$purchase, 'Only the storefront Meta Purchase is replaced.');
+
 echo "Nakama Meta Purchase tests passed.\n";
+}

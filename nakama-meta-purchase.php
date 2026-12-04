@@ -20,6 +20,17 @@ function nakama_meta_capi_token() {
         return trim( (string) $token );
     }
 
+    if ( function_exists( 'PixelYourSite\\Facebook' ) ) {
+        $facebook = \PixelYourSite\Facebook();
+        if ( $facebook->enabled() && $facebook->isServerApiEnabled() ) {
+            $tokens = $facebook->getApiToken();
+            $token  = trim( (string) ( $tokens[ nakama_meta_pixel_id() ] ?? '' ) );
+            if ( '' !== $token ) {
+                return $token;
+            }
+        }
+    }
+
     foreach ( array( 'WC_Facebookcommerce_Pixel', 'FacebookPixelPlugin\\Core\\FacebookWordpressOptions' ) as $provider ) {
         $method = is_callable( array( $provider, 'get_active_access_token' ) ) ? 'get_active_access_token' : 'get_access_token';
         if ( nakama_meta_provider_matches_pixel( $provider ) && is_callable( array( $provider, $method ) ) ) {
@@ -46,6 +57,14 @@ function nakama_meta_replace_provider_purchase_hooks() {
     global $wp_filter;
     if ( ! nakama_meta_is_production() && '' === nakama_meta_test_code() ) {
         return;
+    }
+
+    if ( function_exists( 'PixelYourSite\\Facebook' ) && ( ! is_admin() || wp_doing_ajax() ) ) {
+        $facebook = \PixelYourSite\Facebook();
+        if ( $facebook->enabled() && array_map( 'strval', array_values( $facebook->getPixelIDs() ) ) === array( nakama_meta_pixel_id() ) ) {
+            // Runtime only. Keep the stored settings and the other platform events intact.
+            $facebook->setOption( 'woo_purchase_enabled', false );
+        }
     }
 
     if ( nakama_meta_provider_matches_pixel( 'FacebookPixelPlugin\\Core\\FacebookWordpressOptions' ) ) {
