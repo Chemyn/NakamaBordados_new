@@ -44,7 +44,6 @@ describe('PedidoConfirmadoPage', () => {
     mocks.clearCart.mockReset();
     mocks.fbq.mockReset();
     window.fbq = mocks.fbq;
-    window.localStorage.clear();
     window.history.replaceState({}, '', '/pedido-confirmado/order-received/#order=115&key=wc_order_secret');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -65,51 +64,18 @@ describe('PedidoConfirmadoPage', () => {
     await waitFor(() => expect(mocks.clearCart).toHaveBeenCalledTimes(1));
   });
 
-  it('sends the validated order as the Meta Purchase standard event', async () => {
-    render(<PedidoConfirmadoPage />);
-
-    expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
-    await waitFor(() => expect(mocks.fbq).toHaveBeenCalledWith(
-      'track',
-      'Purchase',
-      {
-        value: 610.41,
-        currency: 'MXN',
-        order_id: '115',
-      },
-      { eventID: 'nakama-purchase-115' },
-    ));
-  });
-
-  it('sends Purchase when Pixel becomes ready after the order confirmation', async () => {
-    delete window.fbq;
-    render(<PedidoConfirmadoPage />);
-
-    expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
-    expect(mocks.fbq).not.toHaveBeenCalled();
-
-    window.fbq = mocks.fbq;
-    window.dispatchEvent(new Event('nakama:analytics-ready'));
-
-    await waitFor(() => expect(mocks.fbq).toHaveBeenCalledWith(
-      'track',
-      'Purchase',
-      expect.objectContaining({ order_id: '115' }),
-      { eventID: 'nakama-purchase-115' },
-    ));
-  });
-
-  it('does not count the same order twice when the confirmation is reopened', async () => {
+  it.each([false, true])('never sends Purchase from the confirmation when isPaid is %s', async (isPaid) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ...transferConfirmation, isPaid, status: isPaid ? 'processing' : 'on-hold' }),
+    }));
     const firstView = render(<PedidoConfirmadoPage />);
-
     expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
-    await waitFor(() => expect(mocks.fbq).toHaveBeenCalledTimes(1));
     firstView.unmount();
 
     render(<PedidoConfirmadoPage />);
     expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
-
-    await waitFor(() => expect(mocks.fbq).toHaveBeenCalledTimes(1));
+    expect(mocks.fbq).not.toHaveBeenCalled();
   });
 
   it('does not reveal order information when the confirmation cannot be validated', async () => {

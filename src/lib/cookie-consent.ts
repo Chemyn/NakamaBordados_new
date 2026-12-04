@@ -14,6 +14,17 @@ export const CONSENT_EVENT = 'nakama:cookie-consent';
 
 const STORAGE_KEY = 'nakama_cookie_consent';
 
+/** El checkout de WooCommerce lee esta cookie del mismo dominio. */
+export function syncCheckoutConsent(value: CookieConsent | null): void {
+  if (typeof document === 'undefined') return;
+  const accepted = value === 'accepted';
+  try {
+    document.cookie = `nakama_marketing_consent=${accepted ? 'accepted' : ''}; Max-Age=${accepted ? 31536000 : 0}; Path=/; SameSite=Lax; Secure`;
+  } catch {
+    // Checkout will leave Meta disabled if the browser blocks the cookie.
+  }
+}
+
 /** Decisión guardada, o null si el cliente todavía no decide. SSR-safe. */
 export function getCookieConsent(): CookieConsent | null {
   if (typeof window === 'undefined') return null;
@@ -32,5 +43,6 @@ export function setCookieConsent(value: CookieConsent): void {
   } catch {
     /* Storage bloqueado (modo privado estricto): el banner reaparecerá. */
   }
+  syncCheckoutConsent(value);
   window.dispatchEvent(new CustomEvent<CookieConsent>(CONSENT_EVENT, { detail: value }));
 }

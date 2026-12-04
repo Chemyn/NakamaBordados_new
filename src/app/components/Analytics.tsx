@@ -6,11 +6,10 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import {
   GA_MEASUREMENT_ID,
   FB_PIXEL_ID,
-  ANALYTICS_READY_EVENT,
   isTrackingHost,
   trackPageView,
 } from '@/lib/analytics';
-import { getCookieConsent, CONSENT_EVENT } from '@/lib/cookie-consent';
+import { getCookieConsent, CONSENT_EVENT, syncCheckoutConsent } from '@/lib/cookie-consent';
 
 /**
  * Carga GA4 (gtag.js) y el Meta Pixel (fbevents) en el frontend headless y
@@ -34,7 +33,9 @@ export default function Analytics() {
 
   useEffect(() => {
     if (!isTrackingHost()) return; // dev/localhost: nunca se mide
-    if (getCookieConsent() === 'accepted') {
+    const consent = getCookieConsent();
+    syncCheckoutConsent(consent);
+    if (consent === 'accepted') {
       queueMicrotask(() => setEnabled(true));
       return;
     }
@@ -80,7 +81,6 @@ export default function Analytics() {
           s.parentNode.insertBefore(t,s)}(window, document,'script',
           'https://connect.facebook.net/en_US/fbevents.js');
           fbq('init', '${FB_PIXEL_ID}');
-          window.dispatchEvent(new Event('${ANALYTICS_READY_EVENT}'));
         `}
       </Script>
     </>

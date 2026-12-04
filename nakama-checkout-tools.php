@@ -2,12 +2,16 @@
 /**
  * Plugin Name: Nakama Checkout Tools
  * Description: Endpoints REST para validación de cupones, moneda, SSO, social login, pedidos de cotización, registro de clientes y sincronización de base de datos local (Next.js).
- * Version: 3.5.0
+ * Version: 3.5.1
  * Author: Nakama
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+if ( is_readable( __DIR__ . '/nakama-meta-purchase.php' ) ) {
+    require_once __DIR__ . '/nakama-meta-purchase.php';
 }
 
 // Keep the existing checkout available while an FTP deployment copies the modules.

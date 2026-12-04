@@ -26,7 +26,9 @@ jobs:
           php -l nakama-checkout-tools.php
           php -l nakama-sales-carts.php
           php -l nakama-sales-carts-admin.php
+          php -l nakama-meta-purchase.php
           php tests/nakama-checkout-tools-test.php
+          php tests/nakama-meta-purchase-test.php
           node --test tests/prepare-static-deployment.test.mjs
 
       - name: Compilar export estático (genera ./out)
