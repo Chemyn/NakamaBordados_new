@@ -15,10 +15,43 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class Nakama_Shipping {
 
 	public static function init() {
+		add_action( 'woocommerce_checkout_update_order_review', array( __CLASS__, 'restore_checkout_shipping_methods' ) );
 		// Inyecta estado en el paquete -> invalida el caché cuando corresponde.
 		add_filter( 'woocommerce_cart_shipping_packages', array( __CLASS__, 'tag_packages' ), 20 );
 		// Aplica el tope leyendo el estado desde el paquete (no del caché de plan).
 		add_filter( 'woocommerce_package_rates', array( __CLASS__, 'apply_cap' ), 100, 2 );
+	}
+
+	public static function restore_checkout_shipping_methods( $form_data ) {
+		if ( ! is_string( $form_data ) || '' === $form_data || ! WC()->session ) {
+			return;
+		}
+
+		parse_str( $form_data, $checkout_fields );
+		$form_methods = $checkout_fields['shipping_method'] ?? array();
+		if ( ! is_array( $form_methods ) ) {
+			return;
+		}
+
+		// El hook recibe el formulario sin barras. WooCommerce aún va a leer,
+		// limpiar y validar la selección del campo shipping_method de la petición.
+		$request_methods = isset( $_POST['shipping_method'] ) && is_array( $_POST['shipping_method'] )
+			? $_POST['shipping_method']
+			: array();
+		$listed_methods = (array) WC()->session->get( 'previous_shipping_methods', array() );
+		$recovered_methods = array();
+
+		foreach ( $form_methods as $package => $rate_id ) {
+			$listed_for_package = $listed_methods[ $package ] ?? array();
+			if ( ! isset( $request_methods[ $package ] ) && is_string( $rate_id ) && '' !== $rate_id
+				&& is_array( $listed_for_package ) && in_array( $rate_id, array_map( 'strval', $listed_for_package ), true ) ) {
+				$recovered_methods[ $package ] = wp_slash( $rate_id );
+			}
+		}
+
+		if ( $recovered_methods ) {
+			$_POST['shipping_method'] = $request_methods + $recovered_methods;
+		}
 	}
 
 	public static function tag_packages( $packages ) {

@@ -46,6 +46,7 @@ function has_term( $term, $taxonomy, $product_id ) { return false; }
 function sanitize_text_field( $value ) { return trim( (string) $value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); }
 function wp_unslash( $value ) { return $value; }
+function wp_slash( $value ) { return $value; }
 function __( $text, $domain = null ) { return $text; }
 function esc_attr( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
@@ -199,6 +200,46 @@ require dirname( __DIR__ ) . '/nakama-discounts/includes/class-discount-codes.ph
 require dirname( __DIR__ ) . '/nakama-discounts/includes/class-context.php';
 require dirname( __DIR__ ) . '/nakama-discounts/includes/class-engine.php';
 require dirname( __DIR__ ) . '/nakama-discounts/includes/class-cart.php';
+require dirname( __DIR__ ) . '/nakama-discounts/includes/class-shipping.php';
+
+Nakama_Shipping::init();
+assert_same( 1, count( $registered_actions['woocommerce_checkout_update_order_review'] ?? array() ), 'WooCommerce restores shipping selections before reading the checkout request.' );
+$update_shipping_selection = $registered_actions['woocommerce_checkout_update_order_review'][0];
+$listed_rates = array(
+	0 => array( 'envia-23-0', 'envia-10-0', 'envia-13-0' ),
+	1 => array( 'flat_rate:4', 'flat_rate:5' ),
+);
+WC()->session->set( 'previous_shipping_methods', $listed_rates );
+WC()->session->set( 'chosen_shipping_methods', array( 0 => 'envia-23-0', 1 => 'flat_rate:4' ) );
+
+// Model WooCommerce reading the outer shipping_method after the checkout hook.
+$update_order_review = static function ( $form_data, $request ) use ( $update_shipping_selection, $listed_rates ) {
+	$_POST = $request;
+	$update_shipping_selection( $form_data );
+	$chosen_rates = WC()->session->get( 'chosen_shipping_methods' );
+	foreach ( (array) ( $_POST['shipping_method'] ?? array() ) as $package => $rate_id ) {
+		if ( in_array( $rate_id, $listed_rates[ $package ] ?? array(), true ) ) {
+			$chosen_rates[ $package ] = $rate_id;
+		}
+	}
+	WC()->session->set( 'chosen_shipping_methods', $chosen_rates );
+	return $chosen_rates;
+};
+
+$rates = $update_order_review( 'shipping_method%5B0%5D=envia-13-0&billing_country=MX', array() );
+assert_same( array( 'envia-13-0', 'flat_rate:4' ), $rates, 'Selecting UPS recalculates using its rate when the method arrives in the form.' );
+$rates = $update_order_review( 'shipping_method%5B0%5D=envia-10-0', array( 'shipping_method' => 'invalid' ) );
+assert_same( array( 'envia-10-0', 'flat_rate:4' ), $rates, 'The form selection is recovered when the outer field has the wrong shape.' );
+$rates = $update_order_review(
+	'shipping_method%5B0%5D=envia-10-0&shipping_method%5B1%5D=flat_rate%3A5',
+	array( 'shipping_method' => array( 0 => 'envia-23-0' ) )
+);
+assert_same( array( 'envia-23-0', 'flat_rate:5' ), $rates, 'An explicit WooCommerce selection takes precedence and a second package can be recovered from the form.' );
+$rates = $update_order_review( 'shipping_method%5B0%5D=unknown', array() );
+assert_same( array( 'envia-23-0', 'flat_rate:5' ), $rates, 'Only a rate WooCommerce offered for the package can change the selection.' );
+$update_order_review( 'shipping_method%5B0%5D%5Bextra%5D=envia-13-0&shipping_method%5B1%5D=', array() );
+assert_same( array(), $_POST, 'Malformed or blank form options are ignored.' );
+$_POST = array();
 
 $context = Nakama_Context::build( WC()->cart );
 assert_same( array( 'RECUPERA20' ), $context->native_coupon_codes, 'The engine context sees native abandoned-cart coupons.' );
