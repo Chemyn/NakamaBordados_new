@@ -29,7 +29,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
   const [activeImage, setActiveImage] = useState(product.images[0]);
   const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'desc' | 'care' | 'reviews' | 'sizes'>('desc');
+  const [activeTab, setActiveTab] = useState<'desc' | 'production' | 'care' | 'reviews' | 'sizes'>('desc');
   const [showAllThumbs, setShowAllThumbs] = useState(false);
   const [zoomImage, setZoomImage] = useState<string | null>(null);
 
@@ -584,6 +584,16 @@ export default function ProductClient({ initialProduct: product, relatedProducts
             <div className="nk-detail-tabs-section">
               <ul className="tab-list">
                 <li><button className={`tab-btn ${activeTab === 'desc' ? 'active' : ''}`} onClick={() => setActiveTab('desc')}>{t('product.desc_tab')}</button></li>
+                <li>
+                  <button
+                    type="button"
+                    className={`tab-btn ${activeTab === 'production' ? 'active' : ''}`}
+                    style={{ whiteSpace: 'nowrap' }}
+                    onClick={() => setActiveTab('production')}
+                  >
+                    {t('product.production_tab')}
+                  </button>
+                </li>
                 <li><button className={`tab-btn ${activeTab === 'care' ? 'active' : ''}`} onClick={() => setActiveTab('care')}>{t('product.care_tab')}</button></li>
                 <li><button className={`tab-btn ${activeTab === 'reviews' ? 'active' : ''}`} onClick={() => { setActiveTab('reviews'); if (dbReviews.length === 0) setShowReviewForm(true); }}>{t('product.reviews_tab')} ({reviewCount})</button></li>
                 {!isGorras && (
@@ -595,6 +605,12 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                   <div>
                     <div className="nk-product-html-desc" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description || '') }} />
                     <p style={{ marginTop: '15px', fontWeight: 'bold', fontFamily: 'Courier New' }}>SKU: {currentVariation ? currentVariation.sku : product.sku}</p>
+                  </div>
+                )}
+                {activeTab === 'production' && (
+                  <div>
+                    <p>{t('faq.a1')}</p>
+                    <p><strong>{t('product.production_delay')}</strong></p>
                   </div>
                 )}
                 {activeTab === 'care' && (
