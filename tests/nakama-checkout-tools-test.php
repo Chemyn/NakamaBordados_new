@@ -86,7 +86,10 @@ function wp_remote_retrieve_body(mixed $response): string {
 }
 function get_post_status(int $id): string { return 'publish'; }
 function wc_get_orders(array $args): array {
-    global $testPendingOrders;
+    global $testPendingOrders, $testQuoteLookup;
+    if (($args['meta_query'][0]['key'] ?? '') === '_nakama_quote_folio') {
+        return $testQuoteLookup ?? [];
+    }
     return isset($args['customer_id']) ? $testPendingOrders : [];
 }
 function get_current_user_id(): int {
@@ -138,9 +141,10 @@ function wc_get_order(int $id): mixed {
 }
 
 class WP_REST_Request {
-    public function __construct(private array $params = []) {}
+    public function __construct(private array $params = [], private string $method = 'GET') {}
     public function get_json_params(): array { return $this->params; }
     public function get_param(string $key): mixed { return $this->params[$key] ?? null; }
+    public function get_method(): string { return $this->method; }
 }
 class WP_User {}
 class WC_Abstract_Order {}
@@ -671,6 +675,12 @@ assert_same(
     nakama_get_order_confirmation(new WP_REST_Request(['order' => 115, 'key' => 'wrong'])) instanceof WP_Error,
     'The confirmation endpoint rejects an invalid order key.'
 );
+nakama_get_order_confirmation(new WP_REST_Request(['order' => 115, 'key' => 'wc_order_secret'], 'HEAD'));
+assert_same(
+    [[$confirmationOrder]],
+    $firedActions['nakama_order_confirmation_viewed'] ?? [],
+    'Only the GET with a valid order key announces a confirmation view.'
+);
 assert_same(
     'https://example.test/pedido-confirmado/order-received/#order=115&key=wc_order_secret',
     nakama_legacy_confirmation_destination(115, 'wc_order_secret'),
@@ -817,15 +827,30 @@ assert_same(
     'A folio without the strict legacy fee signature fails closed.'
 );
 
-nakama_create_quote_order(new WP_REST_Request([
+$quoteRequest = new WP_REST_Request([
     'folio' => 'NK-1234',
     'name' => 'Monkey D Luffy',
     'email' => 'luffy@example.com',
-]));
+]);
+nakama_create_quote_order($quoteRequest);
 assert_same(
     'yes',
     $createdOrder->meta['_nakama_quote_request'] ?? null,
     'Every newly created quote request receives the HPOS-safe provenance marker.'
+);
+assert_same(
+    [[$createdOrder, 'NK-1234']],
+    $firedActions['nakama_quote_request_submitted'] ?? [],
+    'A valid submission announces its saved order and folio once.'
+);
+$testQuoteLookup = [$createdOrder];
+nakama_create_quote_order($quoteRequest);
+nakama_create_quote_order(new WP_REST_Request(['folio' => 'invalid']));
+$testQuoteLookup = [];
+assert_same(
+    [[$createdOrder, 'NK-1234']],
+    $firedActions['nakama_quote_request_submitted'],
+    'A duplicated folio and an invalid request never announce a new submission.'
 );
 
 $ordersById[77] = new FakeOrder(

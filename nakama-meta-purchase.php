@@ -100,43 +100,102 @@ function nakama_meta_replace_provider_purchase_hooks() {
 }
 add_action( 'wp_loaded', 'nakama_meta_replace_provider_purchase_hooks', PHP_INT_MAX );
 
+/** A converted source can have a folio reference instead of its original folio. */
+function nakama_meta_is_quote_submission( $order ) {
+    return '' === (string) $order->get_meta( '_nakama_quote_source_order' )
+        && ( 'yes' === $order->get_meta( '_nakama_quote_request' )
+            || '' !== (string) $order->get_meta( '_nakama_quote_folio_ref' )
+            || nakama_is_quote_request( $order ) );
+}
+
+/** Display the server receipt using the existing order metadata. */
+function nakama_meta_render_order_status( $order ) {
+    if ( ! $order instanceof WC_Order ) {
+        return;
+    }
+
+    $is_lead  = nakama_meta_is_quote_submission( $order );
+    $event    = $is_lead ? 'Lead' : 'Purchase';
+    $prefix   = $is_lead ? '_nakama_meta_lead' : '_nakama_meta_purchase';
+    $accepted = (int) $order->get_meta( $prefix . '_sent' );
+    $tracking = $order->get_meta( $is_lead ? '_nakama_meta_lead_tracking' : '_nakama_meta_checkout' );
+
+    if ( $accepted ) {
+        $status = 'Aceptado por la API de Meta el ' . wp_date( 'd/m/Y H:i:s', $accepted );
+    } elseif ( $order->get_meta( $prefix . '_failed' ) ) {
+        $status = 'Error de envío';
+    } elseif ( $order->get_meta( $prefix . '_time' ) ) {
+        $status = 'Sin confirmación de Meta';
+    } elseif ( is_array( $tracking ) ) {
+        $status = 'Envío aún sin programar';
+    } else {
+        $status = 'Sin consentimiento de marketing registrado';
+    }
+
+    echo '<p><strong>Meta CAPI · ' . esc_html( $event ) . '</strong><br>' . esc_html( $status ) . '</p>';
+    if ( is_array( $tracking ) ) {
+        $click   = empty( $tracking['fbc'] ) ? 'Sin identificador de clic guardado' : 'Identificador de clic guardado';
+        $browser = empty( $tracking['fbp'] ) ? 'sin identificador de navegador' : 'identificador de navegador guardado';
+        echo '<p>' . esc_html( $click . ' · ' . $browser ) . '</p>';
+    }
+}
+add_action( 'woocommerce_admin_order_data_after_order_details', 'nakama_meta_render_order_status' );
+
+/** The receipt can represent a paid order or an order submitted with payment pending. */
+function nakama_meta_purchase_confirmation_eligible( $order ) {
+    if ( ! $order instanceof WC_Order || nakama_meta_is_quote_submission( $order ) ) {
+        return false;
+    }
+
+    return $order->is_paid()
+        || ( in_array( $order->get_status(), array( 'pending', 'on-hold' ), true )
+            && '' !== (string) $order->get_payment_method() );
+}
+
 /** The confirmation may use the browser pixel only when no server job owns the event. */
 function nakama_meta_purchase_can_fallback( $order ) {
     $event_time = (int) $order->get_meta( '_nakama_meta_purchase_time' );
     return nakama_meta_is_production()
         && '' === nakama_meta_test_code()
         && '300714283117069' === nakama_meta_pixel_id()
-        && 'processing' === $order->get_status()
-        && $order->is_paid()
+        && nakama_meta_purchase_confirmation_eligible( $order )
         && ! $order->get_meta( '_nakama_meta_purchase_sent' )
         && $event_time > time() - DAY_IN_SECONDS
         && (bool) $order->get_meta( '_nakama_meta_purchase_failed' );
 }
 
+function nakama_meta_request_tracking() {
+    if ( 'accepted' !== ( $_COOKIE['nakama_marketing_consent'] ?? '' ) ) {
+        return null;
+    }
+
+    $tracking = array();
+    foreach ( array( 'fbp', 'fbc' ) as $key ) {
+        $cookie = $_COOKIE[ '_' . $key ] ?? '';
+        if ( is_string( $cookie ) && preg_match( '/^fb\.\d+\.\d+\.[a-zA-Z0-9._-]{1,220}$/D', $cookie ) ) {
+            $tracking[ $key ] = $cookie;
+        }
+    }
+
+    $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    if ( is_string( $agent ) && '' !== $agent ) {
+        $tracking['client_user_agent'] = sanitize_text_field( wp_unslash( $agent ) );
+    }
+    $ip = WC_Geolocation::get_ip_address();
+    if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+        $tracking['client_ip_address'] = $ip;
+    }
+    return $tracking;
+}
+
 /** Preserve the customer's marketing choice for later payment callbacks. */
 function nakama_meta_capture_checkout_consent( $order ) {
-    if ( ! $order instanceof WC_Order ) {
+    if ( ! $order instanceof WC_Order || nakama_meta_is_quote_submission( $order ) ) {
         return;
     }
 
-    if ( 'accepted' === ( $_COOKIE['nakama_marketing_consent'] ?? '' ) ) {
-        $tracking = array();
-        foreach ( array( 'fbp', 'fbc' ) as $key ) {
-            $cookie = $_COOKIE[ '_' . $key ] ?? '';
-            if ( is_string( $cookie ) && preg_match( '/^fb\.\d+\.\d+\.[a-zA-Z0-9._-]{1,220}$/D', $cookie ) ) {
-                $tracking[ $key ] = $cookie;
-            }
-        }
-
-        $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        if ( is_string( $agent ) && '' !== $agent ) {
-            $tracking['client_user_agent'] = sanitize_text_field( wp_unslash( $agent ) );
-        }
-        $ip = WC_Geolocation::get_ip_address();
-        if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-            $tracking['client_ip_address'] = $ip;
-        }
-
+    $tracking = nakama_meta_request_tracking();
+    if ( null !== $tracking ) {
         $order->update_meta_data( '_nakama_meta_checkout', $tracking );
     } else {
         $order->delete_meta_data( '_nakama_meta_checkout' );
@@ -150,42 +209,97 @@ add_action( 'woocommerce_checkout_create_order', 'nakama_meta_capture_checkout_c
 add_action( 'woocommerce_store_api_checkout_order_processed', 'nakama_meta_capture_checkout_consent' );
 add_action( 'woocommerce_before_pay_action', 'nakama_meta_capture_checkout_consent' );
 
-function nakama_meta_queue_purchase( $order_id, $order ) {
-    if ( ! $order instanceof WC_Order
-        || ! is_array( $order->get_meta( '_nakama_meta_checkout' ) )
+function nakama_meta_queue_purchase_from_confirmation( $order ) {
+    if ( ! nakama_meta_purchase_confirmation_eligible( $order )
         || $order->get_meta( '_nakama_meta_purchase_time' )
+        || $order->get_meta( '_nakama_meta_purchase_sent' )
         || ( ! nakama_meta_is_production() && '' === nakama_meta_test_code() )
     ) {
         return;
     }
 
-    $order->update_meta_data( '_nakama_meta_purchase_time', time() );
-    if ( '' === nakama_meta_capi_token() || ! ctype_digit( nakama_meta_pixel_id() ) || ! function_exists( 'as_enqueue_async_action' ) ) {
-        $order->update_meta_data( '_nakama_meta_purchase_failed', true );
+    $tracking = nakama_meta_request_tracking();
+    if ( null === $tracking ) {
+        return;
+    }
+
+    // Preserve checkout attribution if the returning browser omits its click or browser ID.
+    $saved = $order->get_meta( '_nakama_meta_checkout' );
+    $order->update_meta_data( '_nakama_meta_checkout', array_replace( is_array( $saved ) ? $saved : array(), $tracking ) );
+    nakama_meta_queue_order_event( $order, 'purchase' );
+}
+add_action( 'nakama_order_confirmation_viewed', 'nakama_meta_queue_purchase_from_confirmation' );
+
+function nakama_meta_queue_quote_lead( $order, $folio ) {
+    if ( ! $order instanceof WC_Order
+        || ! nakama_meta_is_quote_submission( $order )
+        || $order->get_meta( '_nakama_meta_lead_time' )
+        || ( ! nakama_meta_is_production() && '' === nakama_meta_test_code() )
+    ) {
+        return;
+    }
+
+    $tracking = nakama_meta_request_tracking();
+    if ( null === $tracking ) {
+        return;
+    }
+    $order->update_meta_data( '_nakama_meta_lead_tracking', $tracking );
+    $order->update_meta_data( '_nakama_meta_lead_folio', $folio );
+    nakama_meta_queue_order_event( $order, 'lead' );
+}
+add_action( 'nakama_quote_request_submitted', 'nakama_meta_queue_quote_lead', 10, 2 );
+
+function nakama_meta_queue_order_event( $order, $event ) {
+    $meta = '_nakama_meta_' . $event;
+    if ( $order->get_meta( $meta . '_time' ) || ( ! nakama_meta_is_production() && '' === nakama_meta_test_code() ) ) {
+        return;
+    }
+
+    $order->update_meta_data( $meta . '_time', time() );
+    if ( ! function_exists( 'as_enqueue_async_action' )
+        || ( 'purchase' === $event && ( '' === nakama_meta_capi_token() || ! ctype_digit( nakama_meta_pixel_id() ) ) )
+    ) {
+        $order->update_meta_data( $meta . '_failed', true );
         $order->save_meta_data();
         return;
     }
     $order->save_meta_data();
 
-    $args = array( $order_id, 0 );
-    if ( ! as_enqueue_async_action( 'nakama_meta_send_purchase', $args, 'nakama-meta', true )
-        && ! as_has_scheduled_action( 'nakama_meta_send_purchase', $args, 'nakama-meta' )
+    $hook = 'nakama_meta_send_' . $event;
+    $args = array( $order->get_id(), 0 );
+    if ( ! as_enqueue_async_action( $hook, $args, 'nakama-meta', true )
+        && ! as_has_scheduled_action( $hook, $args, 'nakama-meta' )
     ) {
-        $order->delete_meta_data( '_nakama_meta_purchase_time' );
+        $order->delete_meta_data( $meta . '_time' );
         $order->save_meta_data();
+        wc_get_logger()->warning( 'No se pudo programar el evento de Meta.', array( 'source' => 'nakama-meta', 'event' => $event, 'order_id' => $order->get_id() ) );
     }
 }
-add_action( 'woocommerce_order_status_processing', 'nakama_meta_queue_purchase', 10, 2 );
 
-/** Send from WordPress after the status change, independently of the confirmation page. */
 function nakama_meta_send_purchase( $order_id, $attempt ) {
+    nakama_meta_send_order_event( $order_id, $attempt, 'purchase' );
+}
+add_action( 'nakama_meta_send_purchase', 'nakama_meta_send_purchase', 10, 2 );
+
+function nakama_meta_send_lead( $order_id, $attempt ) {
+    nakama_meta_send_order_event( $order_id, $attempt, 'lead' );
+}
+add_action( 'nakama_meta_send_lead', 'nakama_meta_send_lead', 10, 2 );
+
+/** Send from WordPress independently of the confirmation page. */
+function nakama_meta_send_order_event( $order_id, $attempt, $event ) {
     $order = wc_get_order( $order_id );
-    if ( ! $order instanceof WC_Order || $order->get_meta( '_nakama_meta_purchase_sent' ) ) {
+    $meta = '_nakama_meta_' . $event;
+    $is_lead = 'lead' === $event;
+    if ( ! $order instanceof WC_Order
+        || $is_lead !== nakama_meta_is_quote_submission( $order )
+        || $order->get_meta( $meta . '_sent' )
+    ) {
         return;
     }
 
-    $user_data  = $order->get_meta( '_nakama_meta_checkout' );
-    $event_time = (int) $order->get_meta( '_nakama_meta_purchase_time' );
+    $user_data  = $order->get_meta( $is_lead ? '_nakama_meta_lead_tracking' : '_nakama_meta_checkout' );
+    $event_time = (int) $order->get_meta( $meta . '_time' );
     $test_code  = nakama_meta_test_code();
     if ( ! is_array( $user_data ) || ! $event_time || ( ! nakama_meta_is_production() && '' === $test_code ) ) {
         return;
@@ -194,7 +308,7 @@ function nakama_meta_send_purchase( $order_id, $attempt ) {
     $token = nakama_meta_capi_token();
     $pixel = nakama_meta_pixel_id();
     if ( '' === $token || ! ctype_digit( $pixel ) ) {
-        $order->update_meta_data( '_nakama_meta_purchase_failed', true );
+        $order->update_meta_data( $meta . '_failed', true );
         $order->save_meta_data();
         wc_get_logger()->warning( 'Falta configurar la API de conversiones de Meta.', array( 'source' => 'nakama-meta' ) );
         return;
@@ -202,7 +316,7 @@ function nakama_meta_send_purchase( $order_id, $attempt ) {
 
     $user_data['client_user_agent'] = $user_data['client_user_agent'] ?? $order->get_customer_user_agent();
     if ( '' === $user_data['client_user_agent'] ) {
-        $order->update_meta_data( '_nakama_meta_purchase_failed', true );
+        $order->update_meta_data( $meta . '_failed', true );
         $order->save_meta_data();
         return;
     }
@@ -211,37 +325,19 @@ function nakama_meta_send_purchase( $order_id, $attempt ) {
         $user_data['client_ip_address'] = $ip;
     }
 
-    $order_number = (string) $order->get_order_number();
-    $custom_data  = array(
-        'value'    => (float) $order->get_total(),
-        'currency' => strtoupper( $order->get_currency() ),
-        'order_id' => $order_number,
-    );
-    $quote_product_id = (int) get_option( 'nakama_quote_product_id' );
-    $content_ids      = array();
-    foreach ( $order->get_items( 'line_item' ) as $item ) {
-        if ( ! $item instanceof WC_Order_Item_Product || $quote_product_id === $item->get_product_id() ) {
-            continue;
-        }
-        $product_id = $item->get_variation_id() ?: $item->get_product_id();
-        if ( $product_id > 0 ) {
-            $content_ids[] = (string) $product_id;
-        }
-    }
-    if ( $content_ids ) {
-        $custom_data['content_type'] = 'product';
-        $custom_data['content_ids']  = array_values( array_unique( $content_ids ) );
-    }
-
-    $payload = array( 'data' => array( array(
-        'event_name'       => 'Purchase',
-        'event_id'         => 'nakama-purchase-' . $order_number,
+    $event_data = array(
+        'event_name'       => $is_lead ? 'Lead' : 'Purchase',
+        'event_id'         => $is_lead ? 'nakama-lead-' . $order->get_meta( '_nakama_meta_lead_folio' ) : 'nakama-purchase-' . $order->get_order_number(),
         'event_time'       => $event_time,
-        'event_source_url' => strtok( wc_get_checkout_url(), '?#' ),
+        'event_source_url' => home_url( $is_lead ? '/cotizador/' : '/pedido-confirmado/order-received/' ),
         'action_source'    => 'website',
         'user_data'        => $user_data,
-        'custom_data'      => $custom_data,
-    ) ) );
+    );
+    if ( ! $is_lead ) {
+        $event_data['custom_data'] = nakama_meta_purchase_custom_data( $order );
+    }
+
+    $payload = array( 'data' => array( $event_data ) );
     if ( '' !== $test_code ) {
         $payload['test_event_code'] = $test_code;
     }
@@ -259,23 +355,48 @@ function nakama_meta_send_purchase( $order_id, $attempt ) {
     $status = $failed ? 0 : (int) wp_remote_retrieve_response_code( $response );
     $result = $failed ? array() : json_decode( wp_remote_retrieve_body( $response ), true );
     if ( $status >= 200 && $status < 300 && ! empty( $result['events_received'] ) ) {
-        $order->update_meta_data( '_nakama_meta_purchase_sent', time() );
+        $order->update_meta_data( $meta . '_sent', time() );
         $order->save_meta_data();
         return;
     }
 
     $delays = array( 60, 300, 1800 );
     if ( isset( $delays[ $attempt ] ) && ( $failed || 429 === $status || $status >= 500 || ! empty( $result['error']['is_transient'] ) ) ) {
+        $hook = 'nakama_meta_send_' . $event;
         $args = array( $order_id, $attempt + 1 );
-        if ( as_schedule_single_action( time() + $delays[ $attempt ], 'nakama_meta_send_purchase', $args, 'nakama-meta', true )
-            || as_has_scheduled_action( 'nakama_meta_send_purchase', $args, 'nakama-meta' )
+        if ( as_schedule_single_action( time() + $delays[ $attempt ], $hook, $args, 'nakama-meta', true )
+            || as_has_scheduled_action( $hook, $args, 'nakama-meta' )
         ) {
             return;
         }
     }
 
-    $order->update_meta_data( '_nakama_meta_purchase_failed', true );
+    $order->update_meta_data( $meta . '_failed', true );
     $order->save_meta_data();
-    wc_get_logger()->warning( 'Meta no aceptó el evento Purchase.', array( 'source' => 'nakama-meta', 'order_id' => $order_id, 'http_status' => $status ) );
+    wc_get_logger()->warning( 'Meta no aceptó el evento.', array( 'source' => 'nakama-meta', 'event' => $event_data['event_name'], 'order_id' => $order_id, 'http_status' => $status ) );
 }
-add_action( 'nakama_meta_send_purchase', 'nakama_meta_send_purchase', 10, 2 );
+
+function nakama_meta_purchase_custom_data( $order ) {
+    $custom_data  = array(
+        'value'    => (float) $order->get_total(),
+        'currency' => strtoupper( $order->get_currency() ),
+        'order_id' => (string) $order->get_order_number(),
+    );
+    $quote_product_id = (int) get_option( 'nakama_quote_product_id' );
+    $content_ids      = array();
+    foreach ( $order->get_items( 'line_item' ) as $item ) {
+        if ( ! $item instanceof WC_Order_Item_Product || $quote_product_id === $item->get_product_id() ) {
+            continue;
+        }
+        $product_id = $item->get_variation_id() ?: $item->get_product_id();
+        if ( $product_id > 0 ) {
+            $content_ids[] = (string) $product_id;
+        }
+    }
+    if ( $content_ids ) {
+        $custom_data['content_type'] = 'product';
+        $custom_data['content_ids']  = array_values( array_unique( $content_ids ) );
+    }
+
+    return $custom_data;
+}

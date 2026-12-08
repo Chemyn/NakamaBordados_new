@@ -137,7 +137,7 @@ export default function PedidoConfirmadoPage() {
   }, []);
 
   useEffect(() => {
-    if (!confirmation?.metaPurchaseBrowserFallback || confirmation.status !== 'processing' || !confirmation.isPaid) return;
+    if (!confirmation?.metaPurchaseBrowserFallback) return;
 
     const send = () => {
       if (getCookieConsent() !== 'accepted') return;

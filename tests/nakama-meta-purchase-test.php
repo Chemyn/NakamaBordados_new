@@ -45,15 +45,21 @@ function as_schedule_single_action(int $timestamp, string $hook, array $args, st
 }
 
 function wc_get_order(int $id): WC_Order|false { return $GLOBALS['orders'][$id] ?? false; }
-function home_url(): string { return $GLOBALS['home']; }
+function home_url(string $path = ''): string { return $GLOBALS['home'] . $path; }
 function wp_parse_url(string $url, int $component): string { return parse_url($url, $component); }
 function wp_get_environment_type(): string { return 'production'; }
 function is_admin(): bool { return $GLOBALS['isAdmin'] ?? false; }
 function wp_doing_ajax(): bool { return false; }
-function wc_get_checkout_url(): string { return home_url() . '/finalizar-compra/?key=not-for-meta'; }
 function sanitize_text_field(string $value): string { return trim($value); }
 function wp_unslash(string $value): string { return $value; }
+function wp_date(string $format, int $timestamp): string { return gmdate($format, $timestamp); }
+function esc_html(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function get_option(string $name): int { return $name === 'nakama_quote_product_id' ? 108021 : 0; }
+function nakama_is_quote_request(WC_Order $order): bool {
+    return $order->get_meta('_nakama_quote_request') === 'yes'
+        && $order->get_meta('_nakama_quote_source_order') === ''
+        && $order->get_meta('_nakama_quote_folio_ref') === '';
+}
 function wp_json_encode(array $value): string { return json_encode($value, JSON_THROW_ON_ERROR); }
 function is_wp_error(mixed $value): bool { return $value instanceof WP_Error; }
 function wp_remote_retrieve_response_code(array $value): int { return $value['status']; }
@@ -118,6 +124,7 @@ class WC_Order {
     public function save_meta_data(): void {}
     public function get_status(): string { return $this->status; }
     public function is_paid(): bool { return $this->status === 'processing'; }
+    public function get_payment_method(): string { return 'bacs'; }
     public function get_order_number(): string { return 'NK-' . $this->id; }
     public function get_total(): string { return '610.41'; }
     public function get_currency(): string { return 'MXN'; }
@@ -143,16 +150,20 @@ $_SERVER['HTTP_USER_AGENT'] = 'checkout-browser';
 $_COOKIE = ['nakama_marketing_consent' => 'accepted', '_fbp' => 'fb.1.1770000000000.12345'];
 
 fire_hook('woocommerce_checkout_create_order', $orders[115]);
+fire_hook('woocommerce_checkout_create_order', $orders[116]);
 fire_hook('woocommerce_order_status_on-hold', 115, $orders[115]);
-expect_same([], $jobs, 'A pending transfer must never queue Purchase.');
+fire_hook('woocommerce_order_status_processing', 116, $orders[116]);
+fire_hook('woocommerce_order_status_completed', 116, $orders[116]);
+expect_same([], $jobs, 'Order status changes alone never queue Purchase.');
 
-// The webhook has no access to the customer's browser or its cookies.
-$_COOKIE = [];
+$orders[115]->status = 'on-hold';
+$_COOKIE = ['nakama_marketing_consent' => 'accepted'];
+fire_hook('nakama_order_confirmation_viewed', $orders[115]);
+fire_hook('nakama_order_confirmation_viewed', $orders[115]);
+$orders[115]->status = 'processing';
 fire_hook('woocommerce_order_status_processing', 115, $orders[115]);
-fire_hook('woocommerce_order_status_processing', 115, $orders[115]);
-fire_hook('woocommerce_order_status_completed', 115, $orders[115]);
-expect_same([['nakama_meta_send_purchase', [115, 0], 'nakama-meta', true]], $jobs, 'Queue only once when entering Processing.');
-expect_same([], $requests, 'The status hook does not block on Meta.');
+expect_same([['nakama_meta_send_purchase', [115, 0], 'nakama-meta', true]], $jobs, 'The transfer queues one Purchase at its confirmation before payment.');
+expect_same([], $requests, 'The confirmation does not block on Meta.');
 
 $home = 'https://pruebas.nakamabordados.com';
 fire_hook('nakama_meta_send_purchase', 115, 0);
@@ -172,7 +183,7 @@ expect_same('Purchase', $event['event_name'], 'The Meta standard event must be u
 expect_same('nakama-purchase-NK-115', $event['event_id'], 'The event ID is stable for each WooCommerce order.');
 expect_same('checkout-browser', $event['user_data']['client_user_agent'], 'Use metadata saved at checkout.');
 expect_same('fb.1.1770000000000.12345', $event['user_data']['fbp'], 'Pass the consenting buyer’s browser ID.');
-expect_same('https://nakamabordados.com/finalizar-compra/', $event['event_source_url'], 'Do not send the order key to Meta.');
+expect_same('https://nakamabordados.com/pedido-confirmado/order-received/', $event['event_source_url'], 'Attribute Purchase to the confirmation without sending the order key.');
 expect_same(['100', '20'], $event['custom_data']['content_ids'], 'Use variation IDs and omit the quote placeholder.');
 expect_same(610.41, $event['custom_data']['value'], 'Use the actual order total.');
 expect_same('Bearer stub-token', $requests[0][2], 'Only the server request receives the access token.');
@@ -181,17 +192,21 @@ expect_same(false, nakama_meta_purchase_can_fallback($orders[115]), 'Successful 
 $_COOKIE = ['nakama_marketing_consent' => 'accepted'];
 fire_hook('woocommerce_store_api_checkout_order_processed', $orders[116]);
 $_COOKIE = [];
-fire_hook('woocommerce_before_pay_action', $orders[116]);
-fire_hook('woocommerce_order_status_processing', 116, $orders[116]);
-expect_same(2, count($jobs), 'A customer without marketing consent no longer has an eligible event.');
+fire_hook('nakama_order_confirmation_viewed', $orders[116]);
+expect_same(2, count($jobs), 'Consent at checkout does not override an opted-out confirmation.');
 
 $_COOKIE = ['nakama_marketing_consent' => 'accepted'];
-fire_hook('woocommerce_before_pay_action', $orders[116]);
+foreach (['failed', 'cancelled', 'refunded', 'checkout-draft'] as $status) {
+    $orders[116]->status = $status;
+    fire_hook('nakama_order_confirmation_viewed', $orders[116]);
+}
+expect_same(2, count($jobs), 'A failed, cancelled, refunded or draft order cannot queue Purchase.');
+$orders[116]->status = 'processing';
 $rejectNextJob = true;
-fire_hook('woocommerce_order_status_processing', 116, $orders[116]);
-expect_same('', $orders[116]->get_meta('_nakama_meta_purchase_time'), 'A failed enqueue leaves the order eligible on the next transition.');
-fire_hook('woocommerce_order_status_processing', 116, $orders[116]);
-expect_same(['nakama_meta_send_purchase', [116, 0], 'nakama-meta', true], $jobs[2], 'A later transition can recover the failed enqueue.');
+fire_hook('nakama_order_confirmation_viewed', $orders[116]);
+expect_same('', $orders[116]->get_meta('_nakama_meta_purchase_time'), 'A failed enqueue leaves the order eligible at the next confirmation view.');
+fire_hook('nakama_order_confirmation_viewed', $orders[116]);
+expect_same(['nakama_meta_send_purchase', [116, 0], 'nakama-meta', true], $jobs[2], 'Reloading the confirmation can recover the failed enqueue.');
 
 WC_Facebookcommerce_Pixel::$pixel = '300714283117069';
 WC_Facebookcommerce_Pixel::$token = 'woo-test-token';
@@ -217,22 +232,22 @@ nakama_meta_replace_provider_purchase_hooks();
 expect_same(['woocommerce_new_order', 'inject_purchase_event', 10], $removedHooks[2], 'Remove the native early web Purchase for the current dataset.');
 expect_same(3, count($removedHooks), 'Keep unrelated plugin callbacks.');
 
-// Even if a token appears valid locally, Meta can reject it after the transition.
+// Even if a token appears valid locally, Meta can reject it after the confirmation.
 $replies = [['status' => 401, 'body' => '{"error":{"code":190}}']];
 fire_hook('nakama_meta_send_purchase', 116, 0);
 expect_same(true, nakama_meta_purchase_can_fallback($orders[116]), 'An invalid token enables the fallback for a recently processed order.');
 expect_same('Bearer woo-test-token', $requests[2][2], 'Send with the re-used token, without exposing it to the browser.');
-$orders[116]->status = 'on-hold';
-expect_same(false, nakama_meta_purchase_can_fallback($orders[116]), 'Fallback must be off while the order is pending.');
+$orders[116]->status = 'cancelled';
+expect_same(false, nakama_meta_purchase_can_fallback($orders[116]), 'A cancelled order cannot fall back to the browser.');
 
 WC_Facebookcommerce_Pixel::$token = '';
 FakeMetaWordPressOptions::$token = '';
 $legacy = new WC_Order(117);
 expect_same(false, nakama_meta_purchase_can_fallback($legacy), 'Do not re-report orders from before the rollout.');
-fire_hook('woocommerce_checkout_create_order', $legacy);
-fire_hook('woocommerce_order_status_processing', 117, $legacy);
+$legacy->status = 'pending';
+fire_hook('nakama_order_confirmation_viewed', $legacy);
 expect_same(3, count($jobs), 'A missing token does not enqueue a request that cannot be sent.');
-expect_same(true, nakama_meta_purchase_can_fallback($legacy), 'A newly processed order stays measurable without a token.');
+expect_same(true, nakama_meta_purchase_can_fallback($legacy), 'A newly viewed transfer confirmation stays measurable without a token.');
 $legacy->update_meta_data('_nakama_meta_purchase_time', time() - DAY_IN_SECONDS - 1);
 expect_same(false, nakama_meta_purchase_can_fallback($legacy), 'Do not report stale confirmations from a different browser.');
 
@@ -249,5 +264,78 @@ $isAdmin = false;
 nakama_meta_replace_provider_purchase_hooks();
 expect_same(false, FakePixelYourSite::$purchase, 'Only the storefront Meta Purchase is replaced.');
 
-echo "Nakama Meta Purchase tests passed.\n";
+$jobs = $requests = [];
+$quote = $orders[118] = new WC_Order(118);
+$quote->status = 'on-hold';
+$quote->update_meta_data('_nakama_quote_request', 'yes');
+$_COOKIE = [];
+fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
+expect_same([], $jobs, 'Quote submission requires marketing consent.');
+
+$_COOKIE = ['nakama_marketing_consent' => 'accepted', '_fbp' => 'fb.1.1770000000000.12345'];
+fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
+fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
+expect_same([['nakama_meta_send_lead', [118, 0], 'nakama-meta', true]], $jobs, 'A newly submitted quote queues Lead once.');
+
+// The quote may be closed and its folio moved before the worker gets to it.
+$quote->update_meta_data('_nakama_quote_folio_ref', 'NK-7654');
+$quote->status = 'cancelled';
+$_COOKIE = [];
+$replies = [new WP_Error(), ['status' => 200, 'body' => '{"events_received":1}']];
+fire_hook('nakama_meta_send_lead', 118, 0);
+expect_same(['nakama_meta_send_lead', [118, 1], 'nakama-meta', true], $jobs[1], 'Lead is retried independently of Purchase.');
+fire_hook('nakama_meta_send_lead', 118, 1);
+fire_hook('nakama_meta_send_lead', 118, 1);
+expect_same(2, count($requests), 'A successful Lead is never sent again.');
+$lead = $requests[0][1]['data'][0];
+expect_same($lead, $requests[1][1]['data'][0], 'Lead retries preserve the full event.');
+expect_same('Lead', $lead['event_name'], 'The submitted quote uses the standard Meta Lead event.');
+expect_same('nakama-lead-NK-7654', $lead['event_id'], 'Lead is identified by its quote folio.');
+expect_same('https://nakamabordados.com/cotizador/', $lead['event_source_url'], 'Lead is attributed to the quote form.');
+expect_same('fb.1.1770000000000.12345', $lead['user_data']['fbp'], 'Use the browser ID saved with consent at submission.');
+expect_same(false, isset($lead['custom_data']), 'Quote requests send no sales value or catalog IDs.');
+
+$quote->status = 'processing';
+$quote->delete_meta_data('_nakama_quote_request');
+$quote->update_meta_data('_nakama_meta_checkout', ['client_user_agent' => 'quote-browser']);
+$_COOKIE = ['nakama_marketing_consent' => 'accepted'];
+fire_hook('nakama_order_confirmation_viewed', $quote);
+expect_same(2, count($jobs), 'Viewing an original quote does not queue Purchase, even without the marker.');
+$quote->update_meta_data('_nakama_meta_purchase_time', time());
+$quote->update_meta_data('_nakama_meta_purchase_failed', true);
+fire_hook('nakama_meta_send_purchase', 118, 0);
+expect_same(2, count($requests), 'Previously scheduled Purchase cannot send for the source quote.');
+expect_same(false, nakama_meta_purchase_can_fallback($quote), 'The original quote cannot use the browser Purchase fallback.');
+
+$checkout = $orders[119] = new WC_Order(119);
+$checkout->update_meta_data('_nakama_quote_source_order', 118);
+$checkout->update_meta_data('_nakama_quote_request', 'yes');
+$_COOKIE = ['nakama_marketing_consent' => 'accepted'];
+fire_hook('woocommerce_checkout_create_order', $checkout);
+fire_hook('nakama_order_confirmation_viewed', $checkout);
+expect_same(['nakama_meta_send_purchase', [119, 0], 'nakama-meta', true], $jobs[2], 'A separate checkout order for the same quote can register Purchase.');
+$replies = [['status' => 200, 'body' => '{"events_received":1}']];
+fire_hook('nakama_meta_send_purchase', 119, 0);
+expect_same('Purchase', $requests[2][1]['data'][0]['event_name'], 'The checkout order still sends Purchase.');
+expect_same(['100', '20'], $requests[2][1]['data'][0]['custom_data']['content_ids'], 'The purchase keeps catalog products and excludes the quote placeholder.');
+
+ob_start();
+fire_hook('woocommerce_admin_order_data_after_order_details', $orders[115]);
+$purchaseDisplay = ob_get_clean();
+expect_same(true, str_contains($purchaseDisplay, 'Meta CAPI · Purchase'), 'The order shows its Purchase receipt.');
+expect_same(true, str_contains($purchaseDisplay, 'Aceptado por la API de Meta'), 'The admin sees verified API acceptance.');
+expect_same(false, str_contains($purchaseDisplay, 'fb.1.1770000000000.12345'), 'The order does not display the browser identifier itself.');
+
+ob_start();
+fire_hook('woocommerce_admin_order_data_after_order_details', $quote);
+$leadDisplay = ob_get_clean();
+expect_same(true, str_contains($leadDisplay, 'Meta CAPI · Lead'), 'The quote shows its Lead receipt.');
+expect_same(true, str_contains($leadDisplay, 'Aceptado por la API de Meta'), 'The accepted Lead is visible on the original quote.');
+
+ob_start();
+fire_hook('woocommerce_admin_order_data_after_order_details', new WC_Order(120));
+$notSentDisplay = ob_get_clean();
+expect_same(true, str_contains($notSentDisplay, 'Sin consentimiento de marketing registrado'), 'A missing consent record cannot be mistaken for an accepted event.');
+
+echo "Nakama Meta Purchase and Lead tests passed.\n";
 }

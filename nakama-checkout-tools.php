@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nakama Checkout Tools
  * Description: Endpoints REST para validación de cupones, moneda, SSO, social login, pedidos de cotización, registro de clientes y sincronización de base de datos local (Next.js).
- * Version: 3.5.3
+ * Version: 3.5.6
  * Author: Nakama
  */
 
@@ -183,6 +183,10 @@ function nakama_get_order_confirmation( WP_REST_Request $request ) {
             'No pudimos validar este pedido.',
             array( 'status' => 404 )
         );
+    }
+
+    if ( 'GET' === $request->get_method() ) {
+        do_action( 'nakama_order_confirmation_viewed', $order );
     }
 
     $payment_method       = (string) $order->get_payment_method();
@@ -737,6 +741,7 @@ function nakama_create_quote_order( WP_REST_Request $request ) {
     // pago hasta que el taller asigne precio y lo pase a 'pending'.
     $order->set_status( 'on-hold', 'Cotización en revisión: pendiente de asignar precio.' );
     $order->save();
+    do_action( 'nakama_quote_request_submitted', $order, $folio );
 
     $response = rest_ensure_response( array(
         'success' => true,

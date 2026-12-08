@@ -66,7 +66,7 @@ describe('PedidoConfirmadoPage', () => {
     await waitFor(() => expect(mocks.clearCart).toHaveBeenCalledTimes(1));
   });
 
-  it.each([false, true])('never sends Purchase from the confirmation when isPaid is %s', async (isPaid) => {
+  it.each([false, true])('leaves Purchase to the server when browser fallback is absent and isPaid is %s', async (isPaid) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ ...transferConfirmation, isPaid, status: isPaid ? 'processing' : 'on-hold' }),
@@ -80,10 +80,10 @@ describe('PedidoConfirmadoPage', () => {
     expect(mocks.fbq).not.toHaveBeenCalled();
   });
 
-  it('uses the browser only when WooCommerce approves fallback for a paid processing order', async () => {
+  it('uses the browser only once when WooCommerce approves fallback for a pending transfer', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ ...transferConfirmation, isPaid: true, status: 'processing', metaPurchaseBrowserFallback: true, contentIds: ['42'] }),
+      json: async () => ({ ...transferConfirmation, status: 'pending', metaPurchaseBrowserFallback: true, contentIds: ['42'] }),
     }));
     delete window.fbq;
     const firstView = render(<PedidoConfirmadoPage />);
@@ -100,13 +100,11 @@ describe('PedidoConfirmadoPage', () => {
     expect(mocks.fbq).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ['pending', false, 'accepted'], ['processing', true, 'rejected'],
-  ])('rejects fallback from %s, paid %s, consent %s', async (status, isPaid, consent) => {
-    window.localStorage.setItem('nakama_cookie_consent', consent);
+  it('rejects approved fallback when the visitor declines marketing cookies', async () => {
+    window.localStorage.setItem('nakama_cookie_consent', 'rejected');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ ...transferConfirmation, isPaid, status, metaPurchaseBrowserFallback: true }),
+      json: async () => ({ ...transferConfirmation, metaPurchaseBrowserFallback: true }),
     }));
     render(<PedidoConfirmadoPage />);
     expect(await screen.findByRole('heading', { name: /tu pedido ya está en marcha/i })).toBeInTheDocument();
