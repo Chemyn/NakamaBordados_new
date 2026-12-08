@@ -226,6 +226,7 @@ function nakama_meta_queue_purchase_from_confirmation( $order ) {
     // Preserve checkout attribution if the returning browser omits its click or browser ID.
     $saved = $order->get_meta( '_nakama_meta_checkout' );
     $order->update_meta_data( '_nakama_meta_checkout', array_replace( is_array( $saved ) ? $saved : array(), $tracking ) );
+    $order->update_meta_data( '_nakama_meta_purchase_match_consent', 'v1' === ( $_COOKIE['nakama_meta_match_consent'] ?? '' ) ? 'yes' : 'no' );
     nakama_meta_queue_order_event( $order, 'purchase' );
 }
 add_action( 'nakama_order_confirmation_viewed', 'nakama_meta_queue_purchase_from_confirmation' );
@@ -325,6 +326,10 @@ function nakama_meta_send_order_event( $order_id, $attempt, $event ) {
         $user_data['client_ip_address'] = $ip;
     }
 
+    if ( ! $is_lead && 'yes' === $order->get_meta( '_nakama_meta_purchase_match_consent' ) ) {
+        $user_data += nakama_meta_purchase_match_data( $order );
+    }
+
     $event_data = array(
         'event_name'       => $is_lead ? 'Lead' : 'Purchase',
         'event_id'         => $is_lead ? 'nakama-lead-' . $order->get_meta( '_nakama_meta_lead_folio' ) : 'nakama-purchase-' . $order->get_order_number(),
@@ -374,6 +379,87 @@ function nakama_meta_send_order_event( $order_id, $attempt, $event ) {
     $order->update_meta_data( $meta . '_failed', true );
     $order->save_meta_data();
     wc_get_logger()->warning( 'Meta no aceptó el evento.', array( 'source' => 'nakama-meta', 'event' => $event_data['event_name'], 'order_id' => $order_id, 'http_status' => $status ) );
+}
+
+/** Keep the normalized phone in international form without its plus sign. */
+function nakama_meta_normalize_purchase_phone( $phone, $country ) {
+    $phone = trim( $phone );
+    if ( ! preg_match( '/^\+?[0-9().\s-]+$/D', $phone ) ) {
+        return '';
+    }
+
+    $digits = preg_replace( '/\D/', '', $phone );
+    if ( str_starts_with( $phone, '+' ) || str_starts_with( $digits, '00' ) ) {
+        $digits = ltrim( $digits, '0' );
+    } else {
+        $prefixes = array( 'MX' => '52', 'US' => '1', 'CA' => '1' );
+        $prefix   = $prefixes[ $country ] ?? '';
+        if ( '' === $prefix ) {
+            return '';
+        }
+        if ( 10 === strlen( $digits ) ) {
+            $digits = $prefix . $digits;
+        } elseif ( ! str_starts_with( $digits, $prefix ) ) {
+            return '';
+        }
+    }
+
+    // Older Mexican mobile numbers may still contain the retired +52 1 prefix.
+    if ( preg_match( '/^521[0-9]{10}$/D', $digits ) ) {
+        $digits = '52' . substr( $digits, 3 );
+    }
+    if ( str_starts_with( $digits, '52' ) && 12 !== strlen( $digits ) ) {
+        return '';
+    }
+    if ( str_starts_with( $digits, '1' ) && 11 !== strlen( $digits ) ) {
+        return '';
+    }
+    return preg_match( '/^[1-9][0-9]{7,14}$/D', $digits ) ? $digits : '';
+}
+
+/** Hash billing match fields for the server payload without storing them on the order. */
+function nakama_meta_purchase_match_data( $order ) {
+    $countries = WC()->countries;
+    $country   = strtoupper( trim( $order->get_billing_country() ) );
+    if ( ! isset( $countries->get_countries()[ $country ] ) ) {
+        $country = '';
+    }
+
+    $email    = strtolower( trim( $order->get_billing_email() ) );
+    $state    = trim( $order->get_billing_state() );
+    $states   = $country ? (array) $countries->get_states( $country ) : array();
+    $state_id = strtoupper( $state );
+    $postcode = trim( $order->get_billing_postcode() );
+
+    $normalize_name = static function ( $text ) {
+        return trim( preg_replace( '/[^\p{L}\p{M}\s]/u', '', wc_strtolower( $text ) ) ?? '' );
+    };
+    $normalize_location = static function ( $text ) {
+        return preg_replace( '/[^\p{L}\p{M}\p{N}]/u', '', wc_strtolower( $text ) ) ?? '';
+    };
+
+    $normalized = array(
+        'em'      => is_email( $email ) ? $email : '',
+        'ph'      => nakama_meta_normalize_purchase_phone( $order->get_billing_phone(), $country ),
+        'fn'      => $normalize_name( $order->get_billing_first_name() ),
+        'ln'      => $normalize_name( $order->get_billing_last_name() ),
+        'ct'      => $normalize_location( $order->get_billing_city() ),
+        'st'      => 'US' === $country
+            ? ( isset( $states[ $state_id ] ) ? strtolower( $state_id ) : '' )
+            : $normalize_location( $states[ $state_id ] ?? $state ),
+        'zp'      => 'US' === $country
+            ? ( preg_match( '/^[0-9]{5}(?:-?[0-9]{4})?$/D', $postcode ) ? substr( $postcode, 0, 5 ) : '' )
+            : preg_replace( '/[^a-z0-9]/', '', strtolower( $postcode ) ),
+        'country' => strtolower( $country ),
+    );
+
+    $hashed = array();
+    foreach ( $normalized as $key => $value ) {
+        if ( '' !== $value ) {
+            $hashed[ $key ] = array( hash( 'sha256', $value ) );
+        }
+    }
+    return $hashed;
 }
 
 function nakama_meta_purchase_custom_data( $order ) {

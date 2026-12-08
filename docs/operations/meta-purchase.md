@@ -16,6 +16,8 @@ Para validar en una copia, configura `NAKAMA_META_CAPI_TEST_EVENT_CODE` con el v
 
 En la ficha de cada pedido o cotización, el bloque **Meta CAPI** muestra el estado del envío. **Aceptado por la API de Meta** se muestra cuando la API confirmó que recibió el evento, con la fecha y hora de WordPress. El bloque indica si el pedido tiene identificadores de clic y navegador guardados. La atribución publicitaria se consulta en el Administrador de anuncios.
 
+Cuando el comprador acepta el aviso de cookies actualizado, `Purchase` añade correo, teléfono, nombre, apellidos, ciudad, estado, país y código postal de facturación que estén disponibles y se puedan normalizar. Se prepara cada hash SHA-256 al construir la solicitud a Meta. Para comprobar la cobertura, abre el evento **Comprar** en el Administrador de eventos y consulta **Calidad de coincidencias de eventos**.
+
 1. Acepta las cookies de marketing, termina un checkout por transferencia y abre la página de agradecimiento mientras el pago sigue pendiente. Meta debe recibir un `Purchase` de servidor con el total, la moneda y los identificadores de catálogo del pedido.
 2. Recarga la confirmación y pasa el pedido a **Procesando**. Comprueba que se mantenga un solo `Purchase` para el pedido. Cambiar el estado de un pedido por sí solo tampoco debe programar un evento nuevo.
 3. Comprueba que rechazar las cookies de marketing y abrir enlaces de confirmación inválidos mantenga la compra sin enviar. El módulo toma el control de los eventos web de compra de los plugins oficiales para el mismo píxel y de PixelYourSite cuando Nakama es su único píxel de Meta.

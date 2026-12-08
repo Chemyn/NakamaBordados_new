@@ -383,7 +383,7 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Cookies
     'cookies.title': 'Aviso de cookies',
-    'cookies.text': 'Usamos cookies propias y de terceros (Google Analytics y Meta) para analizar la navegación y mejorar tu experiencia. Las funciones esenciales de la tienda no dependen de ellas.',
+    'cookies.text': 'Usamos cookies opcionales de Google Analytics y Meta. Si aceptas, enviamos a Meta el nombre, apellidos, correo, teléfono, ciudad, estado, país y código postal del pedido en formato hash para medir anuncios.',
     'cookies.link': 'Consulta nuestro Aviso de Privacidad',
     'cookies.accept': 'Aceptar',
     'cookies.reject': 'Rechazar',
@@ -786,7 +786,7 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Cookies
     'cookies.title': 'Cookie notice',
-    'cookies.text': 'We use our own and third-party cookies (Google Analytics and Meta) to analyze browsing and improve your experience. The store\'s essential features do not depend on them.',
+    'cookies.text': 'We use optional Google Analytics and Meta cookies. If you accept, we send Meta the first and last name, email, phone number, city, state, country and postal code from the order in hashed form to measure ads.',
     'cookies.link': 'See our Privacy Notice',
     'cookies.accept': 'Accept',
     'cookies.reject': 'Reject',

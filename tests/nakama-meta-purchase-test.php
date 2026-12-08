@@ -54,6 +54,9 @@ function sanitize_text_field(string $value): string { return trim($value); }
 function wp_unslash(string $value): string { return $value; }
 function wp_date(string $format, int $timestamp): string { return gmdate($format, $timestamp); }
 function esc_html(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
+function wc_strtolower(string $value): string { return mb_strtolower($value, 'UTF-8'); }
+function is_email(string $value): bool { return filter_var($value, FILTER_VALIDATE_EMAIL) !== false; }
+function WC(): object { return (object) ['countries' => new FakeBillingCountries()]; }
 function get_option(string $name): int { return $name === 'nakama_quote_product_id' ? 108021 : 0; }
 function nakama_is_quote_request(WC_Order $order): bool {
     return $order->get_meta('_nakama_quote_request') === 'yes'
@@ -108,6 +111,12 @@ class FakeLogger {
 class WC_Geolocation {
     public static function get_ip_address(): string { return '192.0.2.10'; }
 }
+class FakeBillingCountries {
+    public function get_countries(): array { return ['MX' => 'Mexico', 'US' => 'United States']; }
+    public function get_states(string $country): array {
+        return $country === 'MX' ? ['SON' => 'Sonora'] : ['CA' => 'California'];
+    }
+}
 class WC_Order_Item_Product {
     public function __construct(private int $product, private int $variation = 0) {}
     public function get_product_id(): int { return $this->product; }
@@ -116,6 +125,7 @@ class WC_Order_Item_Product {
 class WC_Order {
     private array $meta = [];
     public string $status = 'processing';
+    public array $billing = [];
     public function __construct(private int $id) {}
     public function get_id(): int { return $this->id; }
     public function get_meta(string $key): mixed { return $this->meta[$key] ?? ''; }
@@ -130,6 +140,14 @@ class WC_Order {
     public function get_currency(): string { return 'MXN'; }
     public function get_customer_user_agent(): string { return 'test-browser'; }
     public function get_customer_ip_address(): string { return ''; }
+    public function get_billing_email(): string { return $this->billing['email'] ?? ''; }
+    public function get_billing_phone(): string { return $this->billing['phone'] ?? ''; }
+    public function get_billing_first_name(): string { return $this->billing['first_name'] ?? ''; }
+    public function get_billing_last_name(): string { return $this->billing['last_name'] ?? ''; }
+    public function get_billing_country(): string { return $this->billing['country'] ?? ''; }
+    public function get_billing_city(): string { return $this->billing['city'] ?? ''; }
+    public function get_billing_state(): string { return $this->billing['state'] ?? ''; }
+    public function get_billing_postcode(): string { return $this->billing['postcode'] ?? ''; }
     public function get_items(string $type): array {
         return [new WC_Order_Item_Product(10, 100), new WC_Order_Item_Product(20), new WC_Order_Item_Product(108021)];
     }
@@ -145,6 +163,7 @@ require dirname(__DIR__) . '/nakama-meta-purchase.php';
 
 $home = 'https://nakamabordados.com';
 $orders = [115 => new WC_Order(115), 116 => new WC_Order(116)];
+$orders[115]->billing = ['email' => 'legacy@example.net', 'phone' => '6625550123', 'country' => 'MX'];
 $jobs = $requests = $replies = $warnings = [];
 $_SERVER['HTTP_USER_AGENT'] = 'checkout-browser';
 $_COOKIE = ['nakama_marketing_consent' => 'accepted', '_fbp' => 'fb.1.1770000000000.12345'];
@@ -183,6 +202,7 @@ expect_same('Purchase', $event['event_name'], 'The Meta standard event must be u
 expect_same('nakama-purchase-NK-115', $event['event_id'], 'The event ID is stable for each WooCommerce order.');
 expect_same('checkout-browser', $event['user_data']['client_user_agent'], 'Use metadata saved at checkout.');
 expect_same('fb.1.1770000000000.12345', $event['user_data']['fbp'], 'Pass the consenting buyer’s browser ID.');
+expect_same(false, isset($event['user_data']['em']) || isset($event['user_data']['ph']), 'Previous marketing consent does not authorize billing match fields.');
 expect_same('https://nakamabordados.com/pedido-confirmado/order-received/', $event['event_source_url'], 'Attribute Purchase to the confirmation without sending the order key.');
 expect_same(['100', '20'], $event['custom_data']['content_ids'], 'Use variation IDs and omit the quote placeholder.');
 expect_same(610.41, $event['custom_data']['value'], 'Use the actual order total.');
@@ -272,7 +292,8 @@ $_COOKIE = [];
 fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
 expect_same([], $jobs, 'Quote submission requires marketing consent.');
 
-$_COOKIE = ['nakama_marketing_consent' => 'accepted', '_fbp' => 'fb.1.1770000000000.12345'];
+$_COOKIE = ['nakama_marketing_consent' => 'accepted', 'nakama_meta_match_consent' => 'v1', '_fbp' => 'fb.1.1770000000000.12345'];
+$quote->billing = ['email' => 'quote@example.net', 'country' => 'MX'];
 fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
 fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
 expect_same([['nakama_meta_send_lead', [118, 0], 'nakama-meta', true]], $jobs, 'A newly submitted quote queues Lead once.');
@@ -293,6 +314,7 @@ expect_same('Lead', $lead['event_name'], 'The submitted quote uses the standard 
 expect_same('nakama-lead-NK-7654', $lead['event_id'], 'Lead is identified by its quote folio.');
 expect_same('https://nakamabordados.com/cotizador/', $lead['event_source_url'], 'Lead is attributed to the quote form.');
 expect_same('fb.1.1770000000000.12345', $lead['user_data']['fbp'], 'Use the browser ID saved with consent at submission.');
+expect_same(false, isset($lead['user_data']['em']), 'Billing match does not attach contact details to Lead.');
 expect_same(false, isset($lead['custom_data']), 'Quote requests send no sales value or catalog IDs.');
 
 $quote->status = 'processing';
@@ -336,6 +358,51 @@ ob_start();
 fire_hook('woocommerce_admin_order_data_after_order_details', new WC_Order(120));
 $notSentDisplay = ob_get_clean();
 expect_same(true, str_contains($notSentDisplay, 'Sin consentimiento de marketing registrado'), 'A missing consent record cannot be mistaken for an accepted event.');
+
+$orders[121] = new WC_Order(121);
+$orders[121]->billing = [
+    'email' => ' Cliente.Prueba@Example.NET ',
+    'phone' => '+52 1 (662) 555-0123',
+    'first_name' => ' VALÉRY ',
+    'last_name' => 'O’Neil',
+    'city' => ' San Luis ',
+    'state' => 'SON',
+    'postcode' => ' 83000 ',
+    'country' => 'MX',
+];
+$_COOKIE = ['nakama_marketing_consent' => 'accepted', 'nakama_meta_match_consent' => 'v1'];
+fire_hook('nakama_order_confirmation_viewed', $orders[121]);
+$_COOKIE = [];
+$replies = [['status' => 200, 'body' => '{"events_received":1}']];
+fire_hook('nakama_meta_send_purchase', 121, 0);
+$match = $requests[3][1]['data'][0]['user_data'];
+$normalized = [
+    'em' => 'cliente.prueba@example.net',
+    'ph' => '526625550123',
+    'fn' => 'valéry',
+    'ln' => 'oneil',
+    'ct' => 'sanluis',
+    'st' => 'sonora',
+    'zp' => '83000',
+    'country' => 'mx',
+];
+foreach ($normalized as $field => $value) {
+    expect_same([hash('sha256', $value)], $match[$field] ?? null, "Send the normalized hash for $field.");
+}
+expect_same(false, isset($match['ge']) || isset($match['db']), 'Send no inferred sensitive fields.');
+expect_same(['client_user_agent' => 'checkout-browser', 'client_ip_address' => '192.0.2.10'], $orders[121]->get_meta('_nakama_meta_checkout'), 'Keep billing fields out of the saved tracking snapshot.');
+
+$orders[122] = new WC_Order(122);
+$orders[122]->billing = ['email' => 'invalid', 'phone' => '(650) 555-1212', 'state' => 'CA', 'postcode' => '94043-1234', 'country' => 'US'];
+$_COOKIE = ['nakama_marketing_consent' => 'accepted', 'nakama_meta_match_consent' => 'v1'];
+fire_hook('nakama_order_confirmation_viewed', $orders[122]);
+$replies = [['status' => 200, 'body' => '{"events_received":1}']];
+fire_hook('nakama_meta_send_purchase', 122, 0);
+$usMatch = $requests[4][1]['data'][0]['user_data'];
+expect_same(false, isset($usMatch['em']), 'Omit an invalid email.');
+expect_same([hash('sha256', '16505551212')], $usMatch['ph'], 'Use the country code for a US national number.');
+expect_same([hash('sha256', 'ca')], $usMatch['st'], 'Use the two-letter state code for the US.');
+expect_same([hash('sha256', '94043')], $usMatch['zp'], 'Use the first five US ZIP digits.');
 
 echo "Nakama Meta Purchase and Lead tests passed.\n";
 }

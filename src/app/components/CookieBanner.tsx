@@ -2,16 +2,15 @@
 
 /**
  * Aviso de cookies (tarjeta manga flotante). Aparece abajo-izquierda en
- * escritorio y como tarjeta inferior a lo ancho en móvil, solo mientras el
- * cliente no haya decidido. "Aceptar" habilita GA4 + Meta Pixel (ver
- * Analytics.tsx); "Rechazar" los mantiene apagados. La decisión se guarda y
- * el banner no vuelve a aparecer.
+ * escritorio y como tarjeta inferior en móvil. La decisión se guarda.
+ * Los clientes que aceptaron el aviso anterior pueden revisar el uso de
+ * los datos de compra cuando se les muestra la información actualizada.
  */
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '../context/LanguageContext';
-import { getCookieConsent, setCookieConsent, type CookieConsent } from '../../lib/cookie-consent';
+import { setCookieConsent, shouldShowCookieBanner, type CookieConsent } from '../../lib/cookie-consent';
 
 export default function CookieBanner() {
   const { t } = useLanguage();
@@ -21,7 +20,7 @@ export default function CookieBanner() {
     // La visibilidad se decide en un effect (no en render) para no romper la
     // hidratación del export estático. Un pequeño retraso deja respirar la
     // carga inicial antes de mostrar la tarjeta.
-    if (getCookieConsent() !== null) return;
+    if (!shouldShowCookieBanner()) return;
     const id = setTimeout(() => setVisible(true), 800);
     return () => clearTimeout(id);
   }, []);

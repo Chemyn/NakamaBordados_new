@@ -13,13 +13,25 @@ export type CookieConsent = 'accepted' | 'rejected';
 export const CONSENT_EVENT = 'nakama:cookie-consent';
 
 const STORAGE_KEY = 'nakama_cookie_consent';
+const META_MATCH_KEY = 'nakama_meta_match_consent';
+const META_MATCH_VERSION = 'v1';
+
+function hasMetaMatchConsent(): boolean {
+  try {
+    return localStorage.getItem(META_MATCH_KEY) === META_MATCH_VERSION;
+  } catch {
+    return false;
+  }
+}
 
 /** El checkout de WooCommerce lee esta cookie del mismo dominio. */
 export function syncCheckoutConsent(value: CookieConsent | null): void {
   if (typeof document === 'undefined') return;
   const accepted = value === 'accepted';
+  const shareMatchData = accepted && hasMetaMatchConsent();
   try {
     document.cookie = `nakama_marketing_consent=${accepted ? 'accepted' : ''}; Max-Age=${accepted ? 31536000 : 0}; Path=/; SameSite=Lax; Secure`;
+    document.cookie = `${META_MATCH_KEY}=${shareMatchData ? META_MATCH_VERSION : ''}; Max-Age=${shareMatchData ? 31536000 : 0}; Path=/; SameSite=Lax; Secure`;
   } catch {
     // Checkout will leave Meta disabled if the browser blocks the cookie.
   }
@@ -36,10 +48,20 @@ export function getCookieConsent(): CookieConsent | null {
   }
 }
 
+export function shouldShowCookieBanner(): boolean {
+  const consent = getCookieConsent();
+  return consent === null || (consent === 'accepted' && !hasMetaMatchConsent());
+}
+
 export function setCookieConsent(value: CookieConsent): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, value);
+    if (value === 'accepted') {
+      localStorage.setItem(META_MATCH_KEY, META_MATCH_VERSION);
+    } else {
+      localStorage.removeItem(META_MATCH_KEY);
+    }
   } catch {
     /* Storage bloqueado (modo privado estricto): el banner reaparecerá. */
   }
