@@ -18,7 +18,14 @@ export async function prepareStaticDeployment({ rootDir, buildId }) {
     path.join(rootDir, 'nakama-checkout-tools.php'),
     path.join(checkoutPluginDir, 'nakama-checkout-tools.php'),
   );
-  for (const file of ['nakama-sales-carts.php', 'nakama-sales-carts-admin.php', 'nakama-meta-purchase.php']) {
+  for (const file of [
+    'nakama-sales-carts.php',
+    'nakama-sales-carts-admin.php',
+    'nakama-meta-purchase.php',
+    'nakama-checkout-restock.php',
+    'nakama-checkout-restock.js',
+    'nakama-checkout-restock.css',
+  ]) {
     await copyFile(path.join(rootDir, file), path.join(checkoutPluginDir, file));
   }
   await writeFile(

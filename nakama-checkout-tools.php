@@ -2,12 +2,16 @@
 /**
  * Plugin Name: Nakama Checkout Tools
  * Description: Endpoints REST para validación de cupones, moneda, SSO, social login, pedidos de cotización, registro de clientes y sincronización de base de datos local (Next.js).
- * Version: 3.5.7
+ * Version: 3.6.1
  * Author: Nakama
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
+}
+
+if ( is_readable( __DIR__ . '/nakama-checkout-restock.php' ) ) {
+    require_once __DIR__ . '/nakama-checkout-restock.php';
 }
 
 if ( is_readable( __DIR__ . '/nakama-meta-purchase.php' ) ) {
@@ -719,6 +723,18 @@ function nakama_create_quote_order( WP_REST_Request $request ) {
 
     $order->update_meta_data( '_nakama_quote_folio', $folio );
     $order->update_meta_data( '_nakama_quote_request', 'yes' );
+    $models = array();
+    if ( isset( $params['garment_models'] ) && is_array( $params['garment_models'] ) ) {
+        foreach ( array_slice( $params['garment_models'], 0, 50 ) as $model ) {
+            if ( is_string( $model ) && strlen( $model ) <= 100 ) {
+                $model = sanitize_text_field( $model );
+                if ( '' !== $model ) {
+                    $models[] = $model;
+                }
+            }
+        }
+        $order->update_meta_data( '_nakama_quote_garment_models', array_values( array_unique( $models ) ) );
+    }
     if ( ! $is_issued_folio ) {
         // Folio generado con el fallback aleatorio del frontend: se acepta
         // pero se marca para revisión.

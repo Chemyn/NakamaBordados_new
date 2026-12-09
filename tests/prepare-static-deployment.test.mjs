@@ -6,7 +6,14 @@ import test from 'node:test';
 
 import { prepareStaticDeployment } from '../scripts/prepare-static-deployment.mjs';
 
-const pluginModules = ['nakama-sales-carts.php', 'nakama-sales-carts-admin.php', 'nakama-meta-purchase.php'];
+const pluginModules = [
+  'nakama-sales-carts.php',
+  'nakama-sales-carts-admin.php',
+  'nakama-meta-purchase.php',
+  'nakama-checkout-restock.php',
+  'nakama-checkout-restock.js',
+  'nakama-checkout-restock.css',
+];
 
 test('packages server rules, the checkout plugin, and a readable version with the static export', async () => {
   const rootDir = await mkdtemp(path.join(os.tmpdir(), 'nakama-deploy-'));
@@ -14,7 +21,7 @@ test('packages server rules, the checkout plugin, and a readable version with th
   await writeFile(path.join(rootDir, '.htaccess'), '# cache rules\n', 'utf8');
   await writeFile(path.join(rootDir, 'nakama-checkout-tools.php'), '<?php // checkout tools\n', 'utf8');
   for (const file of pluginModules) {
-    await writeFile(path.join(rootDir, file), '<?php // sales carts\n', 'utf8');
+    await writeFile(path.join(rootDir, file), file, 'utf8');
   }
 
   await prepareStaticDeployment({ rootDir, buildId: 'commit-abc123' });
@@ -40,6 +47,6 @@ test('packages server rules, the checkout plugin, and a readable version with th
   );
   for (const file of pluginModules) {
     const pluginDir = path.join(rootDir, 'out', 'wp-content', 'plugins', 'nakama-checkout-tools');
-    assert.equal(await readFile(path.join(pluginDir, file), 'utf8'), '<?php // sales carts\n');
+    assert.equal(await readFile(path.join(pluginDir, file), 'utf8'), file);
   }
 });
