@@ -22,7 +22,13 @@ interface MaintenanceData {
 // Recursos de la página de mantenimiento (mismos que usaba CMP Coming Soon)
 const MAINTENANCE_BG = 'https://nakamabordados.com/wp-content/uploads/2026/07/Fondo-topaz-cgi-4x-1024x1024.png';
 const DEFAULT_MESSAGE = 'Nuestros nakamas están realizando cambios increíbles en el sitio. ¡Volvemos muy pronto!';
-const PUBLIC_CATALOG_PATHS = ['/', '/store', '/ropa-anime'];
+// Páginas públicas cuyo contenido debe ir en el HTML estático (SEO): no se
+// ocultan tras el spinner mientras se consulta el modo mantenimiento.
+const PUBLIC_CATALOG_PATHS = [
+  '/', '/store', '/ropa-anime', '/drops', '/cotizador', '/faq', '/guia-de-tallas',
+  '/promociones', '/terminos-y-condiciones', '/aviso-de-privacidad',
+];
+const PUBLIC_CATALOG_PREFIXES = ['/ropa-anime/', '/producto/'];
 
 // Redes oficiales (fijas: los defaults del plugin en WP tenían URLs erróneas)
 const SOCIALS = [
@@ -62,7 +68,8 @@ export default function MaintenanceWrapper({ children }: { children: React.React
   }, [pathname]);
 
   const waitingForStatus = authLoading || (loading && !pathname.startsWith('/admin') && !pathname.startsWith('/api'));
-  const isPublicCatalog = PUBLIC_CATALOG_PATHS.includes(normalizedPath) || normalizedPath.startsWith('/ropa-anime/');
+  const isPublicCatalog = PUBLIC_CATALOG_PATHS.includes(normalizedPath)
+    || PUBLIC_CATALOG_PREFIXES.some(prefix => normalizedPath.startsWith(prefix));
   const renderPublicContent = isPublicCatalog && !maintenance?.maintenanceMode;
 
   if (waitingForStatus && !renderPublicContent) {

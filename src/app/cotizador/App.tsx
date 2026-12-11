@@ -1140,7 +1140,7 @@ _Adjunto se encuentra el PDF de la cotización formal y el archivo ZIP con todas
             />
             <div>
               <h1 className="text-muted small m-0 uppercase tracking-widest font-display fs-5 fs-sm-4 fw-bold">
-                LABORATORIO DE PRENDAS PERSONALIZADAS
+                COTIZADOR DE BORDADOS Y PRENDAS PERSONALIZADAS
               </h1>
             </div>
           </div>

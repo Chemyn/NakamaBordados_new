@@ -12,7 +12,10 @@ vi.mock('next/navigation', () => ({ usePathname }));
 describe('MaintenanceWrapper', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each(['/', '/store/', '/ropa-anime/', '/ropa-anime/playeras/', '/ropa-anime/sudaderas/'])('incluye el contenido público de %s en el HTML inicial', (path) => {
+  it.each([
+    '/', '/store/', '/ropa-anime/', '/ropa-anime/playeras/', '/ropa-anime/sudaderas/',
+    '/cotizador/', '/faq/', '/guia-de-tallas/', '/promociones/', '/drops/', '/producto/luffy-gear-5/',
+  ])('incluye el contenido público de %s en el HTML inicial', (path) => {
     useAuth.mockReturnValue({ user: null, isAdmin: false, isLoading: true });
     usePathname.mockReturnValue(path);
 

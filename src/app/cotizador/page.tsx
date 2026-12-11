@@ -1,13 +1,12 @@
-'use client';
+import { pageMetadata } from '@/lib/seo';
+import CotizadorPage from './CotizadorClient';
 
-import React from 'react';
-import { App } from './App';
-import './cotizador.css';
+export const metadata = pageMetadata({
+  title: 'Cotiza tu bordado personalizado | Nakama Bordados',
+  description: 'Cotiza playeras, sudaderas, gorras y parches bordados con tu propio diseño. Elige la prenda, sube tu logo o ilustración y recibe tu cotización en línea.',
+  path: '/cotizador/',
+});
 
-export default function CotizadorPage() {
-  return (
-    <div className="nk-cotizador-scope" style={{ minHeight: '100vh', background: 'var(--bg-light)' }}>
-      <App />
-    </div>
-  );
+export default function Page() {
+  return <CotizadorPage />;
 }

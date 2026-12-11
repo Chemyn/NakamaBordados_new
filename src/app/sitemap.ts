@@ -28,6 +28,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/store/`, changeFrequency: 'daily' as const, priority: 0.8 },
     { url: `${baseUrl}/ropa-anime/`, changeFrequency: 'weekly' as const, priority: 0.8 },
     { url: `${baseUrl}/drops/`, changeFrequency: 'daily' as const, priority: 0.9 },
+    { url: `${baseUrl}/cotizador/`, changeFrequency: 'monthly' as const, priority: 0.8 },
+    { url: `${baseUrl}/promociones/`, changeFrequency: 'weekly' as const, priority: 0.6 },
+    { url: `${baseUrl}/guia-de-tallas/`, changeFrequency: 'monthly' as const, priority: 0.5 },
+    { url: `${baseUrl}/faq/`, changeFrequency: 'monthly' as const, priority: 0.5 },
   ]
 
   const collectionUrls = Object.values(clothingCollections).map(({ path }) => ({ url: `${baseUrl}${path}` }))
