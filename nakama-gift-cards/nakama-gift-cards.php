@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nakama Gift Cards
  * Description: Tarjetas de regalo Nakama para WooCommerce: venta en montos fijos, envío por correo, canje en el checkout, tarjetas físicas por lote y bitácora de movimientos.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Nakama Bordados
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NAKAMA_GC_VERSION', '1.0.0' );
+define( 'NAKAMA_GC_VERSION', '1.0.1' );
 define( 'NAKAMA_GC_FILE', __FILE__ );
 define( 'NAKAMA_GC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NAKAMA_GC_URL', plugin_dir_url( __FILE__ ) );

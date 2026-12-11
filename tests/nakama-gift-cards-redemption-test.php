@@ -217,4 +217,16 @@ Nakama_GC_Checkout::redeem_for_order( $order );
 gc_assert_same( '100.00', $wpdb->card( $card_id )['balance'], 'The retry after a failure debits again.' );
 gc_assert_same( '', $order->get_meta( Nakama_GC_Checkout::ORDER_RELEASED ), 'A new redemption resets the released flag.' );
 
+// Pedido normal sin tarjetas: get_meta devuelve '' y la pantalla del pedido
+// en el admin no debe romperse (antes: TypeError que cortaba los artículos).
+gc_reset();
+$plain = new GC_Fake_Order( 9301, 'processing' );
+gc_assert_same( array(), Nakama_GC_Checkout::redemptions( $plain ), 'An order without gift cards has no redemptions.' );
+ob_start();
+Nakama_GC_Checkout::render_admin_order( $plain );
+gc_assert_same( '', ob_get_clean(), 'The admin order screen renders nothing (and does not crash) for orders without gift cards.' );
+$plain->status = 'cancelled';
+gc_assert_same( 0, Nakama_GC_Checkout::release_for_order( $plain ), 'Cancelling an order without gift cards releases nothing.' );
+gc_assert_same( '', $plain->get_meta( Nakama_GC_Checkout::ORDER_RELEASED ), 'Cancelling an order without gift cards does not mark it as released.' );
+
 echo "PHP Nakama Gift Cards redemption tests passed.\n";

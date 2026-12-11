@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1796955719.771134,
-    "seen": 1796955953.117389,
-    "ast_hash": "0d21332784fa179ec0cfb3047a3d5a72",
+    "mtime": 1797008970.0833542,
+    "seen": 1797019302.4719667,
+    "ast_hash": "f717bbc5699f1541e8c9b8eb3ce86d99",
     "semantic_hash": ""
   },
   "2026-06-04.md": {
@@ -13902,9 +13902,9 @@
     "semantic_hash": ""
   },
   "nakama-gift-cards/includes/class-gc-checkout.php": {
-    "mtime": 1797006134.939424,
-    "seen": 1797007128.281165,
-    "ast_hash": "521a2d2aec03f99b4e09dcd239acc874",
+    "mtime": 1797019183.3109655,
+    "seen": 1797019302.470256,
+    "ast_hash": "19cbf5d76e0b09f1da0d7d7676b5c831",
     "semantic_hash": ""
   },
   "nakama-gift-cards/includes/class-gc-codes.php": {
@@ -13962,9 +13962,9 @@
     "semantic_hash": ""
   },
   "nakama-gift-cards/nakama-gift-cards.php": {
-    "mtime": 1797006666.0850153,
-    "seen": 1797007128.2812073,
-    "ast_hash": "6aa361fda653995fd6ac20eeb3787a97",
+    "mtime": 1797019211.172962,
+    "seen": 1797019302.4702857,
+    "ast_hash": "964936e20370625ff0d80907d22c7f8c",
     "semantic_hash": ""
   },
   "nakama-gift-cards/templates/emails/nakama-gift-card.php": {
@@ -14118,9 +14118,9 @@
     "semantic_hash": ""
   },
   "tests/nakama-gift-cards-redemption-test.php": {
-    "mtime": 1797005397.6098852,
-    "seen": 1797007128.2843509,
-    "ast_hash": "da7b4e9725afa8c47e306d0e12338c2b",
+    "mtime": 1797019179.266281,
+    "seen": 1797019302.471935,
+    "ast_hash": "7382fd82b218c6de721953fccf5ee0c4",
     "semantic_hash": ""
   },
   "tests/nakama-gift-cards-rest-test.php": {

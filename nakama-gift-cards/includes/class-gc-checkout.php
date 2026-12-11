@@ -86,6 +86,25 @@ class Nakama_GC_Checkout {
 		self::save_applied( array() );
 	}
 
+	/**
+	 * Canjes guardados en el pedido, solo filas válidas. Un pedido sin canjes
+	 * devuelve '' en get_meta y (array) '' es array( '' ): no usar el cast.
+	 */
+	public static function redemptions( $order ) {
+		$rows = $order ? $order->get_meta( self::ORDER_REDEMPTIONS ) : array();
+		$clean = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( is_array( $row ) && ! empty( $row['card_id'] ) ) {
+				$clean[] = array(
+					'card_id' => (int) $row['card_id'],
+					'amount'  => isset( $row['amount'] ) ? (float) $row['amount'] : 0.0,
+					'last4'   => isset( $row['last4'] ) ? (string) $row['last4'] : '',
+				);
+			}
+		}
+		return $clean;
+	}
+
 	public static function forget_card( $card_id ) {
 		$list = array();
 		foreach ( self::applied() as $entry ) {
@@ -163,7 +182,7 @@ class Nakama_GC_Checkout {
 			return array();
 		}
 		$held = array();
-		foreach ( (array) $order->get_meta( self::ORDER_REDEMPTIONS ) as $row ) {
+		foreach ( self::redemptions( $order ) as $row ) {
 			$id = isset( $row['card_id'] ) ? (int) $row['card_id'] : 0;
 			if ( $id ) {
 				$held[ $id ] = ( isset( $held[ $id ] ) ? $held[ $id ] : 0 ) + (float) $row['amount'];
@@ -492,7 +511,7 @@ class Nakama_GC_Checkout {
 		if ( ! $order ) {
 			return 0;
 		}
-		$rows = (array) $order->get_meta( self::ORDER_REDEMPTIONS );
+		$rows = self::redemptions( $order );
 		if ( ! $rows || 'yes' === $order->get_meta( self::ORDER_RELEASED ) ) {
 			return 0;
 		}
@@ -547,7 +566,7 @@ class Nakama_GC_Checkout {
 		if ( ! $order || 'yes' !== $order->get_meta( self::ORDER_RELEASED ) ) {
 			return 0;
 		}
-		$rows    = (array) $order->get_meta( self::ORDER_REDEMPTIONS );
+		$rows    = self::redemptions( $order );
 		$charged = 0;
 		$failed  = array();
 		foreach ( $rows as $row ) {
@@ -648,7 +667,7 @@ class Nakama_GC_Checkout {
 
 	/** Detalle del pedido en el admin: tarjetas canjeadas y emitidas. */
 	public static function render_admin_order( $order ) {
-		$redeemed = (array) $order->get_meta( self::ORDER_REDEMPTIONS );
+		$redeemed = self::redemptions( $order );
 		$issued   = Nakama_GC_Repository::by_order( $order->get_id() );
 		if ( ! $redeemed && ! $issued ) {
 			return;
