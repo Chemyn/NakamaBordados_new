@@ -14,6 +14,7 @@ import { getQuoteZIPBlob } from './utils/zipGenerator';
 import { compressImage } from './utils/imageCompressor';
 import { useAuth } from '../context/AuthContext';
 import { apiOrigin } from '@/lib/api-host';
+import { trackLead } from '@/lib/analytics';
 
 const availableGarmentPositions = [
   'Pecho Izquierdo',
@@ -598,6 +599,8 @@ _Adjunto se encuentra el PDF de la cotización formal y el archivo ZIP con todas
         console.warn('No se pudo registrar el pedido de cotización en WooCommerce:', e);
       }
     }
+    // Lead para GA4/Meta: permite optimizar campañas de prendas personalizadas.
+    trackLead({ folio: folioStr, product: activeProduct });
 
     const sanitizedClientName = clientDetails.name
       .toLowerCase()

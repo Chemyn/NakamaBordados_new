@@ -8,6 +8,7 @@ import { Product } from '@/types/product';
 import { useCurrency } from '../context/CurrencyContext';
 import { WPCategory, WPTag } from '@/lib/queries';
 import { fetchProductsSearch } from '../data/products';
+import { trackSearch } from '@/lib/analytics';
 
 export default function SearchBar() {
   const [query, setQuery] = useState('');
@@ -66,6 +67,7 @@ export default function SearchBar() {
           setCatResults(data.categories || []);
           setTagResults(data.tags || []);
           setShowDropdown(true);
+          trackSearch(query, (data.products || []).length);
         }
       } catch (error) {
         console.error('Search fetch error:', error);

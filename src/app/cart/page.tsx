@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCart, getVariationAttr } from '../context/CartContext';
+import { trackInitiateCheckout } from '@/lib/analytics';
 import { useCurrency } from '../context/CurrencyContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -316,6 +317,16 @@ export default function CartPage() {
                         // WooCommerce trata al usuario como invitado y le pide
                         // iniciar sesión / recapturar sus datos de envío.
                         setIsRedirecting(true);
+                        trackInitiateCheckout({
+                          value: total, // MXN base; formatPrice solo convierte al mostrar
+                          currency: 'MXN',
+                          items: cart.map(item => ({
+                            id: item.variation?.databaseId || item.variation?.id || item.product.databaseId || item.product.id,
+                            name: item.product.name,
+                            price: item.variation ? item.variation.price : item.product.price,
+                            quantity: item.quantity,
+                          })),
+                        });
                         await seedWpSession();
                         window.location.href = checkoutUrl;
                       }}

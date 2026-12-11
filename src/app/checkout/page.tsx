@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
+import { trackInitiateCheckout } from '@/lib/analytics';
 import { useCurrency } from '../context/CurrencyContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -34,6 +35,7 @@ export default function CheckoutPage() {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
+  const checkoutTrackedRef = useRef(false);
 
   useEffect(() => {
     // Compra con cuenta obligatoria: esperar a que la sesión resuelva y, si
@@ -59,6 +61,22 @@ export default function CheckoutPage() {
         affiliateCode,
         affiliateSource,
       });
+      if (!checkoutTrackedRef.current) {
+        // Una sola vez por visita: el efecto puede repetirse si el carrito se rehidrata.
+        checkoutTrackedRef.current = true;
+        const items = cart.map(item => ({
+          id: item.variation?.databaseId || item.variation?.id || item.product.databaseId || item.product.id,
+          name: item.product.name,
+          price: item.variation ? item.variation.price : item.product.price,
+          quantity: item.quantity,
+        }));
+        trackInitiateCheckout({
+          value: items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+            + quoteItems.reduce((sum, quote) => sum + quote.totalMXN, 0),
+          currency: 'MXN',
+          items,
+        });
+      }
       // Sembrar la sesión de WordPress ANTES del bridge para que WooCommerce
       // reconozca al usuario (sin esto pide login/datos de envío de nuevo).
       seedWpSession().finally(() => {

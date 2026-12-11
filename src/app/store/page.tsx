@@ -10,6 +10,7 @@ import HeroBackground from '../components/HeroBackground';
 import ProductPrice from '../components/ProductPrice';
 import FreeShippingBadge from '../components/FreeShippingBadge';
 import { fetchProductsSearch } from '../data/products';
+import { trackViewItemList } from '@/lib/analytics';
 import { apiFetchDrops } from '@/lib/drops-api';
 import { mapDropsByProduct } from '@/lib/drops';
 import type { DropCampaign } from '@/types/drop';
@@ -95,6 +96,10 @@ function StoreContent() {
 
       if (data && data.products) {
         setProducts(prev => isInitial ? data.products : [...prev, ...data.products]);
+        if (isInitial) {
+          const listName = searchParam ? `Búsqueda: ${searchParam}` : tagParam ? `Etiqueta: ${tagParam}` : `Tienda: ${categoryParam}`;
+          trackViewItemList(listName, data.products.map(p => ({ id: p.databaseId || p.id, name: p.name, price: p.price })));
+        }
         setAfter(data.pageInfo?.endCursor || null);
         setHasNextPage(data.pageInfo?.hasNextPage || false);
       } else if (isInitial) {

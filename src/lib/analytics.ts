@@ -135,6 +135,75 @@ export function trackAddToCart(product: TrackedProduct): void {
   }
 }
 
+export interface TrackedCheckout {
+  value: number;
+  currency?: string;
+  items: TrackedProduct[];
+}
+
+/** begin_checkout (GA4) + InitiateCheckout (Pixel) justo antes de ir al checkout de WooCommerce. */
+export function trackInitiateCheckout(checkout: TrackedCheckout): void {
+  try {
+    const currency = checkout.currency || 'MXN';
+    const items = checkout.items.map(item => ({
+      item_id: String(item.id),
+      item_name: item.name,
+      price: item.price,
+      quantity: item.quantity || 1,
+    }));
+    window.gtag?.('event', 'begin_checkout', { currency, value: checkout.value, items });
+    window.fbq?.('track', 'InitiateCheckout', {
+      content_ids: items.map(item => item.item_id),
+      content_type: 'product',
+      num_items: items.reduce((sum, item) => sum + item.quantity, 0),
+      value: checkout.value,
+      currency,
+    });
+  } catch {
+    // El tracking nunca debe bloquear el checkout.
+  }
+}
+
+/** generate_lead (GA4) + Lead (Pixel) cuando se registra una cotización del cotizador. */
+export function trackLead(lead: { folio: string; product: string }): void {
+  try {
+    window.gtag?.('event', 'generate_lead', { lead_source: 'cotizador', quote_folio: lead.folio, quote_product: lead.product });
+    window.fbq?.('track', 'Lead', { content_name: `Cotización ${lead.product}`, content_category: 'cotizador' });
+  } catch {
+    // El tracking nunca debe romper el cotizador.
+  }
+}
+
+/** search (GA4) + Search (Pixel) para saber qué anime y diseños busca la gente. */
+export function trackSearch(term: string, resultsCount: number): void {
+  const searchTerm = term.trim();
+  if (searchTerm.length < 3) return;
+  try {
+    window.gtag?.('event', 'search', { search_term: searchTerm, results_count: resultsCount });
+    window.fbq?.('track', 'Search', { search_string: searchTerm });
+  } catch {
+    // El tracking nunca debe romper la búsqueda.
+  }
+}
+
+/** view_item_list (GA4): rendimiento de cada colección o categoría del catálogo. */
+export function trackViewItemList(listName: string, products: TrackedProduct[]): void {
+  if (products.length === 0) return;
+  try {
+    window.gtag?.('event', 'view_item_list', {
+      item_list_name: listName,
+      items: products.map((product, index) => ({
+        item_id: String(product.id),
+        item_name: product.name,
+        price: product.price,
+        index,
+      })),
+    });
+  } catch {
+    // El tracking nunca debe romper el catálogo.
+  }
+}
+
 /** Respaldo autorizado por WooCommerce para una compra en Procesando. */
 export function trackPurchase(purchase: TrackedPurchase): void {
   try {
