@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="nk-footer-col nk-footer-brand-col">
             <Link href="/" className="nk-footer-logo-link">
               <Image 
-                src="https://nakamabordados.com/wp-content/uploads/2025/11/LOGO-NAKAMA-scaled-2048x926.png" 
+                src="/logo-nakama-352.webp" 
                 alt="Nakama Logo" 
                 width={110}
                 height={50}

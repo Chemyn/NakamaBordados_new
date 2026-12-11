@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiOrigin } from '@/lib/api-host';
+import { useAllowHeroVideo } from './useAllowHeroVideo';
 
 /**
  * Fondo opcional para las bandas de hero (nk-store-hero).
@@ -36,6 +37,7 @@ function loadHeroConfig(): Promise<HeroCfg> {
 
 export default function HeroBackground({ pageKey }: { pageKey: string }) {
   const [media, setMedia] = useState<HeroMedia | null>(null);
+  const allowVideo = useAllowHeroVideo();
 
   useEffect(() => {
     let active = true;
@@ -55,15 +57,20 @@ export default function HeroBackground({ pageKey }: { pageKey: string }) {
   }, [pageKey]);
 
   if (!media) return null;
+  // Sin video en móvil/ahorro de datos: solo la imagen, o el fondo navy por defecto.
+  const showVideo = Boolean(media.video) && allowVideo === true;
+  if (!showVideo && !media.image) return null;
 
   return (
     <>
-      {media.video ? (
+      {showVideo ? (
         <video
           autoPlay
           muted
           loop
           playsInline
+          preload="metadata"
+          poster={media.image || undefined}
           aria-hidden="true"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
         >

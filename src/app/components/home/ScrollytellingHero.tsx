@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import Link from 'next/link';
 import HomeHeroCarousel, { type HeroSlide } from './HomeHeroCarousel';
 import styles from './ScrollytellingHero.module.css';
+import { useAllowHeroVideo } from '../useAllowHeroVideo';
 
 interface HeroVideoSources {
   mode: 'video';
@@ -21,6 +22,7 @@ const DEFAULT_WEBM = 'https://nakamabordados.com/wp-content/uploads/2026/01/bann
 const DEFAULT_MP4 = 'https://nakamabordados.com/wp-content/uploads/2026/01/banner2.mp4';
 
 function VideoBackground({ media }: { media: HeroVideoSources }) {
+  const allowVideo = useAllowHeroVideo();
   const sources: { src: string; type?: string }[] = [];
   if (media.webm || media.mp4 || media.url) {
     if (media.webm) sources.push({ src: media.webm, type: 'video/webm' });
@@ -35,8 +37,16 @@ function VideoBackground({ media }: { media: HeroVideoSources }) {
     sources.push({ src: DEFAULT_MP4, type: 'video/mp4' });
   }
 
+  // Móvil, ahorro de datos o movimiento reducido: sin video (pesa varios MB).
+  // Se muestra la imagen configurada en el hero manager, si existe.
+  if (allowVideo !== true) {
+    return allowVideo === false && media.image
+      ? <div aria-hidden="true" className={styles.image} style={{ backgroundImage: `url(${media.image})` }} />
+      : null;
+  }
+
   return (
-    <video key={sources.map(source => source.src).join('|')} autoPlay muted loop playsInline className={`nk-hero-video ${styles.video}`}>
+    <video key={sources.map(source => source.src).join('|')} autoPlay muted loop playsInline preload="metadata" poster={media.image || undefined} aria-hidden="true" className={`nk-hero-video ${styles.video}`}>
       {sources.map((source, index) => <source key={index} src={source.src} type={source.type} />)}
     </video>
   );

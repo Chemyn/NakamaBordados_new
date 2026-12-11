@@ -200,7 +200,7 @@ export default function Navbar() {
         {/* Brand Logo - ONLY HOME BUTTON */}
         <Link href="/" className="nk-nav-brand" onClick={() => setMenuOpen(false)}>
           <Image
-            src="https://nakamabordados.com/wp-content/uploads/2025/11/LOGO-NAKAMA-scaled-2048x926.png"
+            src="/logo-nakama-352.webp"
             alt="NAKAMA Logo"
             width={160}
             height={70}

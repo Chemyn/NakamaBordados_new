@@ -808,7 +808,7 @@ export default function MiCuentaPage() {
             <div className="nk-login-shell">
               <section className="nk-login-story" aria-labelledby="account-story-title">
                 <div className="nk-login-story-brand">
-                  <Image src="https://nakamabordados.com/wp-content/uploads/2025/11/LOGO-NAKAMA-scaled-2048x926.png" alt="Nakama" width={180} height={82} className="nk-logo-img" />
+                  <Image src="/logo-nakama-352.webp" alt="Nakama" width={180} height={82} className="nk-logo-img" />
                   <span>Mi cuenta</span>
                 </div>
                 <div>
