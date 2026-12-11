@@ -12,27 +12,9 @@ function wp_unslash( $value ) { return $value; }
 function wc_get_order( $id ) { return $GLOBALS['test_orders'][ $id ] ?? false; }
 function wc_get_product( $id ) { return $GLOBALS['test_products'][ $id ] ?? false; }
 function WC() { return $GLOBALS['test_woocommerce']; }
-function check_ajax_referer( $action, $field, $die ) { return ( $_POST[ $field ] ?? '' ) === 'valid'; }
-
-final class RestockAjaxResponse extends RuntimeException {
-    public $data;
-    public function __construct( $data, $status ) {
-        parent::__construct( '', $status );
-        $this->data = $data;
-    }
-}
-
-function wp_send_json_error( $data, $status ) { throw new RestockAjaxResponse( $data, $status ); }
-function wp_send_json_success( $data ) { throw new RestockAjaxResponse( $data, 200 ); }
-
 final class RestockCart {
     public $items = array();
     public function get_cart() { return $this->items; }
-}
-
-final class RestockSession {
-    public $id = 'first-session';
-    public function get_customer_id() { return $this->id; }
 }
 
 final class RestockProduct {
@@ -74,31 +56,21 @@ function same( $expected, $actual, $message ) {
     }
 }
 
-function current_token() {
-    $context = Nakama_Checkout_Restock::refresh_context( array() )['#nk-restock-context'];
-    preg_match( '/data-cart="([^"]*)"/', $context, $match );
-    return $match[1];
-}
-
-function accept_for( $cart, $nonce = 'valid' ) {
-    $_POST = array( 'cart' => $cart, 'nonce' => $nonce );
-    try {
-        Nakama_Checkout_Restock::accept();
-    } catch ( RestockAjaxResponse $response ) {
-        return $response;
-    }
-    throw new RuntimeException( 'Expected a WooCommerce AJAX response.' );
-}
-
 function must_accept() {
     $errors = new RestockErrors();
     Nakama_Checkout_Restock::validate( array(), $errors );
     return isset( $errors->errors['nakama_restock_required'] );
 }
 
+function checkbox_html() {
+    ob_start();
+    Nakama_Checkout_Restock::render();
+    return ob_get_clean();
+}
+
 require dirname( __DIR__ ) . '/nakama-checkout-restock.php';
 
-$test_woocommerce = (object) array( 'cart' => new RestockCart(), 'session' => new RestockSession() );
+$test_woocommerce = (object) array( 'cart' => new RestockCart() );
 $test_products = array( 3 => new RestockProduct( 'Diseño', 'Playera | Hoodie' ) );
 $test_orders = array( 20 => new RestockOrder(), 21 => new RestockOrder() );
 $test_orders[20]->meta['_nakama_quote_garment_models'] = array( 'Playera', 'Sudadera Cuello Redondo' );
@@ -108,40 +80,44 @@ $hoodie = $shirt;
 $hoodie['variation']['attribute_pa_estilo'] = 'hoodie';
 $cart = WC()->cart;
 $cart->items = array( 'shirt' => $shirt );
+$_POST = array();
 same( false, must_accept(), 'Only the chosen style should trigger the notice.' );
+same( '', checkbox_html(), 'No checkbox is rendered without affected items.' );
 
 $cart->items['hoodie'] = $hoodie;
-$token = current_token();
 same( true, must_accept(), 'The checkout requires acceptance for hoodies.' );
-same( 403, accept_for( $token, 'expired' )->getCode(), 'A stale nonce cannot accept the notice.' );
-same( 409, accept_for( 'old-cart' )->getCode(), 'A stale cart cannot accept the notice.' );
-$acknowledgement = accept_for( $token );
-same( 200, $acknowledgement->getCode(), 'The current cart can accept the notice.' );
-$_POST = array( 'nakama_restock_receipt' => $acknowledgement->data['receipt'] );
+$html = checkbox_html();
+same( true, strpos( $html, 'type="checkbox"' ) !== false && strpos( $html, 'name="nakama_restock_accept"' ) !== false, 'The checkbox is rendered for hoodies.' );
+same( true, strpos( $html, 'nk-restock-summary' ) !== false && strpos( $html, 'nk-restock-detail' ) !== false, 'The one-line summary and the full notice are rendered.' );
+same( true, strpos( $html, 'fecha de resurtido' ) !== false, 'The full notice text is available on hover.' );
+same( false, strpos( $html, ' checked' ) !== false, 'The checkbox starts unchecked.' );
+same( true, strpos( $html, 'aria-describedby="nk-restock-detail"' ) !== false, 'The full notice is tied to the checkbox for assistive technology.' );
+
+$_POST = array( 'post_data' => 'billing_first_name=Ana&nakama_restock_accept=1&terms=on' );
+same( true, strpos( checkbox_html(), ' checked' ) !== false, 'The checkbox stays checked after the checkout refreshes.' );
+$_POST = array( 'post_data' => 'billing_first_name=Ana' );
+same( false, strpos( checkbox_html(), ' checked' ) !== false, 'An unchecked checkbox stays unchecked after a refresh.' );
+
+$_POST = array( 'nakama_restock_accept' => '0' );
+same( true, must_accept(), 'Only the checked box unlocks the checkout.' );
+$_POST = array( 'nakama_restock_accept' => '1' );
 same( false, must_accept(), 'Acceptance unlocks the current checkout.' );
+
 $order = new RestockOrder();
 Nakama_Checkout_Restock::save_order( $order );
 $accepted_at = $order->get_meta( '_nakama_restock_notice_accepted_at' );
-same( (int) explode( '.', $_POST['nakama_restock_receipt'] )[0], $accepted_at, 'The order records the moment of acceptance.' );
+same( true, is_int( $accepted_at ) && abs( time() - $accepted_at ) < 5, 'The order records the moment of acceptance.' );
 ob_start();
 Nakama_Checkout_Restock::show_order( $order );
 $admin = ob_get_clean();
 same( true, strpos( $admin, 'Aviso de resurtido aceptado' ) !== false && strpos( $admin, gmdate( 'Y-m-d H:i', $accepted_at ) ) !== false, 'The order details show the acceptance and time.' );
 
-$cart->items['shirt']['quantity'] = 3;
-same( false, must_accept(), 'An unaffected product can change without losing the acceptance.' );
-$cart->items['hoodie']['quantity'] = 2;
-same( true, must_accept(), 'Changing the affected quantity requires a new acceptance.' );
-$cart->items = array( 'shirt' => $shirt, 'other-hoodie' => $hoodie );
-same( true, must_accept(), 'A different affected variation requires a new acceptance.' );
-$cart->items = array( 'hoodie' => $hoodie );
-WC()->session->id = 'another-session';
-same( true, must_accept(), 'The acceptance cannot be reused across customer sessions.' );
 $cart->items = array( 'shirt' => $shirt );
 same( false, must_accept(), 'Removing the last affected item removes the requirement.' );
 Nakama_Checkout_Restock::save_order( $order );
 same( '', $order->get_meta( '_nakama_restock_notice_accepted_at' ), 'A reused order with no affected items does not retain stale acceptance.' );
 
+$_POST = array();
 foreach ( array( 20, 21 ) as $quote_id ) {
     $cart->items = array( 'quote' => array( 'nakama_quote_order_id' => $quote_id, 'quantity' => 1 ) );
     same( true, must_accept(), 'Both structured and identifiable historical quotes are covered.' );

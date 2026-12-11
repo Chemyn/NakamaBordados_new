@@ -11,7 +11,6 @@ const pluginModules = [
   'nakama-sales-carts-admin.php',
   'nakama-meta-purchase.php',
   'nakama-checkout-restock.php',
-  'nakama-checkout-restock.js',
   'nakama-checkout-restock.css',
 ];
 

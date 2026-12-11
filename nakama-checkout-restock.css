@@ -1,118 +1,81 @@
-.nk-restock-notice {
+.nk-restock-terms {
     --nk-restock-ink: #151515;
     --nk-restock-paper: #fff;
     --nk-restock-red: #be0017;
-    --nk-restock-red-hover: #a00013;
+    position: relative;
 }
 
-.nk-restock-dialog:not([open]),
-.nk-restock-notice [hidden] {
-    display: none;
+.nk-restock-terms label.checkbox {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
 }
 
-.nk-restock-dialog {
+.nk-restock-terms .nk-restock-summary {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: help;
+}
+
+.nk-restock-terms abbr.required {
+    flex: none;
+}
+
+.nk-restock-detail {
+    position: absolute;
+    z-index: 20;
+    bottom: calc(100% + .5rem);
+    left: 0;
     box-sizing: border-box;
-    width: min(36rem, calc(100% - 2rem));
-    max-height: calc(100vh - 2rem);
-    max-height: calc(100dvh - 2rem);
-    margin: auto;
-    padding: clamp(1.25rem, 4vw, 2rem);
-    overflow: auto;
-    overscroll-behavior: contain;
+    width: min(36rem, 100%);
+    padding: 1rem 1.25rem;
     color: var(--nk-restock-ink);
     background: var(--nk-restock-paper);
     border: 2px solid var(--nk-restock-ink);
     border-top: 6px solid var(--nk-restock-red);
     border-radius: 16px;
-    box-shadow: 0 20px 64px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 85%);
-    font-size: 1rem;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 28%);
+    font-size: .95rem;
     line-height: 1.5;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .15s ease, visibility .15s;
+    pointer-events: none;
 }
 
-.nk-restock-dialog::backdrop {
-    background: rgb(0 0 0 / 58%);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-}
-
-.nk-restock-dialog h2 {
-    margin: 0 0 1rem;
-    color: var(--nk-restock-ink);
-    font-family: var(--ast-global-heading-font-family, inherit);
-    font-size: clamp(1.5rem, 5vw, 2rem);
+.nk-restock-detail .nk-restock-title {
+    display: block;
+    margin-bottom: .5rem;
+    font-size: 1.15rem;
     font-weight: 800;
-    line-height: 1.15;
 }
 
-.nk-restock-dialog p {
-    margin: 0 0 .85rem;
+.nk-restock-detail .nk-restock-copy {
+    display: block;
+    margin-bottom: .6rem;
 }
 
-.nk-restock-error {
-    padding: .65rem .85rem;
-    color: var(--nk-restock-red);
-    border: 1px solid currentColor;
-    border-radius: 6px;
+.nk-restock-detail .nk-restock-copy:last-child {
+    margin-bottom: 0;
 }
 
-.nk-restock-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: .625rem;
-    margin-top: 1.25rem;
+.nk-restock-terms:hover .nk-restock-detail,
+.nk-restock-terms:focus-within .nk-restock-detail {
+    visibility: visible;
+    opacity: 1;
 }
 
-.nk-restock-notice .nk-restock-accept,
-.nk-restock-notice .nk-restock-change,
-.nk-restock-notice .nk-restock-reopen {
-    min-height: 44px;
-    padding: .65rem .9rem;
-    border: 2px solid var(--nk-restock-ink);
-    border-radius: 7px;
-    font: inherit;
-    font-weight: 750;
-    line-height: 1.25;
-    white-space: normal;
-}
-
-.nk-restock-notice .nk-restock-accept {
-    color: var(--nk-restock-paper);
-    background: var(--nk-restock-red);
-    border-color: var(--nk-restock-red);
-}
-
-.nk-restock-notice .nk-restock-accept:hover {
-    background: var(--nk-restock-red-hover);
-}
-
-.nk-restock-notice .nk-restock-accept:disabled {
-    opacity: .75;
-    cursor: wait;
-}
-
-.nk-restock-notice .nk-restock-change,
-.nk-restock-notice .nk-restock-reopen {
-    color: var(--nk-restock-ink);
-    background: var(--nk-restock-paper);
-}
-
-.nk-restock-notice .nk-restock-change:hover,
-.nk-restock-notice .nk-restock-reopen:hover {
-    color: var(--nk-restock-paper);
-    background: var(--nk-restock-ink);
-}
-
-.nk-restock-notice .nk-restock-reopen {
-    margin: 0 0 .75rem;
-}
-
-.nk-restock-notice button:focus-visible {
+.nk-restock-terms input:focus-visible {
     outline: 2px solid var(--nk-restock-red);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
-@media (max-width: 35rem) {
-    .nk-restock-actions {
-        grid-template-columns: minmax(0, 1fr);
+@media (prefers-reduced-motion: reduce) {
+    .nk-restock-detail {
+        transition: none;
     }
 }

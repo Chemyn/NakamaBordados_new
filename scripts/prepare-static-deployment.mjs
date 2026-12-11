@@ -23,7 +23,6 @@ export async function prepareStaticDeployment({ rootDir, buildId }) {
     'nakama-sales-carts-admin.php',
     'nakama-meta-purchase.php',
     'nakama-checkout-restock.php',
-    'nakama-checkout-restock.js',
     'nakama-checkout-restock.css',
   ]) {
     await copyFile(path.join(rootDir, file), path.join(checkoutPluginDir, file));
