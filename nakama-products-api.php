@@ -284,6 +284,26 @@ function nakama_products_submit_review($request)
         return nakama_products_add_cors(rest_ensure_response($response));
     }
 
+    if (!is_email($author_email) || 'product' !== get_post_type($product_id)) {
+        $response = new WP_Error('invalid_fields', 'Revisa tu correo y vuelve a intentarlo.', array('status' => 400));
+        return nakama_products_add_cors(rest_ensure_response($response));
+    }
+    $rating = max(1, min(5, $rating));
+
+    // Límite por IP: las reseñas pueden traer fotos.
+    $ip_key = 'nakama_review_rl_' . md5((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $attempts = (int) get_transient($ip_key);
+    if ($attempts >= 5) {
+        $response = new WP_Error('too_many_reviews', 'Enviaste varias valoraciones seguidas. Intenta de nuevo en una hora.', array('status' => 429));
+        return nakama_products_add_cors(rest_ensure_response($response));
+    }
+    set_transient($ip_key, $attempts + 1, HOUR_IN_SECONDS);
+
+    $photo_files = nakama_products_review_photo_files($request->get_file_params());
+    if (is_wp_error($photo_files)) {
+        return nakama_products_add_cors(rest_ensure_response($photo_files));
+    }
+
     $commentdata = array(
         'comment_post_ID' => $product_id,
         'comment_author' => $author_name,
@@ -296,6 +316,10 @@ function nakama_products_submit_review($request)
     $comment_id = wp_insert_comment($commentdata);
     if ($comment_id) {
         update_comment_meta($comment_id, 'rating', $rating);
+        $photo_ids = nakama_products_save_review_photos($photo_files, $product_id);
+        if ($photo_ids) {
+            update_comment_meta($comment_id, 'nakama_review_photos', $photo_ids);
+        }
         $response = rest_ensure_response(array(
             'success' => true,
             'message' => 'Valoración enviada correctamente. Será visible una vez aprobada.'
@@ -305,6 +329,81 @@ function nakama_products_submit_review($request)
 
     $response = new WP_Error('insert_failed', 'No se pudo guardar la valoración.', array('status' => 500));
     return nakama_products_add_cors(rest_ensure_response($response));
+}
+
+const NAKAMA_REVIEW_MAX_PHOTOS = 2;
+const NAKAMA_REVIEW_MAX_PHOTO_BYTES = 3145728; // 3 MB
+
+/**
+ * Normaliza y valida las fotos subidas en el campo photos[] (jpg, png o webp,
+ * máximo 2 de 3 MB). Comprueba el contenido real del archivo, no solo la extensión.
+ *
+ * @return array<int, array>|WP_Error
+ */
+function nakama_products_review_photo_files($file_params)
+{
+    if (empty($file_params['photos']) || !is_array($file_params['photos'])) {
+        return array();
+    }
+    $raw = $file_params['photos'];
+    $files = array();
+    if (is_array($raw['name'] ?? null)) {
+        foreach ($raw['name'] as $index => $name) {
+            $files[] = array(
+                'name' => $name,
+                'type' => $raw['type'][$index] ?? '',
+                'tmp_name' => $raw['tmp_name'][$index] ?? '',
+                'error' => $raw['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+                'size' => $raw['size'][$index] ?? 0,
+            );
+        }
+    } else {
+        $files[] = $raw;
+    }
+    $files = array_values(array_filter($files, function ($file) {
+        return UPLOAD_ERR_NO_FILE !== (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    }));
+
+    if (count($files) > NAKAMA_REVIEW_MAX_PHOTOS) {
+        return new WP_Error('too_many_photos', 'Puedes subir hasta 2 fotos.', array('status' => 400));
+    }
+
+    $allowed = array('image/jpeg' => true, 'image/png' => true, 'image/webp' => true);
+    foreach ($files as $file) {
+        if (UPLOAD_ERR_OK !== (int) $file['error'] || !is_uploaded_file($file['tmp_name'])) {
+            return new WP_Error('photo_upload_failed', 'No se pudo subir una de las fotos.', array('status' => 400));
+        }
+        if ((int) $file['size'] > NAKAMA_REVIEW_MAX_PHOTO_BYTES) {
+            return new WP_Error('photo_too_large', 'Cada foto puede pesar hasta 3 MB.', array('status' => 400));
+        }
+        $info = @getimagesize($file['tmp_name']);
+        $check = wp_check_filetype_and_ext($file['tmp_name'], $file['name']);
+        if (!$info || empty($allowed[$info['mime']]) || empty($check['type']) || empty($allowed[$check['type']])) {
+            return new WP_Error('photo_invalid_type', 'Las fotos deben ser JPG, PNG o WEBP.', array('status' => 400));
+        }
+    }
+    return $files;
+}
+
+/** Guarda las fotos validadas en la biblioteca de medios. @return int[] */
+function nakama_products_save_review_photos(array $files, $product_id)
+{
+    if (!$files) {
+        return array();
+    }
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $ids = array();
+    foreach ($files as $file) {
+        $file['name'] = 'resena-' . (int) $product_id . '-' . wp_generate_password(8, false) . '.' . strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $attachment_id = media_handle_sideload($file, (int) $product_id, 'Foto de reseña');
+        if (!is_wp_error($attachment_id)) {
+            $ids[] = (int) $attachment_id;
+        }
+    }
+    return $ids;
 }
 
 function nakama_products_catalog_clean_text($value)
@@ -723,11 +822,9 @@ function nakama_products_build_product($product, $light = false)
         $rating = 5;
     }
 
-    // Ventas: total_sales o número pseudoaleatorio estable entre 1 y 10 (basado en el ID de la base de datos).
-    $sales_count = (int) $product->get_total_sales();
-    if ($sales_count <= 0) {
-        $sales_count = (($database_id * 7) % 10) + 1;
-    }
+    // Ventas reales (total_sales de WooCommerce). El frontend lo muestra como
+    // "N vendidos", así que nunca se inventa: 0 significa sin ventas aún.
+    $sales_count = max(0, (int) $product->get_total_sales());
 
     // Obtener valoraciones reales de WooCommerce (solo en modo completo).
     $reviews = array();
@@ -746,12 +843,24 @@ function nakama_products_build_product($product, $light = false)
             
             $review_date = human_time_diff(get_comment_date('U', $comment->comment_ID), current_time('timestamp'));
             
+            $photos = array();
+            foreach ((array) get_comment_meta($comment->comment_ID, 'nakama_review_photos', true) as $photo_id) {
+                $full = wp_get_attachment_image_url((int) $photo_id, 'large');
+                if ($full) {
+                    $photos[] = array(
+                        'full' => $full,
+                        'thumb' => wp_get_attachment_image_url((int) $photo_id, 'thumbnail') ?: $full,
+                    );
+                }
+            }
+
             $reviews[] = array(
                 'id' => (string) $comment->comment_ID,
                 'name' => esc_html($comment->comment_author),
                 'rating' => $review_rating,
                 'comment' => esc_html($comment->comment_content),
-                'date' => sprintf('Hace %s', $review_date)
+                'date' => sprintf('Hace %s', $review_date),
+                'photos' => $photos,
             );
         }
     }

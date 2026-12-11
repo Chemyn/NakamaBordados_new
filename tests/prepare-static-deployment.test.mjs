@@ -12,6 +12,7 @@ const pluginModules = [
   'nakama-meta-purchase.php',
   'nakama-checkout-restock.php',
   'nakama-checkout-restock.css',
+  'nakama-review-requests.php',
 ];
 
 test('packages server rules, the checkout plugin, and a readable version with the static export', async () => {

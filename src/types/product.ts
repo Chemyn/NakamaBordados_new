@@ -30,6 +30,8 @@ export interface Review {
   rating: number;
   comment: string;
   date: string;
+  /** Fotos que subió el cliente (solo en reseñas aprobadas). */
+  photos?: { full: string; thumb: string }[];
 }
 
 export interface Product {

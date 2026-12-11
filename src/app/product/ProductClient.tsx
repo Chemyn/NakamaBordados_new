@@ -16,6 +16,9 @@ import { trackViewContent } from '@/lib/analytics';
 import DropCountdown from '../components/drops/DropCountdown';
 import { productHref } from '@/lib/product-seo';
 
+const REVIEW_MAX_PHOTOS = 2;
+const REVIEW_PHOTO_MAX_BYTES = 3 * 1024 * 1024;
+
 interface ProductClientProps {
   initialProduct: Product;
   relatedProducts: Product[];
@@ -66,6 +69,31 @@ export default function ProductClient({ initialProduct: product, relatedProducts
   const [reviewEmail, setReviewEmail] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
+  const [reviewPhotos, setReviewPhotos] = useState<File[]>([]);
+  const reviewPhotoInput = useRef<HTMLInputElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  // Enlace del correo de solicitud de reseña (?resena=1): abre el formulario.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('resena') !== '1') return;
+    const timer = window.setTimeout(() => {
+      setActiveTab('reviews');
+      setShowReviewForm(true);
+      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleReviewPhotos = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    const valid = files.filter(file => /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= REVIEW_PHOTO_MAX_BYTES);
+    if (files.length > REVIEW_MAX_PHOTOS || valid.length !== files.length) {
+      setReviewMessage({ type: 'error', text: 'Puedes subir hasta 2 fotos JPG, PNG o WEBP de máximo 3 MB cada una.' });
+    } else {
+      setReviewMessage(null);
+    }
+    setReviewPhotos(valid.slice(0, REVIEW_MAX_PHOTOS));
+  };
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewMessage, setReviewMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
@@ -79,17 +107,24 @@ export default function ProductClient({ initialProduct: product, relatedProducts
     setReviewMessage(null);
     try {
       const apiHost = process.env.NEXT_PUBLIC_API_HOST || apiOrigin();
-      const res = await fetch(`${apiHost}/wp-json/nakama/v1/submit-review`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          product_id: product.databaseId,
-          name: reviewName,
-          email: reviewEmail,
-          rating: reviewRating,
-          comment: reviewComment
-        })
-      });
+      const fields = {
+        product_id: String(product.databaseId),
+        name: reviewName,
+        email: reviewEmail,
+        rating: String(reviewRating),
+        comment: reviewComment,
+      };
+      let init: RequestInit;
+      if (reviewPhotos.length > 0) {
+        // Con fotos se envía multipart (sin Content-Type: el navegador pone el boundary).
+        const form = new FormData();
+        Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+        reviewPhotos.forEach(photo => form.append('photos[]', photo));
+        init = { method: 'POST', body: form };
+      } else {
+        init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) };
+      }
+      const res = await fetch(`${apiHost}/wp-json/nakama/v1/submit-review`, init);
       const data = await res.json();
       if (res.ok && data.success) {
         setReviewMessage({ type: 'success', text: data.message });
@@ -97,6 +132,8 @@ export default function ProductClient({ initialProduct: product, relatedProducts
         setReviewEmail('');
         setReviewRating(5);
         setReviewComment('');
+        setReviewPhotos([]);
+        if (reviewPhotoInput.current) reviewPhotoInput.current.value = '';
       } else {
         setReviewMessage({ type: 'error', text: data.message || 'Error al enviar la valoración.' });
       }
@@ -572,7 +609,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                 </div>
             </div>
 
-            <div className="nk-detail-tabs-section">
+            <div className="nk-detail-tabs-section" ref={tabsRef} style={{ scrollMarginTop: '90px' }}>
               <ul className="tab-list">
                 <li><button className={`tab-btn ${activeTab === 'desc' ? 'active' : ''}`} onClick={() => setActiveTab('desc')}>{t('product.desc_tab')}</button></li>
                 <li>
@@ -711,6 +748,22 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                                 <span style={{ fontSize: '0.75rem', color: 'var(--nk-text-sec)', fontWeight: 600 }}>{rev.date}</span>
                               </div>
                               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--nk-text-sec)' }}>{rev.comment}</p>
+                              {rev.photos && rev.photos.length > 0 && (
+                                <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
+                                  {rev.photos.map((photo, index) => (
+                                    <a key={photo.full} href={photo.full} target="_blank" rel="noopener noreferrer">
+                                      <Image
+                                        src={photo.thumb}
+                                        alt={`Foto ${index + 1} de ${rev.name} usando ${product.name}`}
+                                        width={96}
+                                        height={96}
+                                        loading="lazy"
+                                        style={{ objectFit: 'cover', border: '2px solid var(--nk-border)' }}
+                                      />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -805,6 +858,23 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                             onChange={(e) => setReviewComment(e.target.value)} 
                             required
                           ></textarea>
+                        </div>
+
+                        <div className="mb-4">
+                          <label htmlFor="nk-review-photos" className="form-label font-display small tracking-wider" style={{ fontWeight: 800, color: 'var(--nk-text-main)', marginBottom: '6px', display: 'block' }}>FOTOS (OPCIONAL)</label>
+                          <input
+                            id="nk-review-photos"
+                            ref={reviewPhotoInput}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            onChange={handleReviewPhotos}
+                            style={{ fontSize: '0.85rem', color: 'var(--nk-text-sec)' }}
+                          />
+                          <small style={{ display: 'block', marginTop: '6px', color: 'var(--nk-text-sec)' }}>
+                            Hasta 2 fotos de tu prenda puesta (JPG, PNG o WEBP, máximo 3 MB cada una).
+                            {reviewPhotos.length > 0 && ` Seleccionadas: ${reviewPhotos.map(photo => photo.name).join(', ')}.`}
+                          </small>
                         </div>
 
                         <button
