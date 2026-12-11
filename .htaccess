@@ -182,7 +182,23 @@ RewriteBase /
 #     QSA (Query String Append): Preserva parámetros de tracking como gclid, fbclid, utm_*, etc.
 #     NC (No Case): Ignora mayúsculas/minúsculas.
 #     R=301: Redirección permanente para conservar SEO y conversiones.
-RewriteRule ^producto/([^/]+)/?$ /product/?slug=$1 [R=301,L,NC,QSA]
+#
+# Fichas de producto: /producto/<slug>/ es la página estática (misma URL que
+# usaba WooCommerce, así los enlaces viejos y de campañas siguen sirviendo).
+# a) Sin barra final -> con barra (trailingSlash del export).
+RewriteCond %{DOCUMENT_ROOT}/producto/$1/index.html -f
+RewriteRule ^producto/([^/]+)$ /producto/$1/ [R=301,L,NC,QSA]
+# b) Producto nuevo que aún no tiene página estática (se genera en el build
+#    diario): respaldo temporal a la ficha que carga los datos en el navegador.
+RewriteCond %{DOCUMENT_ROOT}/producto/$1/index.html !-f
+RewriteRule ^producto/([^/]+)/?$ /product/?slug=$1 [R=302,L,NC,QSA]
+# c) Ruta vieja /product/?id=<slug> (o ?slug=) -> página estática, si existe.
+#    Se conserva la query string (utm_*, fbclid...).
+RewriteCond %{QUERY_STRING} (?:^|&)(?:id|slug)=([a-z0-9-]+)(?:&|$) [NC]
+RewriteRule ^product/?$ - [E=NK_PRODUCT_SLUG:%1]
+RewriteCond %{ENV:NK_PRODUCT_SLUG} ^[a-z0-9-]+$ [NC]
+RewriteCond %{DOCUMENT_ROOT}/producto/%{ENV:NK_PRODUCT_SLUG}/index.html -f
+RewriteRule ^product/?$ /producto/%{ENV:NK_PRODUCT_SLUG}/ [R=301,L]
 RewriteRule ^categoria-producto/([^/]+)/?$ /store/?category=$1 [R=301,L,NC,QSA]
 RewriteRule ^tienda/?$ /store/ [R=301,L,NC,QSA]
 RewriteRule ^carrito/?$ /cart/ [R=301,L,NC,QSA]

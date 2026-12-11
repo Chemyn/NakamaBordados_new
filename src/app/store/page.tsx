@@ -14,6 +14,7 @@ import { trackViewItemList } from '@/lib/analytics';
 import { apiFetchDrops } from '@/lib/drops-api';
 import { mapDropsByProduct } from '@/lib/drops';
 import type { DropCampaign } from '@/types/drop';
+import { productHref } from '@/lib/product-seo';
 
 const SkeletonProductCard = () => (
   <div 
@@ -180,7 +181,7 @@ function StoreContent() {
                           {drop.status === 'sold_out' ? (language === 'es' ? 'Preventa agotada' : 'Presale sold out') : (language === 'es' ? 'Preventa' : 'Presale')}
                         </span>
                       )}
-                      <Link href={`/product?id=${p.id}`} className="nk-card-img-link">
+                      <Link href={productHref(p.id)} className="nk-card-img-link">
                         <Image 
                           src={p.images[0]} 
                           alt={p.name} 
@@ -194,7 +195,7 @@ function StoreContent() {
                     </div>
                     <div className="nk-card-info" style={{ textAlign: 'left', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '140px' }}>
                       <h3 className="nk-card-title" style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0', lineHeight: 1.1 }}>
-                        <Link href={`/product?id=${p.id}`} style={{ color: 'var(--nk-text-main)', textDecoration: 'none' }}>{p.name}</Link>
+                        <Link href={productHref(p.id)} style={{ color: 'var(--nk-text-main)', textDecoration: 'none' }}>{p.name}</Link>
                       </h3>
                       <div style={{ marginTop: 'auto', paddingTop: '10px' }}>
                         <p className="nk-card-price" style={{ color: 'var(--nk-primary)', fontWeight: '800', margin: '0', fontSize: '1.2rem', fontFamily: 'Teko' }}><ProductPrice product={p} /></p>

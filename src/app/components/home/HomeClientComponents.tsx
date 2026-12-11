@@ -8,6 +8,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { fetchProductsSearch } from '../../data/products';
 import ProductPrice from '../ProductPrice';
 import FreeShippingBadge from '../FreeShippingBadge';
+import { productHref } from '@/lib/product-seo';
 
 // ---------------------------------------------------------
 // Helper Components
@@ -232,7 +233,7 @@ export const ScrollContainer = ({ products }: { products: Product[] }) => {
         {displayProducts.map((p, idx) => {
           return (
             <div className="nk-carousel-card" key={`${p.id}-${idx}`}>
-              <Link href={`/product?id=${p.id}`} className="nk-carousel-link">
+              <Link href={productHref(p.id)} className="nk-carousel-link">
                 <div className="nk-carousel-img-wrapper" style={{ boxShadow: 'var(--nk-manga-shadow)', border: 'var(--nk-manga-border)' }}>
                   <Image 
                     src={p.images[0]} 

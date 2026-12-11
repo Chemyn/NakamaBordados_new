@@ -8,28 +8,32 @@ import ProductClient from './ProductClient';
 import { apiFetchDrops } from '@/lib/drops-api';
 
 /**
- * Carga el producto EN RUNTIME (cliente) desde el API PHP/MySQL de WordPress,
- * en vez de hornearlo en el build. Así, cambiar un producto en WordPress se
- * refleja al instante sin necesidad de rebuild ni FTP del sitio estático.
+ * Carga el producto EN RUNTIME (cliente) desde el API PHP/MySQL de WordPress.
  *
- * El cascarón estático (esta ruta) se pre-genera vacío en el build; los datos
- * llegan cuando el visitante abre la página.
+ * - /producto/<slug>/ (página estática): recibe `initialProduct` horneado en
+ *   el build, así el HTML ya trae nombre, precio e imágenes para Google. Al
+ *   abrirla se refrescan precio, stock, drop y relacionados sin mostrar el
+ *   esqueleto de carga.
+ * - /product/?id=<slug> (respaldo para productos aún sin página estática):
+ *   el cascarón llega vacío y los datos se piden al abrir la página.
  */
-export default function ProductLoader({ slug }: { slug: string }) {
-  const [product, setProduct] = useState<Product | null>(null);
+export default function ProductLoader({ slug, initialProduct }: { slug: string; initialProduct?: Product }) {
+  const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [related, setRelated] = useState<Product[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'notfound'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'notfound'>(initialProduct ? 'ready' : 'loading');
+  const hasInitialProduct = Boolean(initialProduct);
 
   useEffect(() => {
     let active = true;
 
     (async () => {
-      setStatus('loading');
+      if (!hasInitialProduct) setStatus('loading');
       const p = await apiFetchProductBySlug(slug);
       if (!active) return;
 
       if (!p) {
-        setStatus('notfound');
+        // Con producto horneado, un fallo de red no debe ocultar la ficha.
+        if (!hasInitialProduct) setStatus('notfound');
         return;
       }
       const dropResponse = p.databaseId ? await apiFetchDrops(p.databaseId) : await apiFetchDrops();
@@ -53,7 +57,7 @@ export default function ProductLoader({ slug }: { slug: string }) {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, hasInitialProduct]);
 
   if (status === 'loading') {
     return (
@@ -147,7 +151,10 @@ export default function ProductLoader({ slug }: { slug: string }) {
 
   return (
     <>
-      <link rel="canonical" href={`https://nakamabordados.com/product/?id=${encodeURIComponent(product.id)}`} />
+      {/* En /producto/ la canónica la define la metadata de la página estática. */}
+      {!hasInitialProduct && (
+        <link rel="canonical" href={`https://nakamabordados.com/product/?id=${encodeURIComponent(product.id)}`} />
+      )}
       <ProductClient initialProduct={product} relatedProducts={related} />
     </>
   );

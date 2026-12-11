@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { apiFetchProducts } from '@/lib/products-api';
 import { clothingCollections, productsForCollection, type ClothingCollection } from './collections';
 import styles from './page.module.css';
+import { productHref } from '@/lib/product-seo';
 
 export default async function ClothingCollectionPage({ collection }: { collection: ClothingCollection }) {
   const { products } = await apiFetchProducts({ category: 'bordados', limit: 24, orderby: 'sales' });
@@ -27,7 +28,7 @@ export default async function ClothingCollectionPage({ collection }: { collectio
             <ul className={styles.productCards}>
               {designs.map((design) => (
                 <li key={design.id}>
-                  <Link href={`/product/?id=${encodeURIComponent(design.id)}`}>
+                  <Link href={productHref(design.id)}>
                     {design.image && <Image src={design.image} alt="" width={240} height={240} />}
                     <span>{design.name}</span>
                   </Link>

@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { apiFetchProductSlugs } from '@/lib/products-api'
 import { clothingCollections } from './ropa-anime/collections'
+import { productHref } from '@/lib/product-seo'
 
 // Requerido para output: 'export'. Sin new Date() → salida determinista
 // (el FTP incremental no lo re-sube en cada build si no cambió el catálogo).
@@ -18,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const productUrls = slugs.map((slug) => ({
-    url: `${baseUrl}/product/?id=${encodeURIComponent(slug)}`,
+    url: `${baseUrl}${productHref(slug)}`,
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }))

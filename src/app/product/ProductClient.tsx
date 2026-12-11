@@ -14,6 +14,7 @@ import FreeShippingBadge from '../components/FreeShippingBadge';
 import { apiOrigin } from '@/lib/api-host';
 import { trackViewContent } from '@/lib/analytics';
 import DropCountdown from '../components/drops/DropCountdown';
+import { productHref } from '@/lib/product-seo';
 
 interface ProductClientProps {
   initialProduct: Product;
@@ -880,7 +881,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                 style={{ background: 'var(--nk-bg-card)', border: '2px solid var(--nk-border)', borderRadius: '0', padding: '0', transition: 'transform 0.3s ease, box-shadow 0.3s ease', boxShadow: 'var(--nk-manga-shadow)' }}
               >
                 <div className="nk-store-card-img-wrapper" style={{ borderRadius: '0', overflow: 'hidden', position: 'relative', aspectRatio: '1/1', borderBottom: '2px solid var(--nk-border)' }}>
-                  <Link href={`/product?id=${p.id}`} className="nk-card-img-link">
+                  <Link href={productHref(p.id)} className="nk-card-img-link">
                     <Image 
                       src={p.images[0]} 
                       alt={p.name} 
@@ -892,12 +893,12 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                     />
                   </Link>
                   <div className="nk-card-overlay">
-                    <Link href={`/product?id=${p.id}`} className="nk-overlay-btn">{t('product.view')}</Link>
+                    <Link href={productHref(p.id)} className="nk-overlay-btn">{t('product.view')}</Link>
                   </div>
                 </div>
                 <div className="nk-card-info" style={{ textAlign: 'left', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '140px' }}>
                   <h3 className="nk-card-title" style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0', lineHeight: 1.1 }}>
-                    <Link href={`/product?id=${p.id}`} style={{ color: 'var(--nk-text-main)', textDecoration: 'none' }}>{p.name}</Link>
+                    <Link href={productHref(p.id)} style={{ color: 'var(--nk-text-main)', textDecoration: 'none' }}>{p.name}</Link>
                   </h3>
                   <div style={{ marginTop: 'auto', paddingTop: '10px' }}>
                     <p className="nk-card-price" style={{ color: 'var(--nk-primary)', fontWeight: '800', margin: '0', fontSize: '1.2rem', fontFamily: 'Teko' }}><ProductPrice product={p} /></p>

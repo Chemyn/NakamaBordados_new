@@ -7,6 +7,7 @@ import type { DropCampaign } from '@/types/drop';
 import ProductPrice from '@/app/components/ProductPrice';
 import DropCountdown from './DropCountdown';
 import styles from './drops.module.css';
+import { productHref } from '@/lib/product-seo';
 
 interface DropCardProps {
   product: Product;
@@ -41,7 +42,7 @@ export default function DropCard({ product, drop, labels, onCountdownComplete }:
   return (
     <article className={styles.card}>
       <div className={styles.cardImageWrap}>
-        <Link href={`/product?id=${product.id}`} aria-label={`${labels.view}: ${product.name}`}>
+        <Link href={productHref(product.id)} aria-label={`${labels.view}: ${product.name}`}>
           <Image className={styles.cardImage} src={product.images[0]} alt={product.name} width={720} height={720} />
         </Link>
         <span className={`${styles.badge} ${status === 'released' ? styles.badgeReleased : ''}`}>{badge}</span>
@@ -49,12 +50,12 @@ export default function DropCard({ product, drop, labels, onCountdownComplete }:
       </div>
       {drop?.timerPosition === 'below' && timer ? <div className={styles.timerBelow}>{timer}</div> : null}
       <div className={styles.cardBody}>
-        <h3><Link href={`/product?id=${product.id}`}>{product.name}</Link></h3>
+        <h3><Link href={productHref(product.id)}>{product.name}</Link></h3>
         <div className={styles.cardPrice}><ProductPrice product={product} /></div>
         {drop && !drop.unlimited && drop.remaining !== null && status !== 'released' ? (
           <p className={styles.remaining}>{status === 'sold_out' ? labels.soldOut : labels.remaining(drop.remaining)}</p>
         ) : null}
-        <Link className={styles.cardAction} href={`/product?id=${product.id}`}>{labels.view}<span aria-hidden="true">→</span></Link>
+        <Link className={styles.cardAction} href={productHref(product.id)}>{labels.view}<span aria-hidden="true">→</span></Link>
       </div>
     </article>
   );

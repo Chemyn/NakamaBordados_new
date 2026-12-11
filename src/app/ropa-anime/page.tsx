@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { apiFetchProducts } from '@/lib/products-api';
 import { clothingCollections } from './collections';
 import styles from './page.module.css';
+import { productHref } from '@/lib/product-seo';
 
 const title = 'Ropa de anime bordada en México | Nakama Bordados';
 const description = 'Explora playeras, sudaderas y gorras de anime en Nakama Bordados. Encuentra diseños bordados o estampados y cotiza tus propias prendas.';
@@ -71,7 +72,7 @@ export default async function AnimeClothingPage() {
             <ul className={styles.products}>
               {products.map((product) => (
                 <li key={product.id}>
-                  <Link href={`/product/?id=${encodeURIComponent(product.id)}`}>{product.name}</Link>
+                  <Link href={productHref(product.id)}>{product.name}</Link>
                 </li>
               ))}
             </ul>

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nakama Products API
  * Description: API REST pública y RÁPIDA de productos (WooCommerce/$wpdb directo, sin WPGraphQL) para el frontend estático de Next.js.
- * Version: 2.0
+ * Version: 2.1
  * Author: Nakama
  */
 
@@ -332,7 +332,13 @@ function nakama_products_catalog_price($price)
 
 function nakama_products_catalog_product_link($product)
 {
-    return home_url('/product/?slug=' . rawurlencode($product->get_slug()));
+    // Ficha estática del frontend (/producto/<slug>/). Si aún no existe (producto
+    // nuevo antes del build diario), el .htaccess redirige a /product/?slug=.
+    $slug = $product->get_slug();
+    if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+        return home_url('/producto/' . $slug . '/');
+    }
+    return home_url('/product/?slug=' . rawurlencode($slug));
 }
 
 function nakama_products_catalog_image($product, $variation = null)
