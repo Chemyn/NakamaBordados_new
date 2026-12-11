@@ -33,6 +33,10 @@ jobs:
           php -l nakama-sales-carts.php
           php -l nakama-sales-carts-admin.php
           php -l nakama-meta-purchase.php
+          php -l nakama-static-snapshots.php
+          php tests/nakama-static-snapshots-test.php
+          php -l nakama-rest-fastpath.php
+          php tests/nakama-rest-fastpath-test.php
           php tests/nakama-checkout-tools-test.php
           php tests/nakama-checkout-restock-test.php
           php tests/nakama-meta-purchase-test.php

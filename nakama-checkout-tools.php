@@ -22,6 +22,10 @@ if ( is_readable( __DIR__ . '/nakama-meta-purchase.php' ) ) {
     require_once __DIR__ . '/nakama-meta-purchase.php';
 }
 
+if ( is_readable( __DIR__ . '/nakama-static-snapshots.php' ) ) {
+    require_once __DIR__ . '/nakama-static-snapshots.php';
+}
+
 // Keep the existing checkout available while an FTP deployment copies the modules.
 if ( is_readable( __DIR__ . '/nakama-sales-carts.php' ) && is_readable( __DIR__ . '/nakama-sales-carts-admin.php' ) ) {
     require_once __DIR__ . '/nakama-sales-carts.php';

@@ -25,9 +25,17 @@ export async function prepareStaticDeployment({ rootDir, buildId }) {
     'nakama-checkout-restock.php',
     'nakama-checkout-restock.css',
     'nakama-review-requests.php',
+    'nakama-static-snapshots.php',
   ]) {
     await copyFile(path.join(rootDir, file), path.join(checkoutPluginDir, file));
   }
+  // MU-plugin: medición y modo rápido del API de catálogo (apagado por defecto).
+  const muPluginsDir = path.join(outDir, 'wp-content', 'mu-plugins');
+  await mkdir(muPluginsDir, { recursive: true });
+  await copyFile(
+    path.join(rootDir, 'nakama-rest-fastpath.php'),
+    path.join(muPluginsDir, 'nakama-rest-fastpath.php'),
+  );
   await writeFile(
     path.join(appMetadataDir, 'web-version.json'),
     `${JSON.stringify({ buildId })}\n`,

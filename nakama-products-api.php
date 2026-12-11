@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nakama Products API
  * Description: API REST pública y RÁPIDA de productos (WooCommerce/$wpdb directo, sin WPGraphQL) para el frontend estático de Next.js.
- * Version: 2.1
+ * Version: 2.2
  * Author: Nakama
  */
 
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 // respuesta, p. ej. regularPrice en 1.8, stock efectivo + baseSku en 2.0) los
 // transients viejos quedan huérfanos en lugar de servirse 15 minutos con el
 // formato anterior.
-define('NAKAMA_PRODUCTS_API_VER', '2.0');
+define('NAKAMA_PRODUCTS_API_VER', '2.1');
 
 // Semilla one-time del contador de folios: deja el contador en 11 para que el
 // PRIMER folio emitido por /next-folio sea NK-12. Va protegida por un flag para
@@ -664,6 +664,17 @@ function nakama_products_catalog_write_product($product)
  * Construye un objeto Variation a partir de un WC_Product_Variation.
  * Coincide con el tipo `Variation` de src/types/product.ts.
  */
+/**
+ * srcset de una imagen (todos los tamaños intermedios que genera WordPress,
+ * p. ej. 100/150/300/600/768 px). Las tarjetas y miniaturas lo usan para no
+ * descargar el original de 1080 px o más. '' si no hay tamaños.
+ */
+function nakama_products_image_srcset($attachment_id)
+{
+    $srcset = wp_get_attachment_image_srcset((int) $attachment_id, 'full');
+    return is_string($srcset) ? $srcset : '';
+}
+
 function nakama_products_build_variation($variation)
 {
     if (!$variation instanceof WC_Product) {
@@ -685,11 +696,13 @@ function nakama_products_build_variation($variation)
 
     // Imagen específica de la variación (si tiene), si no [].
     $images = array();
+    $image_srcsets = array();
     $image_id = $variation->get_image_id();
     if ($image_id) {
         $url = wp_get_attachment_url($image_id);
         if ($url) {
             $images[] = $url;
+            $image_srcsets[] = nakama_products_image_srcset($image_id);
         }
     }
 
@@ -732,6 +745,7 @@ function nakama_products_build_variation($variation)
         'price' => $price,
         'regularPrice' => $regular_price,
         'images' => $images,
+        'imageSrcsets' => $image_srcsets, // alineado con images.
         'attributes' => (object) $attributes, // objeto JSON, no array, incluso vacío.
         'stock' => $stock,
         'baseSku' => $base,
@@ -786,18 +800,19 @@ function nakama_products_build_product($product, $light = false)
     }
 
     // Imágenes: destacada primero, luego galería.
+    // imageSrcsets va alineado con images (mismo índice) con los tamaños
+    // intermedios de cada imagen.
     $images = array();
-    $featured_id = $product->get_image_id();
-    if ($featured_id) {
-        $url = wp_get_attachment_url($featured_id);
-        if ($url) {
-            $images[] = $url;
+    $image_srcsets = array();
+    $image_ids = array_merge(array($product->get_image_id()), $product->get_gallery_image_ids());
+    foreach ($image_ids as $image_id) {
+        if (!$image_id) {
+            continue;
         }
-    }
-    foreach ($product->get_gallery_image_ids() as $gallery_id) {
-        $url = wp_get_attachment_url($gallery_id);
+        $url = wp_get_attachment_url($image_id);
         if ($url) {
             $images[] = $url;
+            $image_srcsets[] = nakama_products_image_srcset($image_id);
         }
     }
 
@@ -876,6 +891,7 @@ function nakama_products_build_product($product, $light = false)
         'categories' => array_values($categories),
         'tags' => array_values($tags),
         'images' => $images,
+        'imageSrcsets' => $image_srcsets,
         'type' => $type,
         'variations' => $variations,
         'rating' => $rating,

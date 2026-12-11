@@ -280,6 +280,12 @@ Header set Cache-Control "no-store, max-age=0"
 </Files>
 SetEnvIf Request_URI "^/_next/static/" NK_NEXT_IMMUTABLE=1
 Header set Cache-Control "public, max-age=31536000, immutable" env=NK_NEXT_IMMUTABLE
+# Snapshots JSON de WordPress (nakama-static-snapshots.php): estáticos, se
+# regeneran al cambiar productos/mantenimiento/hero. Caché corta para que un
+# cambio se vea en ~1 minuto; CORS abierto para el entorno local de Next.
+SetEnvIf Request_URI "^/wp-content/uploads/nakama-cache/" NK_SNAPSHOT=1
+Header set Cache-Control "public, max-age=60, stale-while-revalidate=300" env=NK_SNAPSHOT
+Header set Access-Control-Allow-Origin "*" env=NK_SNAPSHOT
 </IfModule>
 
 # Wordfence WAF
