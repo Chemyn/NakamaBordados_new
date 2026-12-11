@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+  # Reconstrucción diaria (3:00 hora del centro de México) para generar las
+  # fichas /producto/ y colecciones de los productos nuevos.
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
