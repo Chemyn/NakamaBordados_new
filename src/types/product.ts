@@ -8,6 +8,8 @@ export interface Variation {
   /** Precio regular (sin oferta); si > price hay descuento activo */
   regularPrice?: number;
   images?: string[];
+  /** srcset de cada imagen (mismo índice que images); '' si no hay tamaños. */
+  imageSrcsets?: string[];
   attributes: {
     Color?: string;
     Estilo?: string;
@@ -46,6 +48,11 @@ export interface Product {
   categories: string[];
   tags: string[];
   images: string[];
+  /**
+   * srcset de cada imagen (mismo índice que images) con los tamaños
+   * intermedios de WordPress; '' o ausente si no hay (API anterior).
+   */
+  imageSrcsets?: string[];
   type: 'simple' | 'variable';
   variations: Variation[];
   rating: number;

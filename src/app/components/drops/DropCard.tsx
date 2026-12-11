@@ -1,6 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import ProductImage from '@/app/components/ProductImage';
+import { productImageSrcset } from '@/lib/product-images';
 import Link from 'next/link';
 import type { Product } from '@/types/product';
 import type { DropCampaign } from '@/types/drop';
@@ -43,7 +44,7 @@ export default function DropCard({ product, drop, labels, onCountdownComplete }:
     <article className={styles.card}>
       <div className={styles.cardImageWrap}>
         <Link href={productHref(product.id)} aria-label={`${labels.view}: ${product.name}`}>
-          <Image className={styles.cardImage} src={product.images[0]} alt={product.name} width={720} height={720} />
+          <ProductImage className={styles.cardImage} src={product.images[0]} srcSet={productImageSrcset(product, product.images[0])} sizes="(max-width: 768px) 100vw, 420px" alt={product.name} width={720} height={720} />
         </Link>
         <span className={`${styles.badge} ${status === 'released' ? styles.badgeReleased : ''}`}>{badge}</span>
         {drop?.timerPosition !== 'below' && timer ? <div className={styles.timerOverlay}>{timer}</div> : null}

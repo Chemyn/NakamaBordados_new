@@ -3,12 +3,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Product } from '@/types/product';
 import { useCurrency } from '../context/CurrencyContext';
 import { WPCategory, WPTag } from '@/lib/queries';
 import { fetchProductsSearch } from '../data/products';
 import { trackSearch } from '@/lib/analytics';
+import ProductImage from '@/app/components/ProductImage';
+import { productImageSrcset } from '@/lib/product-images';
 
 export default function SearchBar() {
   const [query, setQuery] = useState('');
@@ -187,12 +188,14 @@ export default function SearchBar() {
                         className="nk-search-item"
                         onClick={closeAll}
                       >
-                        <Image 
-                          src={product.images[0]} 
-                          alt={product.name} 
-                          width={40} 
-                          height={40} 
-                          className="nk-search-item-img" 
+                        <ProductImage
+                          src={product.images[0]}
+                          srcSet={productImageSrcset(product, product.images[0])}
+                          sizes="40px"
+                          alt={product.name}
+                          width={40}
+                          height={40}
+                          className="nk-search-item-img"
                           style={{ objectFit: 'cover' }}
                         />
                         <div className="nk-search-item-info">
@@ -282,12 +285,14 @@ export default function SearchBar() {
                   className="nk-search-item nk-manga-border"
                   onClick={closeAll}
                 >
-                  <Image 
-                    src={product.images[0]} 
-                    alt={product.name} 
-                    width={50} 
-                    height={50} 
-                    className="nk-search-item-img" 
+                  <ProductImage
+                    src={product.images[0]}
+                    srcSet={productImageSrcset(product, product.images[0])}
+                    sizes="50px"
+                    alt={product.name}
+                    width={50}
+                    height={50}
+                    className="nk-search-item-img"
                     style={{ objectFit: 'cover' }}
                   />
                   <div className="nk-search-item-info">

@@ -8,6 +8,7 @@
 import { Product, Variation } from '@/types/product';
 import type { WPCategory, WPTag } from '@/lib/queries';
 import { apiOrigin } from '@/lib/api-host';
+import { fetchSnapshot, productListSnapshotName } from '@/lib/static-snapshot';
 
 const API_BASE = process.env.NEXT_PUBLIC_WP_REST_URL || apiOrigin();
 
@@ -99,6 +100,24 @@ const EMPTY_RESULT: ProductsSearchResult = {
   tags: [],
 };
 
+/** Respuesta cruda del endpoint /products (o de su snapshot). */
+interface RawProductList {
+  products?: Product[];
+  pageInfo?: ProductsSearchResult['pageInfo'];
+  categories?: WPCategory[];
+  tags?: WPTag[];
+}
+
+function toSearchResult(data: RawProductList | null): ProductsSearchResult {
+  if (!data) return EMPTY_RESULT;
+  return {
+    products: (data.products || []).map(sanitizeProduct).filter(isSellable),
+    pageInfo: data.pageInfo || { hasNextPage: false, endCursor: null },
+    categories: data.categories || [],
+    tags: data.tags || [],
+  };
+}
+
 /** Lista/búsqueda/paginación de productos. `after` es el cursor (offset) devuelto en pageInfo.endCursor. */
 export async function apiFetchProducts(opts: {
   limit?: number;
@@ -120,16 +139,20 @@ export async function apiFetchProducts(opts: {
   if (search) params.set('search', search);
   if (orderby) params.set('orderby', orderby);
 
+  // Listados fijos (más vendidos, filas de portada, primera página de la
+  // tienda): archivo estático publicado por WordPress, sin arrancar PHP.
+  const snapshotName = productListSnapshotName(opts);
+  if (snapshotName) {
+    const snapshot = await fetchSnapshot<RawProductList>(snapshotName);
+    if (snapshot && Array.isArray(snapshot.products) && snapshot.products.length > 0) {
+      return toSearchResult(snapshot);
+    }
+  }
+
   try {
     const res = await fetch(`${API_BASE}/?rest_route=/nakama/v1/products&${params.toString()}`);
     if (!res.ok) return EMPTY_RESULT;
-    const data = await res.json();
-    return {
-      products: ((data.products || []) as Product[]).map(sanitizeProduct).filter(isSellable),
-      pageInfo: data.pageInfo || { hasNextPage: false, endCursor: null },
-      categories: data.categories || [],
-      tags: data.tags || [],
-    };
+    return toSearchResult(await res.json());
   } catch (err) {
     console.error('apiFetchProducts error:', err);
     return EMPTY_RESULT;

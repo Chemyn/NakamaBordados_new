@@ -8,6 +8,7 @@ import {
   WPTag
 } from '@/lib/queries';
 import { apiFetchProducts } from '@/lib/products-api';
+import { siteConfigSection } from '@/lib/static-snapshot';
 
 export interface ProductsSearchResult {
   products: Product[];
@@ -99,8 +100,9 @@ export function getProductsByCategory(categorySlug: string): Product[] {
 
 export async function fetchCategories(): Promise<WPCategory[]> {
   try {
-    const cats = await getCategoriesFromWP();
-    if (cats && cats.length > 0) {
+    // Snapshot estático (site-config.json, sin WPGraphQL); si no está, GraphQL.
+    const cats = await siteConfigSection<WPCategory[]>('categories', getCategoriesFromWP);
+    if (Array.isArray(cats) && cats.length > 0) {
       // console.log(`Successfully fetched ${cats.length} categories from WP`);
       return cats;
     }

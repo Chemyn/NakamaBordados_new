@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomeClientPage from './HomeClientPage';
 import { LanguageProvider } from './context/LanguageContext';
 import ScrollytellingHero from './components/home/ScrollytellingHero';
+import { resetSnapshotCacheForTests } from '@/lib/static-snapshot';
 
 vi.mock('./components/home/HomeClientComponents', () => ({
   LazyCategorySection: () => null,
@@ -36,7 +37,10 @@ function renderCarousel(items = slides) {
 }
 
 describe('Nakama Hero', () => {
-  beforeEach(() => setReducedMotion(false));
+  beforeEach(() => {
+    setReducedMotion(false);
+    resetSnapshotCacheForTests();
+  });
 
   afterEach(() => {
     vi.useRealTimers();
@@ -54,10 +58,12 @@ describe('Nakama Hero', () => {
 
     await act(async () => {
       respond(Response.json({
-        home: {
-          mode: 'carousel',
-          mp4: 'https://example.com/retained.mp4',
-          slides: [{ image: desktop, mobile_image: mobile }, { image: next }],
+        hero: {
+          home: {
+            mode: 'carousel',
+            mp4: 'https://example.com/retained.mp4',
+            slides: [{ image: desktop, mobile_image: mobile }, { image: next }],
+          },
         },
       }));
     });
@@ -72,13 +78,16 @@ describe('Nakama Hero', () => {
 
   it('mantiene el video con una configuración anterior y recupera el predeterminado si falla WordPress', async () => {
     const legacy = 'https://example.com/legacy.mp4';
-    vi.stubGlobal('fetch', vi.fn()
-      .mockResolvedValueOnce(Response.json({ home: { mp4: legacy } }))
-      .mockResolvedValueOnce(Response.json(null, { status: 503 })));
+    // Sin snapshot publicado: el hero sale del REST de WordPress.
+    const restResponses = [Response.json({ home: { mp4: legacy } }), Response.json(null, { status: 503 })];
+    vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(
+      url.includes('/nakama-cache/') ? new Response('', { status: 404 }) : restResponses.shift()!,
+    )));
 
     const first = await act(async () => render(<LanguageProvider><HomeClientPage bestSellers={[]} /></LanguageProvider>));
     expect(first.container.querySelector('video source')).toHaveAttribute('src', legacy);
     first.unmount();
+    resetSnapshotCacheForTests();
 
     const second = await act(async () => render(<LanguageProvider><HomeClientPage bestSellers={[]} /></LanguageProvider>));
     expect(second.container.querySelector('video source')).toHaveAttribute('src', expect.stringContaining('banner2.webm'));

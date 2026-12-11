@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MaintenanceWrapper from './MaintenanceWrapper';
+import { resetSnapshotCacheForTests } from '@/lib/static-snapshot';
 
 const { useAuth, usePathname } = vi.hoisted(() => ({ useAuth: vi.fn(), usePathname: vi.fn() }));
 
@@ -10,7 +11,10 @@ vi.mock('../context/AuthContext', () => ({ useAuth }));
 vi.mock('next/navigation', () => ({ usePathname }));
 
 describe('MaintenanceWrapper', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetSnapshotCacheForTests();
+  });
 
   it.each([
     '/', '/store/', '/ropa-anime/', '/ropa-anime/playeras/', '/ropa-anime/sudaderas/',
@@ -45,10 +49,29 @@ describe('MaintenanceWrapper', () => {
     expect(screen.getByRole('heading', { name: 'Ropa de anime' })).toBeVisible();
 
     await act(async () => {
-      respond(Response.json({ maintenanceMode: true, message: 'Volvemos en una hora' }));
+      respond(Response.json({ maintenance: { maintenanceMode: true, message: 'Volvemos en una hora' } }));
     });
 
     expect(screen.queryByRole('heading', { name: 'Ropa de anime' })).toBeNull();
     expect(screen.getByText('Volvemos en una hora')).toBeVisible();
+  });
+
+  it('consulta el REST de mantenimiento si aún no hay snapshot publicado', async () => {
+    useAuth.mockReturnValue({ user: null, isAdmin: false, isLoading: false });
+    usePathname.mockReturnValue('/ropa-anime/');
+    vi.stubGlobal('location', new URL('https://nakamabordados.com/ropa-anime/'));
+    const fetchMock = vi.fn((url: string) => Promise.resolve(
+      url.includes('/nakama-cache/')
+        ? new Response('', { status: 404 })
+        : Response.json({ maintenanceMode: true, message: 'Mantenimiento desde el REST' }),
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await act(async () => {
+      render(<MaintenanceWrapper><h1>Ropa de anime</h1></MaintenanceWrapper>);
+    });
+
+    expect(screen.getByText('Mantenimiento desde el REST')).toBeVisible();
+    expect(fetchMock.mock.calls[1][0]).toContain('rest_route=/nakama/v1/maintenance');
   });
 });

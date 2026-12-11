@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import ProductImage from '@/app/components/ProductImage';
+import { productImageSrcset } from '@/lib/product-images';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { apiFetchAllProducts } from '@/lib/products-api';
@@ -159,7 +160,7 @@ export default async function CatalogCollectionPage({ params }: Params) {
             {summary.products.slice(0, MAX_COLLECTION_CARDS).map(product => (
               <li key={product.id}>
                 <Link href={productHref(product.id)}>
-                  {product.images[0] && <Image src={product.images[0]} alt={product.name} width={240} height={240} loading="lazy" />}
+                  {product.images[0] && <ProductImage src={product.images[0]} srcSet={productImageSrcset(product, product.images[0])} sizes="240px" alt={product.name} width={240} height={240} />}
                   <span>
                     {product.name}
                     <small className={styles.cardPrice}>Desde {formatMXN(priceRange(product).low)} MXN</small>

@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiOrigin } from '@/lib/api-host';
-import { useAllowHeroVideo } from './useAllowHeroVideo';
+import { siteConfigSection } from '@/lib/static-snapshot';
+import { useAfterPageLoad, useAllowHeroVideo } from './useAllowHeroVideo';
 
 /**
  * Fondo opcional para las bandas de hero (nk-store-hero).
@@ -26,10 +27,12 @@ type HeroCfg = { all_pages?: HeroMedia; pages?: Record<string, HeroMedia> };
 let configPromise: Promise<HeroCfg> | null = null;
 function loadHeroConfig(): Promise<HeroCfg> {
   if (!configPromise) {
-    // Export estático: se lee la config directo del REST público de WordPress
-    // (plugin Nakama Hero, CORS abierto). Ya no hay proxy /api/hero-config.
-    configPromise = fetch(`${apiOrigin()}/?rest_route=/nakama/v1/hero-config`)
-      .then((r) => (r.ok ? r.json() : {}))
+    // Snapshot estático (site-config.json) y, si no está, el REST público
+    // de WordPress (plugin Nakama Hero, CORS abierto).
+    configPromise = siteConfigSection<HeroCfg>('hero', () =>
+      fetch(`${apiOrigin()}/?rest_route=/nakama/v1/hero-config`).then((r) => (r.ok ? r.json() : {})),
+    )
+      .then((cfg) => cfg || {})
       .catch(() => ({}));
   }
   return configPromise;
@@ -38,6 +41,7 @@ function loadHeroConfig(): Promise<HeroCfg> {
 export default function HeroBackground({ pageKey }: { pageKey: string }) {
   const [media, setMedia] = useState<HeroMedia | null>(null);
   const allowVideo = useAllowHeroVideo();
+  const pageLoaded = useAfterPageLoad();
 
   useEffect(() => {
     let active = true;
@@ -58,7 +62,8 @@ export default function HeroBackground({ pageKey }: { pageKey: string }) {
 
   if (!media) return null;
   // Sin video en móvil/ahorro de datos: solo la imagen, o el fondo navy por defecto.
-  const showVideo = Boolean(media.video) && allowVideo === true;
+  // El video espera a que la página cargue; mientras, la imagen (si hay).
+  const showVideo = Boolean(media.video) && allowVideo === true && pageLoaded;
   if (!showVideo && !media.image) return null;
 
   return (

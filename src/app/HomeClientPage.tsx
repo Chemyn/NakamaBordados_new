@@ -11,37 +11,8 @@ import {
 import { Product } from '@/types/product';
 import { fetchProductsSearch } from './data/products';
 import { apiOrigin } from '@/lib/api-host';
-
-interface HomeHeroResponse {
-  home?: {
-    mode?: string;
-    webm?: string;
-    mp4?: string;
-    url?: string;
-    slides?: { image?: string; mobile_image?: string }[];
-  };
-  all_pages?: { video?: string; image?: string };
-}
-
-function readHeroMedia(data: HomeHeroResponse | null): HomeHeroMedia {
-  const home = data?.home;
-  if (home?.mode === 'carousel' && Array.isArray(home.slides)) {
-    const slides = home.slides.flatMap(slide => {
-      if (!slide || typeof slide.image !== 'string' || !slide.image) return [];
-      const mobileImage = typeof slide.mobile_image === 'string' ? slide.mobile_image : undefined;
-      return [{ image: slide.image, mobileImage }];
-    });
-    if (slides.length) return { mode: 'carousel', slides };
-  }
-  return {
-    mode: 'video',
-    webm: home?.webm,
-    mp4: home?.mp4,
-    url: home?.url,
-    video: data?.all_pages?.video,
-    image: data?.all_pages?.image,
-  };
-}
+import { siteConfigSection } from '@/lib/static-snapshot';
+import { readHeroMedia, type HomeHeroResponse } from './home-hero-media';
 
 export default function HomeClientPage({ bestSellers: initialBestSellers, heroSources: initialHeroSources }: { bestSellers: Product[]; heroSources?: HomeHeroMedia }) {
   const { t } = useLanguage();
@@ -49,38 +20,44 @@ export default function HomeClientPage({ bestSellers: initialBestSellers, heroSo
   const [heroSources, setHeroSources] = React.useState<HomeHeroMedia | undefined>(initialHeroSources);
 
   React.useEffect(() => {
-    // Cargar Best Sellers si vinieron vacíos (en dev o primera carga estática):
-    // los 20 productos con más ventas reales (contador total_sales), no una categoría.
-    if (!initialBestSellers?.length) {
-      fetchProductsSearch({ orderby: 'sales', limit: 20 })
-        .then(data => {
-          if (data && data.products) {
-            // Refuerzo client-side por si el plugin desplegado aún no soporta orderby.
-            const sorted = [...data.products].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
-            setBestSellers(sorted.slice(0, 20));
-          }
-        })
-        .catch(err => console.error("Error fetching best sellers:", err));
-    }
-
-  }, [initialBestSellers]);
+    // Los 20 productos con más ventas reales (contador total_sales). El build
+    // diario ya los trae en el HTML; aquí se refrescan desde el snapshot
+    // estático (o el REST) para reflejar ventas y stock del día.
+    let mounted = true;
+    fetchProductsSearch({ orderby: 'sales', limit: 20 })
+      .then(data => {
+        if (!mounted || !data?.products?.length) return;
+        // Refuerzo client-side por si el plugin desplegado aún no soporta orderby.
+        const sorted = [...data.products].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
+        setBestSellers(sorted.slice(0, 20));
+      })
+      .catch(err => console.error("Error fetching best sellers:", err));
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   React.useEffect(() => {
-    if (initialHeroSources) return;
     const controller = new AbortController();
     let mounted = true;
     const timeout = window.setTimeout(() => controller.abort(), 5000);
 
-    // nkcb evita que LiteSpeed sirva el modo anterior después de guardar en WordPress.
-    fetch((process.env.NEXT_PUBLIC_WP_REST_URL || apiOrigin()) + `/?rest_route=/nakama/v1/hero-config&nkcb=${Date.now()}`, {
-      signal: controller.signal,
-    })
-      .then(response => response.ok ? response.json() : null)
+    // El hero horneado en el build se muestra al instante; aquí se confirma
+    // con el snapshot (site-config.json) o el REST por si se cambió en WP.
+    // nkcb evita que LiteSpeed sirva el modo anterior tras guardar en WP.
+    siteConfigSection<HomeHeroResponse>('hero', () =>
+      fetch((process.env.NEXT_PUBLIC_WP_REST_URL || apiOrigin()) + `/?rest_route=/nakama/v1/hero-config&nkcb=${Date.now()}`, {
+        signal: controller.signal,
+      }).then(response => response.ok ? response.json() : null),
+    )
       .then(data => {
-        if (mounted) setHeroSources(readHeroMedia(data));
+        if (!mounted) return;
+        const fresh = readHeroMedia(data);
+        // Sin cambios respecto al horneado: no se vuelve a montar el hero.
+        setHeroSources(current => (current && JSON.stringify(current) === JSON.stringify(fresh) ? current : fresh));
       })
       .catch(() => {
-        if (mounted) setHeroSources({ mode: 'video' });
+        if (mounted) setHeroSources(current => current ?? { mode: 'video' });
       })
       .finally(() => window.clearTimeout(timeout));
 
@@ -89,7 +66,7 @@ export default function HomeClientPage({ bestSellers: initialBestSellers, heroSo
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [initialHeroSources]);
+  }, []);
 
   return (
     <div className="nk-home-page">

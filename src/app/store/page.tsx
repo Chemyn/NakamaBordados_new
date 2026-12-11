@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, Suspense, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Product } from '@/types/product';
 import { useLanguage } from '../context/LanguageContext';
@@ -15,6 +14,8 @@ import { apiFetchDrops } from '@/lib/drops-api';
 import { mapDropsByProduct } from '@/lib/drops';
 import type { DropCampaign } from '@/types/drop';
 import { productHref } from '@/lib/product-seo';
+import ProductImage from '@/app/components/ProductImage';
+import { productImageSrcset } from '@/lib/product-images';
 
 const SkeletonProductCard = () => (
   <div 
@@ -182,14 +183,15 @@ function StoreContent() {
                         </span>
                       )}
                       <Link href={productHref(p.id)} className="nk-card-img-link">
-                        <Image 
-                          src={p.images[0]} 
-                          alt={p.name} 
-                          width={300} 
-                          height={300} 
-                          className="nk-card-img" 
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                          loading="lazy" 
+                        <ProductImage
+                          src={p.images[0]}
+                          srcSet={productImageSrcset(p, p.images[0])}
+                          sizes="(max-width: 768px) 50vw, 300px"
+                          alt={p.name}
+                          width={300}
+                          height={300}
+                          className="nk-card-img"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       </Link>
                     </div>

@@ -16,6 +16,8 @@ import { trackViewContent } from '@/lib/analytics';
 import DropCountdown from '../components/drops/DropCountdown';
 import { productHref } from '@/lib/product-seo';
 import GiftCardBalance from '../components/GiftCardBalance';
+import ProductImage from '@/app/components/ProductImage';
+import { productImageSrcset } from '@/lib/product-images';
 
 const REVIEW_MAX_PHOTOS = 2;
 const REVIEW_PHOTO_MAX_BYTES = 3 * 1024 * 1024;
@@ -393,12 +395,14 @@ export default function ProductClient({ initialProduct: product, relatedProducts
               onMouseLeave={() => setZoomPos(prev => ({ ...prev, show: false }))}
               onClick={() => setZoomImage(activeImage || product.images[0])}
             >
-              <Image 
-                src={activeImage || product.images[0]} 
-                alt={product.name} 
-                width={600} 
-                height={800} 
-                className="nk-main-image" 
+              <ProductImage
+                src={activeImage || product.images[0]}
+                srcSet={productImageSrcset(product, activeImage || product.images[0])}
+                sizes="(max-width: 768px) 100vw, 600px"
+                alt={product.name}
+                width={600}
+                height={800}
+                className="nk-main-image"
                 priority
                 style={{ 
                   objectFit: 'cover',
@@ -421,12 +425,14 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                   style={activeImage === img ? { borderColor: 'var(--nk-primary)', boxShadow: 'var(--nk-manga-shadow)' } : {}} 
                   onClick={() => setActiveImage(img)}
                 >
-                  <Image 
-                    src={img} 
-                    alt={`${product.name} Vista ${idx + 1}`} 
-                    width={80} 
-                    height={100} 
-                    className="nk-thumb-img" 
+                  <ProductImage
+                    src={img}
+                    srcSet={productImageSrcset(product, img)}
+                    sizes="80px"
+                    alt={`${product.name} Vista ${idx + 1}`}
+                    width={80}
+                    height={100}
+                    className="nk-thumb-img"
                     style={{ objectFit: 'cover' }}
                   />
                 </button>
@@ -984,14 +990,15 @@ export default function ProductClient({ initialProduct: product, relatedProducts
               >
                 <div className="nk-store-card-img-wrapper" style={{ borderRadius: '0', overflow: 'hidden', position: 'relative', aspectRatio: '1/1', borderBottom: '2px solid var(--nk-border)' }}>
                   <Link href={productHref(p.id)} className="nk-card-img-link">
-                    <Image 
-                      src={p.images[0]} 
-                      alt={p.name} 
-                      width={300} 
-                      height={300} 
-                      className="nk-card-img" 
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                      loading="lazy" 
+                    <ProductImage
+                      src={p.images[0]}
+                      srcSet={productImageSrcset(p, p.images[0])}
+                      sizes="(max-width: 768px) 50vw, 300px"
+                      alt={p.name}
+                      width={300}
+                      height={300}
+                      className="nk-card-img"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   </Link>
                   <div className="nk-card-overlay">

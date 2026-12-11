@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { apiOrigin } from '@/lib/api-host';
+import { siteConfigSection } from '@/lib/static-snapshot';
 
 interface SocialLinks {
   facebook: string;
@@ -46,11 +47,13 @@ export default function MaintenanceWrapper({ children }: { children: React.React
 
   useEffect(() => {
     let active = true;
-    // nkcb: cache-buster; LiteSpeed cachea las respuestas del API y sin esto
-    // un cambio del modo mantenimiento tardaría en verse (o serviría un 404
-    // viejo sin CORS, rompiendo el fetch en dev).
-    fetch(`${apiOrigin()}/?rest_route=/nakama/v1/maintenance&nkcb=${Date.now()}`)
-      .then(res => (res.ok ? res.json() : null))
+    // Primero el snapshot estático (site-config.json, ~0.1 s); si no existe,
+    // el REST. nkcb: cache-buster; LiteSpeed cachea las respuestas del API y
+    // sin esto un cambio del modo mantenimiento tardaría en verse.
+    siteConfigSection<MaintenanceData>('maintenance', () =>
+      fetch(`${apiOrigin()}/?rest_route=/nakama/v1/maintenance&nkcb=${Date.now()}`)
+        .then(res => (res.ok ? res.json() : null)),
+    )
       .then(data => {
         if (active && data) {
           setMaintenance(data);

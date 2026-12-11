@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types/product';
 import { apiFetchProductBySlug, apiFetchProducts } from '@/lib/products-api';
@@ -17,40 +17,61 @@ import { apiFetchDrops } from '@/lib/drops-api';
  * - /product/?id=<slug> (respaldo para productos aún sin página estática):
  *   el cascarón llega vacío y los datos se piden al abrir la página.
  */
+/** Relacionados: por la categoría más específica del producto (best-effort). */
+async function fetchRelated(product: Product): Promise<Product[]> {
+  const categories = product.categories || [];
+  if (categories.length === 0) return [];
+  let cat = categories[categories.length - 1];
+  if (categories.length > 1 && (cat === 'bordados' || cat === 'estampados')) {
+    cat = categories[categories.length - 2];
+  }
+  const res = await apiFetchProducts({ category: cat, limit: 12 });
+  return res.products.filter((rp) => rp.id !== product.id).slice(0, 4);
+}
+
 export default function ProductLoader({ slug, initialProduct }: { slug: string; initialProduct?: Product }) {
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [related, setRelated] = useState<Product[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'notfound'>(initialProduct ? 'ready' : 'loading');
   const hasInitialProduct = Boolean(initialProduct);
+  const initialProductRef = useRef(initialProduct);
 
   useEffect(() => {
     let active = true;
+    const baked = initialProductRef.current;
 
     (async () => {
-      if (!hasInitialProduct) setStatus('loading');
-      const p = await apiFetchProductBySlug(slug);
+      if (!baked) setStatus('loading');
+
+      // Con la ficha horneada ya se conocen id y categorías: drop y
+      // relacionados se piden EN PARALELO con el refresco del producto
+      // (antes iban en cadena: producto → drop → relacionados, ~3.5 s).
+      const productPromise = apiFetchProductBySlug(slug);
+      const bakedDrops = baked?.databaseId ? apiFetchDrops(baked.databaseId) : null;
+      const bakedRelated = baked ? fetchRelated(baked) : null;
+      bakedRelated?.then((items) => {
+        if (active) setRelated(items);
+      }).catch(() => undefined);
+
+      const p = await productPromise;
       if (!active) return;
 
       if (!p) {
         // Con producto horneado, un fallo de red no debe ocultar la ficha.
-        if (!hasInitialProduct) setStatus('notfound');
+        if (!baked) setStatus('notfound');
         return;
       }
-      const dropResponse = p.databaseId ? await apiFetchDrops(p.databaseId) : await apiFetchDrops();
+      const dropResponse = bakedDrops && p.databaseId === baked?.databaseId
+        ? await bakedDrops
+        : p.databaseId ? await apiFetchDrops(p.databaseId) : await apiFetchDrops();
       if (!active) return;
       const drop = dropResponse.items.find((item) => item.productId === p.databaseId || item.productSlug === p.id);
       setProduct(drop ? { ...p, drop } : p);
       setStatus('ready');
 
-      // Relacionados: por la categoría más específica del producto (best-effort).
-      if (p.categories && p.categories.length > 0) {
-        let cat = p.categories[p.categories.length - 1];
-        if (p.categories.length > 1 && (cat === 'bordados' || cat === 'estampados')) {
-          cat = p.categories[p.categories.length - 2];
-        }
-        const res = await apiFetchProducts({ category: cat, limit: 12 });
-        if (!active) return;
-        setRelated(res.products.filter((rp) => rp.id !== p.id).slice(0, 4));
+      if (!bakedRelated) {
+        const items = await fetchRelated(p);
+        if (active) setRelated(items);
       }
     })();
 

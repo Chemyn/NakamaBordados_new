@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import Link from 'next/link';
 import HomeHeroCarousel, { type HeroSlide } from './HomeHeroCarousel';
 import styles from './ScrollytellingHero.module.css';
-import { useAllowHeroVideo } from '../useAllowHeroVideo';
+import { useAfterPageLoad, useAllowHeroVideo } from '../useAllowHeroVideo';
 
 interface HeroVideoSources {
   mode: 'video';
@@ -23,6 +23,7 @@ const DEFAULT_MP4 = 'https://nakamabordados.com/wp-content/uploads/2026/01/banne
 
 function VideoBackground({ media }: { media: HeroVideoSources }) {
   const allowVideo = useAllowHeroVideo();
+  const pageLoaded = useAfterPageLoad();
   const sources: { src: string; type?: string }[] = [];
   if (media.webm || media.mp4 || media.url) {
     if (media.webm) sources.push({ src: media.webm, type: 'video/webm' });
@@ -41,6 +42,13 @@ function VideoBackground({ media }: { media: HeroVideoSources }) {
   // Se muestra la imagen configurada en el hero manager, si existe.
   if (allowVideo !== true) {
     return allowVideo === false && media.image
+      ? <div aria-hidden="true" className={styles.image} style={{ backgroundImage: `url(${media.image})` }} />
+      : null;
+  }
+
+  // El video se monta cuando la página ya cargó; antes, solo el póster.
+  if (!pageLoaded) {
+    return media.image
       ? <div aria-hidden="true" className={styles.image} style={{ backgroundImage: `url(${media.image})` }} />
       : null;
   }

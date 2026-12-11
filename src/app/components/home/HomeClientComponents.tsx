@@ -9,6 +9,8 @@ import { fetchProductsSearch } from '../../data/products';
 import ProductPrice from '../ProductPrice';
 import FreeShippingBadge from '../FreeShippingBadge';
 import { productHref } from '@/lib/product-seo';
+import ProductImage from '@/app/components/ProductImage';
+import { productImageSrcset } from '@/lib/product-images';
 
 // ---------------------------------------------------------
 // Helper Components
@@ -99,7 +101,11 @@ export const LazyCategorySection = ({ title, categorySlug, href, isSpecial }: { 
 // Hooks
 // ---------------------------------------------------------
 
-export const useDraggableScroll = (autoScroll: boolean = false) => {
+/**
+ * @param ready false mientras el contenedor aún no está montado (p. ej. se
+ *   muestra el esqueleto): al pasar a true se empieza a observar.
+ */
+export const useDraggableScroll = (autoScroll: boolean = false, ready: boolean = true) => {
   const ref = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -125,20 +131,60 @@ export const useDraggableScroll = (autoScroll: boolean = false) => {
     };
   }, []);
 
+  // Solo se anima mientras el carrusel está en pantalla y la pestaña visible:
+  // antes un setInterval de 30 ms seguía moviendo los 6 carruseles fuera de
+  // vista, gastando CPU/batería en móviles.
+  const [isOnScreen, setIsOnScreen] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(true);
+
   useEffect(() => {
-    if (!autoScroll || isDragging || isHovered || isUserInteracting) return;
-    
-    const interval = setInterval(() => {
-      if (ref.current) {
-        ref.current.style.scrollBehavior = 'auto';
-        ref.current.scrollLeft += 1;
-        if (ref.current.scrollLeft >= ref.current.scrollWidth * 0.66) {
-          ref.current.scrollLeft = ref.current.scrollWidth * 0.33;
+    const node = ref.current;
+    // Sin IntersectionObserver (navegadores muy viejos) no hay autoplay.
+    if (!autoScroll || !ready || !node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => setIsOnScreen(entries[0]?.isIntersecting ?? false));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [autoScroll, ready]);
+
+  useEffect(() => {
+    if (!autoScroll) return;
+    const update = () => setIsPageVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, [autoScroll]);
+
+  useEffect(() => {
+    if (!autoScroll || !isOnScreen || !isPageVisible || isDragging || isHovered || isUserInteracting) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    // ~33 px/s, igual que el desplazamiento anterior (1 px cada 30 ms), pero
+    // sincronizado con el repintado del navegador.
+    const SPEED_PX_PER_MS = 1 / 30;
+    let frame = 0;
+    let last: number | null = null;
+    let carry = 0;
+    const step = (now: number) => {
+      const node = ref.current;
+      if (node) {
+        if (last !== null) {
+          carry += (now - last) * SPEED_PX_PER_MS;
+          const whole = Math.floor(carry);
+          if (whole > 0) {
+            carry -= whole;
+            node.style.scrollBehavior = 'auto';
+            node.scrollLeft += whole;
+            if (node.scrollLeft >= node.scrollWidth * 0.66) {
+              node.scrollLeft = node.scrollWidth * 0.33;
+            }
+          }
         }
+        last = now;
       }
-    }, 30);
-    return () => clearInterval(interval);
-  }, [autoScroll, isDragging, isHovered, isUserInteracting]);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [autoScroll, isOnScreen, isPageVisible, isDragging, isHovered, isUserInteracting]);
 
   const onMouseDown = (e: React.MouseEvent) => {
     if (!ref.current) return;
@@ -212,7 +258,7 @@ export const useDraggableScroll = (autoScroll: boolean = false) => {
 
 export const ScrollContainer = ({ products }: { products: Product[] }) => {
   const { t } = useLanguage();
-  const dragProps = useDraggableScroll(true);
+  const dragProps = useDraggableScroll(true, products.length > 0);
 
   useEffect(() => {
     if (dragProps.ref.current) {
@@ -235,12 +281,13 @@ export const ScrollContainer = ({ products }: { products: Product[] }) => {
             <div className="nk-carousel-card" key={`${p.id}-${idx}`}>
               <Link href={productHref(p.id)} className="nk-carousel-link">
                 <div className="nk-carousel-img-wrapper" style={{ boxShadow: 'var(--nk-manga-shadow)', border: 'var(--nk-manga-border)' }}>
-                  <Image 
-                    src={p.images[0]} 
-                    alt={p.name} 
-                    width={300} 
-                    height={400} 
-                    className="nk-carousel-img" 
+                  <ProductImage
+                    src={p.images[0]}
+                    srcSet={productImageSrcset(p, p.images[0])}
+                    alt={p.name}
+                    width={300}
+                    height={400}
+                    className="nk-carousel-img"
                     style={{ objectFit: 'cover' }}
                     sizes="(max-width: 768px) 240px, 300px"
                   />
@@ -316,7 +363,7 @@ export const CategoriesExplore = () => {
     { name: t('nav.prints'), img: 'https://nakamabordados.com/wp-content/uploads/2026/01/estampado.avif', href: '/store?category=estampados' },
     { name: t('nav.caps'), img: 'https://nakamabordados.com/wp-content/uploads/2026/01/gorras.avif', href: '/store?category=gorras' },
     { name: t('nav.plain'), img: 'https://nakamabordados.com/wp-content/uploads/2026/01/lisas.avif', href: '/store?category=lisas' },
-    { name: t('nav.special'), img: '/edicion-especial.jpg', href: '/store?category=edicion-especial' },
+    { name: t('nav.special'), img: '/edicion-especial.webp', href: '/store?category=edicion-especial' },
     { name: t('nav.variety'), img: 'https://nakamabordados.com/wp-content/uploads/2026/01/varias.avif', href: '/store?category=variedad' }
   ];
 
