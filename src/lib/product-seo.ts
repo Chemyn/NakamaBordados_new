@@ -40,6 +40,7 @@ export const ANIME_BY_CATEGORY_PREFIX: ReadonlyArray<readonly [string, string]> 
   ['naruto', 'Naruto'],
   ['dragon-ball', 'Dragon Ball'],
   ['one-piece', 'One Piece'],
+  ['attack-on-titans', 'Attack on Titan'],
   ['attack-on-titan', 'Attack on Titan'],
   ['shingeki', 'Attack on Titan'],
   ['junji-ito', 'Junji Ito'],
@@ -68,6 +69,24 @@ export const ANIME_BY_CATEGORY_PREFIX: ReadonlyArray<readonly [string, string]> 
   ['hajime-no-ippo', 'Hajime no Ippo'],
   ['gachiakuta', 'Gachiakuta'],
   ['fullmetal-alchemist', 'Fullmetal Alchemist'],
+  ['boku-no-hero', 'My Hero Academia'],
+  ['dan-da-dan', 'Dandadan'],
+  ['dandadan', 'Dandadan'],
+  ['baki', 'Baki'],
+  ['studio-ghibli', 'Studio Ghibli'],
+  ['howls-moving-castle', 'Studio Ghibli'],
+  ['black-clover', 'Black Clover'],
+  ['death-note', 'Death Note'],
+  ['fire-force', 'Fire Force'],
+  ['blue-lock', 'Blue Lock'],
+  ['slam-dunk', 'Slam Dunk'],
+  ['inuyasha', 'Inuyasha'],
+  ['los-caballeros-del-zodiaco', 'Los Caballeros del Zodiaco'],
+  ['record-of-ragnarok', 'Record of Ragnarok'],
+  ['nana', 'Nana'],
+  ['darling-in-the-franxx', 'Darling in the Franxx'],
+  ['los-diarios-de-la-boticaria', 'Los diarios de la boticaria'],
+  ['apothecary', 'Los diarios de la boticaria'],
 ];
 
 export function animeForProduct(product: Pick<Product, 'categories'>): string | null {
@@ -211,7 +230,7 @@ function availability(product: Product): string {
 }
 
 /** JSON-LD Product + BreadcrumbList de la ficha. */
-export function buildProductJsonLd(product: Product): JsonLd {
+export function buildProductJsonLd(product: Product, collection?: { name: string; path: string }): JsonLd {
   const url = `${SITE_URL}${productPath(product.id)}`;
   const { low, high } = priceRange(product);
   const offerCount = Math.max(1, (product.variations || []).length);
@@ -254,6 +273,7 @@ export function buildProductJsonLd(product: Product): JsonLd {
   const breadcrumbs = [
     { name: 'Inicio', item: `${SITE_URL}/` },
     { name: 'Ropa de anime', item: `${SITE_URL}/ropa-anime/` },
+    ...(collection ? [{ name: collection.name, item: `${SITE_URL}${collection.path}` }] : []),
     { name: product.name, item: url },
   ];
 

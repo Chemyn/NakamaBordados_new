@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
-import { apiFetchProductSlugs } from '@/lib/products-api'
+import { apiFetchAllProducts, apiFetchProductSlugs } from '@/lib/products-api'
+import { catalogCollections, MIN_COLLECTION_PRODUCTS, summarizeCollection } from './ropa-anime/anime-collections'
 import { clothingCollections } from './ropa-anime/collections'
 import { productHref } from '@/lib/product-seo'
 
@@ -37,5 +38,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const collectionUrls = Object.values(clothingCollections).map(({ path }) => ({ url: `${baseUrl}${path}` }))
 
-  return [...staticUrls, ...collectionUrls, ...productUrls]
+  // Colecciones por anime y por tipo (mismo filtro que generateStaticParams).
+  const catalog = await apiFetchAllProducts()
+  const catalogCollectionUrls = catalogCollections
+    .filter((collection) => summarizeCollection(collection, catalog).products.length >= MIN_COLLECTION_PRODUCTS)
+    .map(({ slug }) => ({ url: `${baseUrl}/ropa-anime/${slug}/`, changeFrequency: 'weekly' as const, priority: 0.8 }))
+
+  return [...staticUrls, ...collectionUrls, ...catalogCollectionUrls, ...productUrls]
 }

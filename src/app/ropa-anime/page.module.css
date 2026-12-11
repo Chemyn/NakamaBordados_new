@@ -102,3 +102,37 @@
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
 }
+
+.breadcrumbs {
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  opacity: 0.85;
+}
+
+.hero .breadcrumbs a {
+  color: inherit;
+  padding: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.content .chips a {
+  display: inline-block;
+  border: 2px solid var(--nk-border);
+  background: var(--nk-bg-card);
+  padding: 0.3rem 0.75rem;
+  text-decoration: none;
+}
+
+.cardPrice {
+  display: block;
+  margin-top: 0.25rem;
+  font-weight: 700;
+  color: var(--nk-text-sec);
+}

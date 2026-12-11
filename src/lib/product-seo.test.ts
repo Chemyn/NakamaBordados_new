@@ -90,6 +90,14 @@ describe('product-seo', () => {
     expect(data['@graph'][1]['@type']).toBe('BreadcrumbList');
   });
 
+  it('incluye la colección del anime en la ruta de navegación cuando existe', () => {
+    const data = buildProductJsonLd(product(), { name: 'Attack on Titan', path: '/ropa-anime/attack-on-titan/' }) as {
+      '@graph': Array<{ itemListElement?: Array<{ name: string; item: string }> }>;
+    };
+    expect(data['@graph'][1].itemListElement?.map(crumb => crumb.name)).toEqual(['Inicio', 'Ropa de anime', 'Attack on Titan', 'Levi Ackerman Look']);
+    expect(data['@graph'][1].itemListElement?.[2].item).toBe('https://nakamabordados.com/ropa-anime/attack-on-titan/');
+  });
+
   it('agrega la calificación promedio cuando hay reseñas', () => {
     const data = buildProductJsonLd(product({
       reviews: [

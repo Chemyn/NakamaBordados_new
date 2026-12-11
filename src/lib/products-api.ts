@@ -136,6 +136,29 @@ export async function apiFetchProducts(opts: {
   }
 }
 
+let allProductsPromise: Promise<Product[]> | null = null;
+
+/**
+ * Catálogo completo (vista ligera, sin descripción) para páginas de colección
+ * generadas en el build. Se memoiza por proceso: varias páginas lo comparten.
+ */
+export function apiFetchAllProducts(): Promise<Product[]> {
+  if (!allProductsPromise) {
+    allProductsPromise = (async () => {
+      const all: Product[] = [];
+      let after: string | null = null;
+      for (let page = 0; page < 30; page++) {
+        const res = await apiFetchProducts({ limit: 100, after });
+        all.push(...res.products);
+        if (!res.pageInfo.hasNextPage || !res.pageInfo.endCursor) break;
+        after = res.pageInfo.endCursor;
+      }
+      return all;
+    })();
+  }
+  return allProductsPromise;
+}
+
 /** Un producto por slug (con variaciones). null si no existe. */
 export async function apiFetchProductBySlug(slug: string): Promise<Product | null> {
   try {

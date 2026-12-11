@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { apiFetchProducts } from '@/lib/products-api';
+import { apiFetchAllProducts, apiFetchProducts } from '@/lib/products-api';
+import { catalogCollections, MIN_COLLECTION_PRODUCTS, summarizeCollection } from './anime-collections';
 import { clothingCollections } from './collections';
 import styles from './page.module.css';
 import { productHref } from '@/lib/product-seo';
@@ -26,6 +27,12 @@ export const metadata: Metadata = {
 
 export default async function AnimeClothingPage() {
   const { products } = await apiFetchProducts({ category: 'bordados', limit: 6, orderby: 'sales' });
+  const catalog = await apiFetchAllProducts();
+  const published = catalogCollections
+    .map(collection => ({ collection, count: summarizeCollection(collection, catalog).products.length }))
+    .filter(({ count }) => count >= MIN_COLLECTION_PRODUCTS);
+  const byAnime = published.filter(({ collection }) => collection.kind === 'anime');
+  const byType = published.filter(({ collection }) => collection.kind === 'category');
 
   return (
     <main lang="es-MX" className={styles.page}>
@@ -65,6 +72,31 @@ export default async function AnimeClothingPage() {
             </article>
           </div>
         </section>
+
+        {byAnime.length > 0 && (
+          <section aria-labelledby="por-anime">
+            <h2 id="por-anime">Ropa por anime</h2>
+            <ul className={styles.chips}>
+              {byAnime.map(({ collection, count }) => (
+                <li key={collection.slug}>
+                  <Link href={`/ropa-anime/${collection.slug}/`}>{collection.name} ({count})</Link>
+                </li>
+              ))}
+            </ul>
+            {byType.length > 0 && (
+              <p>
+                También puedes ver{' '}
+                {byType.map(({ collection }, index) => (
+                  <span key={collection.slug}>
+                    {index > 0 && (index === byType.length - 1 ? ' y ' : ', ')}
+                    <Link href={`/ropa-anime/${collection.slug}/`}>{collection.title.toLowerCase()}</Link>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
+          </section>
+        )}
 
         {products.length > 0 && (
           <section aria-labelledby="disenos-bordados">
