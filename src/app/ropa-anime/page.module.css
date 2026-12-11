@@ -11,7 +11,7 @@
 
 .hero h1 {
   color: inherit;
-  font: 700 clamp(2.8rem, 8vw, 5.5rem) / 0.95 Teko, sans-serif;
+  font: 700 clamp(2.8rem, 8vw, 5.5rem) / 0.95 var(--font-teko), sans-serif;
   margin: 0 0 1rem;
 }
 

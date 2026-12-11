@@ -392,7 +392,7 @@ export default function MiCuentaPage() {
           }
 
           .nk-account-loading p {
-            font-family: 'Teko', sans-serif;
+            font-family: var(--font-teko), sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -1128,7 +1128,7 @@ export default function MiCuentaPage() {
 
         .nk-user-meta h3 {
           margin: 0;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.35rem;
           line-height: 1;
           overflow-wrap: anywhere;
@@ -1295,7 +1295,7 @@ export default function MiCuentaPage() {
         }
 
         .nk-shortcut-card > span:last-child {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1rem;
           font-weight: 700;
           line-height: 1;
@@ -1374,7 +1374,7 @@ export default function MiCuentaPage() {
           align-items: center;
           justify-content: center;
           gap: 8px;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.15rem;
           font-weight: 700;
           line-height: 1.2;
@@ -1448,7 +1448,7 @@ export default function MiCuentaPage() {
           border: 2px solid var(--nk-border);
           box-shadow: var(--nk-manga-shadow);
           color: var(--nk-text-main);
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.2rem;
           font-weight: 700;
           text-transform: uppercase;
@@ -1552,7 +1552,7 @@ export default function MiCuentaPage() {
           border: 2px solid var(--nk-border);
           background: var(--nk-bg-card);
           color: var(--nk-text-main);
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.1rem;
           font-weight: 700;
           text-transform: uppercase;

@@ -84,7 +84,7 @@ export default function CookieBanner() {
         }
         .nk-cookie-head h3 {
           margin: 0;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           text-transform: uppercase;
           letter-spacing: 0.5px;
           font-size: 1.7rem;
@@ -94,7 +94,7 @@ export default function CookieBanner() {
 
         .nk-cookie-text {
           margin: 0 0 16px;
-          font-family: 'Inter', sans-serif;
+          font-family: var(--font-inter), sans-serif;
           font-size: 0.92rem;
           line-height: 1.5;
           color: var(--nk-text-sec);
@@ -111,7 +111,7 @@ export default function CookieBanner() {
         }
         .nk-cookie-actions button {
           flex: 1;
-          font-family: 'Teko', sans-serif !important;
+          font-family: var(--font-teko), sans-serif !important;
           text-transform: uppercase;
           letter-spacing: 0.5px;
           font-size: 1.3rem;

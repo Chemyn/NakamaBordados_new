@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { apiOrigin } from '@/lib/api-host';
 import { ANALYTICS_READY_EVENT, trackPurchase } from '@/lib/analytics';
 import { getCookieConsent } from '@/lib/cookie-consent';
+import BrandIcon from '../components/BrandIcon';
 import styles from './confirmation.module.css';
 
 interface BankAccount {
@@ -275,7 +276,7 @@ export default function PedidoConfirmadoPage() {
             </div>
 
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={styles.whatsappButton}>
-              <i className="fa-brands fa-whatsapp" aria-hidden="true" />
+              <BrandIcon name="whatsapp" />
               Enviar comprobante por WhatsApp
             </a>
           </section>

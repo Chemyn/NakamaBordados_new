@@ -164,7 +164,7 @@ export default function QuotePaymentDialog({
         h2 {
           margin: 2px 0 0;
           color: var(--nk-text-main);
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: clamp(2rem, 8vw, 2.8rem);
           line-height: 0.95;
           text-transform: uppercase;
@@ -238,7 +238,7 @@ export default function QuotePaymentDialog({
         }
 
         .nk-quote-payment-option strong {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.25rem;
           line-height: 1;
           letter-spacing: 0.02em;

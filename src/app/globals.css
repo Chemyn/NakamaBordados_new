@@ -1,6 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Teko:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/icon?family=Material+Icons+Outlined');
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+/* Fuentes: Inter y Teko llegan por next/font (src/app/layout.tsx) como
+   --font-inter / --font-teko; Material Icons Outlined, por <link> en el <head>.
+   Font Awesome ya no se usa: los íconos de marca son SVG en línea
+   (src/app/components/BrandIcon.tsx). Usar var(--font-teko) / var(--font-inter)
+   en vez del nombre literal: incluyen la fuente de respaldo con métricas
+   ajustadas ("Teko Fallback") que evita saltos de maquetación. */
 
 /* --- 1. CSS CUSTOM PROPERTIES --- */
 /* --- Responsive Utilities (Custom) --- */
@@ -123,7 +126,7 @@ html.dark .nk-suite-finalize-btn {
 body {
   background-color: var(--nk-bg-body) !important;
   color: var(--nk-text-main) !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
@@ -133,14 +136,14 @@ body {
 
 /* --- Typography --- */
 h1, h2, h3, h4, .font-display {
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-weight: 700 !important;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 p, span, a, input, select, textarea, button, .font-body {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
 
 /* --- Smooth Transitions --- */
@@ -283,7 +286,7 @@ html.dark .glass-panel {
   padding: 14px 20px;
   border-radius: 8px;
   margin-top: 15px;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.4rem;
   text-transform: uppercase;
   font-weight: 600;
@@ -574,7 +577,7 @@ html.dark .nk-skeleton::after {
 /* --- End Skull Art --- */
 
 .nk-warning-title {
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 2.8rem !important;
   color: var(--nk-primary);
   line-height: 1;
@@ -584,7 +587,7 @@ html.dark .nk-skeleton::after {
 }
 
 .nk-warning-phrase {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), sans-serif;
   font-size: 1.1rem;
   color: var(--nk-text-main);
   font-weight: 600;
@@ -595,7 +598,7 @@ html.dark .nk-skeleton::after {
 .nk-warning-close-btn {
   background: #000;
   color: #fff;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.6rem;
   padding: 10px 50px;
   border: none;
@@ -642,7 +645,7 @@ html.dark .nk-skeleton::after {
 /* --- 6. PARALLAX MANGA/ANIME TEXT FOR PORTAL --- */
 .op-floating-text {
   position: absolute;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-weight: 900;
   color: rgba(0, 0, 0, 0.05);
   pointer-events: none;
@@ -682,7 +685,7 @@ html.dark .op-floating-text {
 .tab-btn {
   background: transparent;
   border: none;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.4rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -843,7 +846,7 @@ html.dark .nk-detail-tabs-section .tab-content {
 .nk-nav-link {
   color: var(--nk-text-main);
   text-decoration: none;
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.35rem !important;
   font-weight: 600;
   text-transform: uppercase;
@@ -1267,7 +1270,7 @@ html.dark .nk-footer-logo-img {
   /* Móvil: chip de la fila deslizable, misma escala que los botones de
      navegación del dashboard (1.1rem / 8px 14px). */
   padding: 8px 14px;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -1354,7 +1357,7 @@ html.dark .nk-social-link {
 }
 
 .nk-footer-heading {
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.4rem !important;
   color: var(--nk-text-main);
   margin-bottom: 20px;
@@ -1544,7 +1547,7 @@ html.dark .nk-preloader-logo {
   padding: 6px 16px;
   background: var(--nk-primary);
   color: #FFFFFF;
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.15rem !important;
   font-weight: 700;
   text-transform: uppercase;
@@ -1579,7 +1582,7 @@ html.dark .nk-preloader-logo {
   display: inline-block;
   background: var(--nk-primary);
   color: #FFFFFF;
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.5rem !important;
   text-transform: uppercase;
   padding: 12px 36px;
@@ -1687,7 +1690,7 @@ html.dark .nk-preloader-logo {
   font-weight: 700;
   color: var(--nk-text-main);
   text-decoration: none;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.2rem;
   text-transform: uppercase;
 }
@@ -1762,7 +1765,7 @@ html.dark .nk-preloader-logo {
 }
 
 .nk-explore-card-info h3 {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 2.2rem;
   font-weight: 700;
   color: #FFFFFF;
@@ -1817,7 +1820,7 @@ html.dark .nk-preloader-logo {
 }
 
 .nk-marquee-content span {
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.6rem !important;
   font-weight: 700;
   color: #ffffff; /* Fix: White text on red background for better contrast */
@@ -1968,7 +1971,7 @@ html.dark .nk-preloader-logo {
 .nk-overlay-btn {
   background: #FFFFFF;
   color: #000000;
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.3rem !important;
   text-transform: uppercase;
   font-weight: 700;
@@ -2792,7 +2795,7 @@ html.dark .nk-preloader-logo {
   box-shadow: 3px 3px 0 var(--nk-border);
   border-radius: 0;
   color: var(--nk-text-main);
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.15rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2835,7 +2838,7 @@ html.dark .nk-preloader-logo {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.3rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2911,7 +2914,7 @@ html.dark .nk-preloader-logo {
   color: var(--nk-primary);
   border-bottom: 1px dashed var(--nk-primary);
   padding-bottom: 1px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), sans-serif;
   white-space: nowrap;
 }
 
@@ -2969,7 +2972,7 @@ html.dark .nk-preloader-logo {
 .nk-price-off {
   background: var(--nk-primary);
   color: #fff;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-inter), sans-serif;
   font-size: 0.62em;
   font-weight: 800;
   letter-spacing: 0.5px;
@@ -3237,7 +3240,7 @@ html.dark .nk-login-bg-gradient {
 /* --- Floating Japanese Symbols (Login Portal + Dashboard) --- */
 .op-floating-text-mi {
   position: fixed;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-weight: 900;
   color: rgba(0, 0, 0, 0.04);
   pointer-events: none;
@@ -3300,7 +3303,7 @@ html.dark .nk-login-logo {
   background: transparent;
   border: none;
   color: var(--nk-text-sec);
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.5rem;
   text-transform: uppercase;
   padding: 10px 20px;
@@ -3430,7 +3433,7 @@ html.dark .nk-login-card {
 }
 
 .nk-form-group label {
-  font-family: 'Teko', sans-serif !important;
+  font-family: var(--font-teko), sans-serif !important;
   font-size: 1.15rem !important;
   text-transform: uppercase;
   font-weight: 600;
@@ -3635,7 +3638,7 @@ html.dark .force-light-text { color: #FFFFFF !important; }
 }
 
 .nk-tracking-order-num {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.4rem;
   font-weight: 700;
 }
@@ -3704,7 +3707,7 @@ html.dark .force-light-text { color: #FFFFFF !important; }
 }
 
 .nk-checkout-heading {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 2.2rem !important;
   margin-bottom: 24px;
   text-align: center;
@@ -3871,7 +3874,7 @@ html.dark .nk-dashboard-nav {
 }
 
 .nk-dashboard-user-name {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.3rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -3902,7 +3905,7 @@ html.dark .nk-dashboard-nav {
   border-left: 3px solid transparent;
   border-radius: 6px;
   color: var(--nk-text-sec);
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.25rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -4005,7 +4008,7 @@ html.dark .nk-dashboard-content {
 }
 
 .nk-dash-stat-number {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 2rem;
   font-weight: 700;
   line-height: 1;
@@ -4091,7 +4094,7 @@ html.dark .nk-dashboard-content {
   border: none;
   padding: 5px 16px;
   border-radius: 4px;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.1rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -4192,7 +4195,7 @@ html.dark .nk-dashboard-content {
 }
 
 .nk-commission-amount {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 2.5rem;
   font-weight: 700;
   color: var(--nk-primary);
@@ -4338,7 +4341,7 @@ html.dark .nk-suite-modal {
   border: var(--nk-manga-border);
   color: var(--nk-text-main);
   border-radius: 0;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -4357,7 +4360,7 @@ html.dark .nk-suite-modal {
   color: #fff !important;
   border: var(--nk-manga-border);
   border-radius: 0;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.15rem;
   text-transform: uppercase;
   cursor: pointer;
@@ -4538,7 +4541,7 @@ html.dark .nk-suite-modal {
 
 .nk-suite-variant-label {
   color: var(--nk-primary);
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.3rem;
   text-transform: uppercase;
   display: flex; align-items: center; gap: 8px;
@@ -4730,7 +4733,7 @@ html.dark .nk-tpl-emerald:hover { background: rgba(6, 78, 59, 0.5); }
   background: #000;
   border: 2px solid #000;
   border-radius: 0;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.4rem;
   text-transform: uppercase;
   color: #fff;
@@ -4852,7 +4855,7 @@ html.dark .nk-tpl-emerald:hover { background: rgba(6, 78, 59, 0.5); }
   color: #fff;
   border: 2px solid #000;
   border-radius: 0;
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.8rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -4924,7 +4927,7 @@ html.dark .nk-tpl-emerald:hover { background: rgba(6, 78, 59, 0.5); }
 }
 
 .nk-suite-product-price {
-  font-family: 'Teko', sans-serif;
+  font-family: var(--font-teko), sans-serif;
   font-size: 1.6rem;
   font-weight: 700;
   color: var(--nk-primary);
@@ -5436,7 +5439,7 @@ html.dark .nk-search-container.expanded {
 }
 
 .nk-search-results-header {
-    font-family: 'Teko', sans-serif;
+    font-family: var(--font-teko), sans-serif;
     font-size: 1.1rem;
     font-weight: 700;
     text-transform: uppercase;

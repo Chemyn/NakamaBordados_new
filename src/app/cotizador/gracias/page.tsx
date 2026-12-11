@@ -117,7 +117,7 @@ export default function GraciasPage() {
         }
 
         .nk-gracias-title {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: clamp(2.4rem, 8vw, 3.4rem);
           text-transform: uppercase;
           color: var(--nk-text-main);
@@ -133,7 +133,7 @@ export default function GraciasPage() {
         }
 
         .nk-gracias-folio {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: clamp(2rem, 7vw, 2.8rem);
           font-weight: 800;
           color: var(--nk-primary);

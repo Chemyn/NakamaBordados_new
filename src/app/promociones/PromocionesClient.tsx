@@ -171,7 +171,7 @@ export default function PromocionesPage() {
         }
 
         .nk-promo-title {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.8rem;
           text-transform: uppercase;
           line-height: 1;

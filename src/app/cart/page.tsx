@@ -214,7 +214,7 @@ export default function CartPage() {
                 server las revalida por orderKey al pasar al checkout. */}
             {quoteItems.length > 0 && (
               <>
-                <h3 style={{ margin: '30px 0 4px', fontFamily: 'Teko', fontSize: '1.6rem', letterSpacing: '0.5px' }}>COTIZACIONES</h3>
+                <h3 style={{ margin: '30px 0 4px', fontFamily: 'var(--font-teko)', fontSize: '1.6rem', letterSpacing: '0.5px' }}>COTIZACIONES</h3>
                 {quoteItems.map((q) => (
                   <div key={`quote-${q.orderId}`} className="nk-cart-row">
                     <div className="nk-cart-item-img nk-manga-border" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--nk-bg-wrapper)' }}>
@@ -257,7 +257,7 @@ export default function CartPage() {
 
           {/* Totals & Redirect */}
           <div className="nk-cart-summary nk-manga-border" style={{ background: 'var(--nk-bg-card)', padding: '30px' }}>
-            <h3 className="nk-checkout-h3" style={{ marginBottom: '20px', fontFamily: 'Teko', fontSize: '2rem', borderBottom: '2px solid var(--nk-border)', display: 'inline-block' }}>{t('checkout.summary')}</h3>
+            <h3 className="nk-checkout-h3" style={{ marginBottom: '20px', fontFamily: 'var(--font-teko)', fontSize: '2rem', borderBottom: '2px solid var(--nk-border)', display: 'inline-block' }}>{t('checkout.summary')}</h3>
             
             <div className="nk-summary-totals">
                 <div className="nk-total-line">
@@ -439,7 +439,7 @@ export default function CartPage() {
           min-width: 40px;
           text-align: center;
           font-weight: 800;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.2rem;
         }
 
@@ -481,7 +481,7 @@ export default function CartPage() {
           padding-top: 20px;
           border-top: 2px solid var(--nk-border);
           font-size: 2.2rem;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-weight: 800;
           line-height: 1;
         }
@@ -605,7 +605,7 @@ export default function CartPage() {
         }
 
         .nk-loading-title {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 2.5rem;
           font-weight: 900;
           margin-top: 10px;

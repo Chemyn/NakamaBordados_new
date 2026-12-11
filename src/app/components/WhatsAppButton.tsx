@@ -111,7 +111,7 @@ export default function WhatsAppButton() {
             <span className="material-icons-outlined" style={{ fontSize: '32px', color: '#fff' }}>close</span>
           ) : (
             <Image 
-              src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" 
+              src="/whatsapp.svg"
               alt="WhatsApp" 
               width={35} 
               height={35} 
@@ -206,7 +206,7 @@ export default function WhatsAppButton() {
         .nk-chatbot-header-text h4 {
           color: #fff;
           margin: 0;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.4rem;
           line-height: 1;
           letter-spacing: 1px;
@@ -264,7 +264,7 @@ export default function WhatsAppButton() {
         }
 
         .nk-nav-hint {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.1rem;
           font-weight: 800;
           margin-bottom: 15px;

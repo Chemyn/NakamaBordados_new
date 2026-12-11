@@ -113,7 +113,7 @@ export default function CheckoutPage() {
         <div className="nk-container">
           <div className="nk-empty-card nk-manga-border" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', padding: 'clamp(30px, 8vw, 60px) clamp(20px, 6vw, 40px)', background: 'var(--nk-bg-card)', maxWidth: '500px', margin: '0 auto' }}>
             <div className="nk-spinner" style={{ margin: '0 auto 20px' }}></div>
-            <h2 style={{ fontFamily: 'Teko', fontSize: 'clamp(1.8rem, 6vw, 2.5rem)' }}>{t('checkout.processing') || 'Redirigiendo...'}</h2>
+            <h2 style={{ fontFamily: 'var(--font-teko)', fontSize: 'clamp(1.8rem, 6vw, 2.5rem)' }}>{t('checkout.processing') || 'Redirigiendo...'}</h2>
             <p style={{ opacity: 0.7 }}>{t('checkout.redirect_msg') || 'Cargando tu tripulación y tu tesoro...'}</p>
           </div>
         </div>
@@ -301,7 +301,7 @@ export default function CheckoutPage() {
           padding: 30px;
         }
         .nk-checkout-h3 {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 2rem;
           margin-bottom: 25px;
           border-bottom: 2px solid var(--nk-border);
@@ -356,7 +356,7 @@ export default function CheckoutPage() {
           border: 2px solid var(--nk-border);
           cursor: pointer;
           font-weight: 800;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.2rem;
         }
         .nk-payment-item.active {
@@ -414,7 +414,7 @@ export default function CheckoutPage() {
         }
         .nk-summary-price {
           font-weight: 800;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
         }
         .nk-total-line {
           display: flex;
@@ -430,7 +430,7 @@ export default function CheckoutPage() {
           padding-top: 20px;
           border-top: 2px solid var(--nk-border);
           font-size: 1.5rem;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-weight: 800;
         }
 

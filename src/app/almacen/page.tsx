@@ -525,7 +525,7 @@ const gateStyles = `
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; gap: 16px; background: var(--nk-bg-wrapper);
   }
-  .nw-gate h1 { font-family: 'Teko', sans-serif; font-size: 3rem; text-transform: uppercase; color: var(--nk-text-main); margin: 0; }
+  .nw-gate h1 { font-family: var(--font-teko), sans-serif; font-size: 3rem; text-transform: uppercase; color: var(--nk-text-main); margin: 0; }
   .nw-gate p { color: var(--nk-text-sec); max-width: 460px; margin: 0; }
   .nw-gate :global(.nk-btn), .nw-gate :global(.nk-btn-sec) { text-decoration: none; }
 `;
@@ -545,17 +545,17 @@ const panelStyles = `
     background: var(--nk-navy); border-bottom: 4px solid var(--nk-primary);
   }
   .nw-header h1 {
-    font-family: 'Teko', sans-serif; font-size: 2.4rem; line-height: 1; text-transform: uppercase;
+    font-family: var(--font-teko), sans-serif; font-size: 2.4rem; line-height: 1; text-transform: uppercase;
     color: #fff; margin: 0;
   }
   .nw-tabs { display: flex; gap: 10px; }
   .nw-tab {
-    font-family: 'Teko', sans-serif; font-size: 1.3rem; text-transform: uppercase; line-height: 1.1;
+    font-family: var(--font-teko), sans-serif; font-size: 1.3rem; text-transform: uppercase; line-height: 1.1;
     padding: 6px 18px; background: var(--nk-bg-card); color: var(--nk-text-main);
     border: 2px solid var(--nk-border); box-shadow: 3px 3px 0 var(--nk-primary); cursor: pointer;
   }
   .nw-tab.is-active { background: var(--nk-primary); color: #fff; box-shadow: 3px 3px 0 var(--nk-border); }
-  .nw-badge { display: inline-block; background: var(--nk-accent); color: #fff; font-family: 'Inter', sans-serif; font-size: .7rem; padding: 1px 6px; margin-left: 6px; }
+  .nw-badge { display: inline-block; background: var(--nk-accent); color: #fff; font-family: var(--font-inter), sans-serif; font-size: .7rem; padding: 1px 6px; margin-left: 6px; }
 
   .nw-msg { margin: 0 24px 16px; padding: 10px 14px; font-weight: 700; font-size: .9rem; border: 2px solid var(--nk-border); }
   .nw-msg.ok  { background: #d7f5dd; color: #14532d; border-color: #14532d; }
@@ -590,7 +590,7 @@ const panelStyles = `
   .nw-table th, .nw-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--nk-border-soft, #e2ded3); font-size: .92rem; color: var(--nk-text-main); }
   .nw-table th { background: var(--nk-navy); color: #fff; font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; }
   .nw-table tr:last-child td { border-bottom: none; }
-  .nw-key { font-family: 'Teko', sans-serif; font-size: 1.1rem; }
+  .nw-key { font-family: var(--font-teko), sans-serif; font-size: 1.1rem; }
 
   .nw-row-dirty td { background: color-mix(in srgb, var(--nk-accent) 12%, transparent); }
   .nw-row-dirty td:first-child { box-shadow: inset 4px 0 0 var(--nk-accent); }
@@ -607,7 +607,7 @@ const panelStyles = `
   .nw-flag:not(.saving):not(.saved):not(.error) { color: var(--nk-accent); }
 
   .nw-btn-mini {
-    font-family: 'Inter', sans-serif; font-size: .9rem; font-weight: 800; padding: 2px 9px;
+    font-family: var(--font-inter), sans-serif; font-size: .9rem; font-weight: 800; padding: 2px 9px;
     border: 2px solid var(--nk-border); background: var(--nk-bg-card); color: var(--nk-text-main); cursor: pointer; line-height: 1.2;
   }
   .nw-btn-mini:hover { background: var(--nk-border); color: var(--nk-bg-card); }
@@ -627,7 +627,7 @@ const panelStyles = `
     display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     padding: 12px 24px; background: var(--nk-navy); border-top: 4px solid var(--nk-primary);
   }
-  .nw-apply-info { font-family: 'Teko', sans-serif; font-size: 1.4rem; text-transform: uppercase; color: #fff; }
+  .nw-apply-info { font-family: var(--font-teko), sans-serif; font-size: 1.4rem; text-transform: uppercase; color: #fff; }
   .nw-apply-actions { display: flex; gap: 10px; }
   .nw-apply-actions :global(.nk-btn), .nw-apply-actions :global(.nk-btn-sec) { text-decoration: none; }
   .nw-apply-actions :global(.nk-btn):disabled { opacity: .6; cursor: not-allowed; }

@@ -83,7 +83,7 @@ export default function AppAuthPage() {
           padding: 32px 24px;
         }
         .nk-appauth-card h1 {
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 2.2rem;
           text-transform: uppercase;
           margin: 0 0 12px;
@@ -98,7 +98,7 @@ export default function AppAuthPage() {
           display: inline-block;
           background: var(--nk-primary);
           color: #fff;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.4rem;
           text-transform: uppercase;
           letter-spacing: 1px;

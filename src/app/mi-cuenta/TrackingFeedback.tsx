@@ -84,7 +84,7 @@ export default function TrackingFeedback({
           border: 2px solid var(--nk-border);
           background: var(--nk-bg-card);
           color: var(--nk-text-main);
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.1rem;
           font-weight: 700;
           text-transform: uppercase;

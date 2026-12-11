@@ -230,7 +230,7 @@ export function ProductionReports() {
         .np-report-error button { background: transparent; border: 0; color: inherit; cursor: pointer; font-weight: 900; text-decoration: underline; }
         .np-kpis { display: grid; gap: 12px; grid-template-columns: repeat(6, minmax(135px, 1fr)); margin-bottom: 18px; }
         .np-report-band { background: var(--nk-bg-card); border-top: 3px solid var(--nk-border); margin-bottom: 20px; padding: 18px 0 4px; }
-        .np-report-band h2 { font-family: 'Teko', sans-serif; font-size: 1.75rem; margin: 0 0 14px; text-transform: uppercase; }
+        .np-report-band h2 { font-family: var(--font-teko), sans-serif; font-size: 1.75rem; margin: 0 0 14px; text-transform: uppercase; }
         .np-report-title { align-items: center; display: flex; flex-wrap: wrap; justify-content: space-between; }
         .np-legend { align-items: center; color: var(--nk-text-sec); display: flex; font-size: .75rem; gap: 6px; }
         .np-legend span { display: inline-block; height: 9px; margin-left: 8px; width: 18px; }
@@ -269,7 +269,7 @@ function Metric({ label, value, tone = 'default' }: { label: string; value: stri
       <style jsx>{`
         .np-metric { background: var(--nk-bg-card); border: 2px solid var(--nk-border); border-top-width: 5px; min-height: 96px; padding: 11px; }
         .np-metric span { color: var(--nk-text-sec); display: block; font-size: .7rem; font-weight: 800; line-height: 1.25; text-transform: uppercase; }
-        .np-metric strong { color: var(--nk-text-main); display: block; font-family: 'Teko', sans-serif; font-size: 2rem; line-height: 1; margin-top: 10px; }
+        .np-metric strong { color: var(--nk-text-main); display: block; font-family: var(--font-teko), sans-serif; font-size: 2rem; line-height: 1; margin-top: 10px; }
         .np-metric.danger { border-top-color: #b32d2e; }
         .np-metric.amber { border-top-color: #d97706; }
         .np-metric.green { border-top-color: #1a7f37; }

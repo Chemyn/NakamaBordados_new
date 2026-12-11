@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { GIFT_CARD_PATH } from '@/lib/product-seo';
 import Image from 'next/image';
+import BrandIcon from './BrandIcon';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer() {
@@ -25,18 +26,18 @@ export default function Footer() {
                 style={{ height: '50px', width: 'auto' }}
               />
             </Link>
-            <p className="nk-footer-description" style={{ fontFamily: 'Inter', fontWeight: 600 }}>
+            <p className="nk-footer-description" style={{ fontFamily: 'var(--font-inter)', fontWeight: 600 }}>
               {t('footer.description')}
             </p>
             <div className="nk-footer-socials">
-              <a href="https://www.instagram.com/nakama_bordados/" target="_blank" rel="noopener noreferrer" className="nk-social-link nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow)' }}>
-                <i className="fab fa-instagram"></i>
+              <a href="https://www.instagram.com/nakama_bordados/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="nk-social-link nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow)' }}>
+                <BrandIcon name="instagram" />
               </a>
-              <a href="https://www.tiktok.com/@nakamabordados" target="_blank" rel="noopener noreferrer" className="nk-social-link nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow)' }}>
-                <i className="fab fa-tiktok"></i>
+              <a href="https://www.tiktok.com/@nakamabordados" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="nk-social-link nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow)' }}>
+                <BrandIcon name="tiktok" />
               </a>
-              <a href="https://www.facebook.com/Nakamabordados" target="_blank" rel="noopener noreferrer" className="nk-social-link nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow)' }}>
-                <i className="fab fa-facebook-f"></i>
+              <a href="https://www.facebook.com/Nakamabordados" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="nk-social-link nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow)' }}>
+                <BrandIcon name="facebook" />
               </a>
             </div>
 

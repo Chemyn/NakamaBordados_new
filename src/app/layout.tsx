@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata, Viewport } from "next";
+import { Inter, Teko } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -13,6 +14,28 @@ import Analytics from "./components/Analytics";
 import CookieBanner from "./components/CookieBanner";
 import BuildUpdateNotice from "./components/BuildUpdateNotice";
 import AffiliateReferralCapture from "./components/AffiliateReferralCapture";
+
+// Fuentes autoalojadas por next/font en el build (sin petición a Google en
+// runtime ni @import encadenado en el CSS). Mismos pesos que el antiguo
+// @import; se exponen como variables CSS (--font-inter / --font-teko) que usan
+// globals.css y los estilos en línea.
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "600", "800"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const teko = Teko({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-teko",
+});
+
+// Material Icons Outlined se sigue sirviendo desde Google Fonts, pero como
+// <link> en el <head> (con preconnect) en vez de un @import dentro del CSS.
+const MATERIAL_ICONS_HREF = "https://fonts.googleapis.com/icon?family=Material+Icons+Outlined";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -71,7 +94,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${inter.variable} ${teko.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={MATERIAL_ICONS_HREF} />
+      </head>
       <body>
         {/* GA4 + Meta Pixel (headless): mismos IDs que Site Kit y el plugin
             del Pixel en WP. Suspense obligatorio por useSearchParams. */}

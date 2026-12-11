@@ -138,7 +138,7 @@ export function ProductionReviewPanel({
         .np-review { margin-top: 20px; border-top: 4px solid var(--nk-border); padding-top: 18px; }
         .np-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
         .np-review-kicker { color: #b32d2e; font-size: .72rem; font-weight: 900; text-transform: uppercase; }
-        .np-review h3 { color: var(--nk-text-main); font-family: 'Teko', sans-serif; font-size: 1.65rem; line-height: 1; margin: 3px 0 0; text-transform: uppercase; }
+        .np-review h3 { color: var(--nk-text-main); font-family: var(--font-teko), sans-serif; font-size: 1.65rem; line-height: 1; margin: 3px 0 0; text-transform: uppercase; }
         .np-review-total { background: var(--nk-bg-wrapper); border: 2px solid var(--nk-border); color: var(--nk-text-main); font-size: .75rem; font-weight: 800; padding: 4px 8px; white-space: nowrap; }
         .np-review-items { display: grid; gap: 10px; }
         .np-review-item { border: 2px solid var(--nk-border); padding: 12px; }

@@ -120,7 +120,7 @@ export default function AccountSectionNav({
           align-items: center;
           justify-content: center;
           gap: 3px;
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1rem;
           font-weight: 700;
           line-height: 1;

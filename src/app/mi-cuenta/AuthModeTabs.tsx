@@ -86,7 +86,7 @@ export default function AuthModeTabs({ mode, onChange }: AuthModeTabsProps) {
           border: 2px solid var(--nk-border);
           background: var(--nk-bg-wrapper);
           color: var(--nk-text-main);
-          font-family: 'Teko', sans-serif;
+          font-family: var(--font-teko), sans-serif;
           font-size: 1.2rem;
           font-weight: 700;
           text-transform: uppercase;

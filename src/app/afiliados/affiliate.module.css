@@ -49,7 +49,7 @@
   top: -0.2em;
   right: -0.05em;
   color: rgb(16 16 16 / 7%);
-  font: 900 clamp(5rem, 18vw, 13rem) / 1 'Teko', Impact, sans-serif;
+  font: 900 clamp(5rem, 18vw, 13rem) / 1 var(--font-teko), Impact, sans-serif;
   letter-spacing: -0.04em;
   pointer-events: none;
   transform: rotate(-5deg);
@@ -70,7 +70,7 @@
 .fiscalCard h2,
 .salesSection h2 {
   margin: 0;
-  font-family: 'Teko', Impact, sans-serif;
+  font-family: var(--font-teko), Impact, sans-serif;
   font-weight: 800;
   line-height: 0.95;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
 
 .hero > p:not(.eyebrow) {
   margin: 16px 0 0;
-  font: 800 clamp(1.2rem, 4vw, 1.8rem) / 1 'Teko', sans-serif;
+  font: 800 clamp(1.2rem, 4vw, 1.8rem) / 1 var(--font-teko), sans-serif;
   letter-spacing: 0.12em;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .identityGrid strong {
-  font: 800 1.55rem / 1 'Teko', sans-serif;
+  font: 800 1.55rem / 1 var(--font-teko), sans-serif;
 }
 
 .identityGrid a {
@@ -147,7 +147,7 @@
 
 .metricGrid strong {
   display: block;
-  font: 800 clamp(2.7rem, 8vw, 5rem) / 1 'Teko', sans-serif;
+  font: 800 clamp(2.7rem, 8vw, 5rem) / 1 var(--font-teko), sans-serif;
   overflow-wrap: anywhere;
 }
 
@@ -252,7 +252,7 @@
 }
 
 .periodCard > header strong {
-  font: 800 2rem / 1 'Teko', sans-serif;
+  font: 800 2rem / 1 var(--font-teko), sans-serif;
 }
 
 .periodStatus {
@@ -304,7 +304,7 @@
 }
 
 .periodCard .netValue dd {
-  font: 800 1.75rem / 1 'Teko', sans-serif;
+  font: 800 1.75rem / 1 var(--font-teko), sans-serif;
 }
 
 .periodCard button {
@@ -425,7 +425,7 @@
 .missionIntro > span,
 .missionHeading > span {
   color: var(--affiliate-ink);
-  font: 900 clamp(3.5rem, 10vw, 7rem) / 0.8 'Teko', Impact, sans-serif;
+  font: 900 clamp(3.5rem, 10vw, 7rem) / 0.8 var(--font-teko), Impact, sans-serif;
   letter-spacing: -0.04em;
 }
 
@@ -447,7 +447,7 @@
 .missionHeading h2,
 .progressHeading h2 {
   margin: 3px 0 8px;
-  font: 900 clamp(2.4rem, 7vw, 5rem) / 0.92 'Teko', Impact, sans-serif;
+  font: 900 clamp(2.4rem, 7vw, 5rem) / 0.92 var(--font-teko), Impact, sans-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
@@ -473,7 +473,7 @@
   right: -0.03em;
   bottom: -0.15em;
   color: rgb(16 16 16 / 5%);
-  font: 900 clamp(5rem, 18vw, 13rem) / 0.8 'Teko', Impact, sans-serif;
+  font: 900 clamp(5rem, 18vw, 13rem) / 0.8 var(--font-teko), Impact, sans-serif;
   letter-spacing: -0.05em;
   pointer-events: none;
   transform: rotate(-4deg);
@@ -505,7 +505,7 @@
 .rewardStamp strong {
   display: block;
   margin-top: 3px;
-  font: 900 2rem / 1 'Teko', Impact, sans-serif;
+  font: 900 2rem / 1 var(--font-teko), Impact, sans-serif;
   text-transform: uppercase;
 }
 
@@ -676,7 +676,7 @@
   display: grid;
   place-items: center;
   color: rgb(16 16 16 / 18%);
-  font: 900 4rem / 1 'Teko', Impact, sans-serif;
+  font: 900 4rem / 1 var(--font-teko), Impact, sans-serif;
 }
 
 .productChoice h3 {
@@ -727,7 +727,7 @@
 
 .addressCard h3 {
   margin: 0 0 8px;
-  font: 900 1.7rem / 1 'Teko', Impact, sans-serif;
+  font: 900 1.7rem / 1 var(--font-teko), Impact, sans-serif;
   text-transform: uppercase;
 }
 

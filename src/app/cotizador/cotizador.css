@@ -9,8 +9,8 @@
   --text-dark: #0F172A;
   --text-muted: #64748B;
   --border-color: #E2E8F0;
-  --font-display: 'Teko', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: var(--font-teko), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
 }
 
 html.dark {
