@@ -51,6 +51,8 @@ export interface Product {
   rating: number;
   salesCount: number;
   reviews?: Review[];
+  /** Tarjeta de regalo (plugin Nakama Gift Cards): sin tallas, producción ni envío. */
+  isGiftCard?: boolean;
   /** Snapshot público del DROP, conservado también al añadir al carrito. */
   drop?: DropCampaign;
 }

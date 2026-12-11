@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  */
 class Nakama_Context {
 	const EXCLUDED_CATEGORY = 'lisas';
+	const GIFT_CARD_META    = '_nakama_gift_card';
 
 	public $customer_id   = 0;
 	public $email         = '';
@@ -60,10 +61,19 @@ class Nakama_Context {
 		return max( 0, $subtotal );
 	}
 
-	/** La exclusion es solo por asignacion directa del slug, no por descendencia. */
+	/**
+	 * La exclusion por categoria es solo por asignacion directa del slug, no
+	 * por descendencia. Las tarjetas de regalo (meta _nakama_gift_card=yes)
+	 * nunca reciben descuentos: son saldo, no mercancia.
+	 */
 	private function is_excluded_product( $product_id ) {
-		return $product_id > 0
-			&& has_term( self::EXCLUDED_CATEGORY, 'product_cat', $product_id );
+		if ( $product_id <= 0 ) {
+			return false;
+		}
+		if ( 'yes' === get_post_meta( $product_id, self::GIFT_CARD_META, true ) ) {
+			return true;
+		}
+		return has_term( self::EXCLUDED_CATEGORY, 'product_cat', $product_id );
 	}
 
 	private function resolve_email() {

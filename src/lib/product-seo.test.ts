@@ -90,6 +90,21 @@ describe('product-seo', () => {
     expect(data['@graph'][1]['@type']).toBe('BreadcrumbList');
   });
 
+  it('usa título y descripción propios para la tarjeta de regalo', () => {
+    const gift = product({
+      id: 'tarjeta-de-regalo-nakama',
+      name: 'Tarjeta de regalo Nakama',
+      categories: ['tarjetas-de-regalo'],
+      tags: [],
+      isGiftCard: true,
+      variations: [300, 500, 1000, 2000].map(amount => ({ ...variation('', amount), attributes: { Monto: `$${amount}` } })),
+    });
+    expect(buildProductTitle(gift)).toBe('Tarjeta de regalo de ropa de anime: $300 a $2,000 MXN');
+    expect(buildProductDescription(gift)).toBe(
+      'Regala ropa de anime bordada sin adivinar la talla: tarjeta de regalo Nakama de $300 a $2,000 MXN. Llega por correo, se canjea en la página de pago y el saldo no vence.',
+    );
+  });
+
   it('incluye la colección del anime en la ruta de navegación cuando existe', () => {
     const data = buildProductJsonLd(product(), { name: 'Attack on Titan', path: '/ropa-anime/attack-on-titan/' }) as {
       '@graph': Array<{ itemListElement?: Array<{ name: string; item: string }> }>;

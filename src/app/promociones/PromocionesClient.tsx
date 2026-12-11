@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { GIFT_CARD_PATH } from '@/lib/product-seo';
 import { useLanguage } from '../context/LanguageContext';
 
 /**
@@ -10,7 +11,7 @@ import { useLanguage } from '../context/LanguageContext';
  * WordPress; esta página solo las comunica.
  */
 export default function PromocionesPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const promos = [
     {
@@ -84,6 +85,9 @@ export default function PromocionesPage() {
         <div className="nk-promos-footer">
           <Link href="/store" className="nk-btn nk-manga-border">
             {t('promos.cta')}
+          </Link>
+          <Link href={GIFT_CARD_PATH} className="nk-promos-terms">
+            {language === 'es' ? '¿Buscas un regalo? Compra una tarjeta de regalo' : 'Looking for a gift? Buy a gift card'}
           </Link>
           <Link href="/terminos-y-condiciones" className="nk-promos-terms">
             {t('promos.terms')}

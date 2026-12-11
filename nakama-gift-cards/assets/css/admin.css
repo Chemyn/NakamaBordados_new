@@ -1,0 +1,48 @@
+/* WooCommerce → Tarjetas de regalo */
+.nk-gc-admin .nk-gc-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem;
+	margin: 1rem 0 .5rem;
+}
+
+.nk-gc-admin .nk-gc-chip {
+	padding: .2rem .6rem;
+	background: #f0f0f1;
+	border-radius: 999px;
+}
+
+.nk-gc-admin .nk-gc-chip a { text-decoration: none; }
+
+.nk-gc-status {
+	display: inline-block;
+	padding: .1rem .5rem;
+	border-radius: 3px;
+	font-weight: 600;
+	background: #f0f0f1;
+}
+
+.nk-gc-status--active { color: #00450c; background: #c6e1c6; }
+.nk-gc-status--inactive { color: #5b4a00; background: #f8dda7; }
+.nk-gc-status--disabled { color: #761919; background: #eba3a3; }
+.nk-gc-status--depleted { color: #2c3338; background: #dcdcde; }
+
+.nk-gc-detail {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 2rem;
+	align-items: start;
+}
+
+.nk-gc-actions {
+	padding: 0 1rem 1rem;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+}
+
+.nk-gc-print-list { list-style: disc; padding-left: 1.5rem; }
+
+@media (max-width: 960px) {
+	.nk-gc-detail { grid-template-columns: 1fr; }
+}

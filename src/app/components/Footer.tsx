@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { GIFT_CARD_PATH } from '@/lib/product-seo';
 import Image from 'next/image';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -53,6 +54,7 @@ export default function Footer() {
               <li><Link href="/store?category=gorras">{t('nav.caps')}</Link></li>
               <li><Link href="/store?category=lisas">{t('nav.plain')}</Link></li>
               <li><Link href="/store?category=variedad">{t('nav.variety')}</Link></li>
+              <li><Link href={GIFT_CARD_PATH}>{language === 'es' ? 'Tarjetas de regalo' : 'Gift cards'}</Link></li>
             </ul>
           </div>
 

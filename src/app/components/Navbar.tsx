@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { GIFT_CARD_PATH } from '@/lib/product-seo';
 import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCart } from '../context/CartContext';
@@ -348,6 +349,16 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
               >
                 {t('nav.caps')}
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                href={GIFT_CARD_PATH}
+                className={`nk-nav-link ${pathname.startsWith(GIFT_CARD_PATH) ? 'active-menu-item' : ''}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                {language === 'es' ? 'Tarjetas de regalo' : 'Gift cards'}
               </Link>
             </li>
 

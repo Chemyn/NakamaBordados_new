@@ -1,0 +1,133 @@
+/* Tarjetas de regalo Nakama: canje y datos del destinatario en el checkout. */
+.nk-gc-redeem,
+.nk-gc-delivery {
+	--nk-gc-ink: #0a0a0a;
+	--nk-gc-paper: #fff;
+	--nk-gc-red: #e3000f;
+	--nk-gc-muted: #333;
+	box-sizing: border-box;
+	margin: 0 0 1.5rem;
+	padding: 1rem 1.25rem;
+	color: var(--nk-gc-ink);
+	background: var(--nk-gc-paper);
+	border: 2px solid var(--nk-gc-ink);
+	box-shadow: 4px 4px 0 var(--nk-gc-ink);
+}
+
+.nk-gc-redeem h3,
+.nk-gc-delivery h3 {
+	margin: 0 0 .5rem;
+	font-family: 'Teko', sans-serif;
+	font-size: 1.6rem;
+	line-height: 1.1;
+	text-transform: uppercase;
+}
+
+.nk-gc-redeem label,
+.nk-gc-delivery label {
+	font-weight: 600;
+}
+
+.nk-gc-redeem-row {
+	display: flex;
+	gap: .5rem;
+	margin-top: .25rem;
+}
+
+.nk-gc-redeem-row input {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: .6rem .75rem;
+	font-family: ui-monospace, 'Courier New', monospace;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	border: 2px solid var(--nk-gc-ink);
+}
+
+.nk-gc-redeem-row .button {
+	flex: none;
+	color: #fff;
+	background: var(--nk-gc-red);
+	border: 2px solid var(--nk-gc-ink);
+	box-shadow: 2px 2px 0 var(--nk-gc-ink);
+	font-weight: 700;
+}
+
+.nk-gc-help,
+.nk-gc-delivery-help {
+	margin: .5rem 0 0;
+	font-size: .9rem;
+	color: var(--nk-gc-muted);
+}
+
+.nk-gc-feedback {
+	min-height: 1.25em;
+	margin: .5rem 0 0;
+	font-weight: 600;
+}
+
+.nk-gc-feedback.is-error { color: #c83232; }
+.nk-gc-feedback.is-success { color: #157347; }
+
+.nk-gc-applied-list {
+	margin: 0 0 .75rem;
+	padding: 0;
+	list-style: none;
+}
+
+.nk-gc-applied-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .25rem .75rem;
+	padding: .5rem 0;
+	border-bottom: 1px dashed var(--nk-gc-ink);
+}
+
+.nk-gc-applied-name { font-weight: 700; }
+.nk-gc-applied-amount { flex: 1 1 auto; color: var(--nk-gc-muted); }
+
+.nk-gc-remove {
+	padding: 0;
+	color: var(--nk-gc-red);
+	background: none;
+	border: 0;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.nk-gc-delivery-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem 1.5rem;
+	margin: .75rem 0;
+	padding: 0;
+	border: 0;
+}
+
+.nk-gc-radio {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	cursor: pointer;
+}
+
+.nk-gc-recipient[hidden] { display: none; }
+
+.nk-gc-recipient::after {
+	display: table;
+	clear: both;
+	content: '';
+}
+
+.nk-gc-recipient textarea { min-height: 5rem; }
+
+.nk-gc-count {
+	display: block;
+	text-align: right;
+	color: var(--nk-gc-muted);
+}
+
+@media (max-width: 600px) {
+	.nk-gc-redeem-row { flex-direction: column; }
+}

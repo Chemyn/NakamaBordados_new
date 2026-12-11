@@ -881,6 +881,8 @@ function nakama_products_build_product($product, $light = false)
         'rating' => $rating,
         'salesCount' => $sales_count,
         'reviews' => $reviews,
+        // Producto del plugin Nakama Gift Cards: la ficha oculta tallas y envío.
+        'isGiftCard' => 'yes' === $product->get_meta('_nakama_gift_card'),
     );
 }
 

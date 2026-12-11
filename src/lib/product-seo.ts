@@ -159,11 +159,27 @@ function techniqueAdjective(technique: string, garments: string[]): string {
 
 const TITLE_LIMIT = 65;
 
+/** Ficha del producto que crea el plugin Nakama Gift Cards. */
+export const GIFT_CARD_PATH = '/producto/tarjeta-de-regalo-nakama/';
+
+/** "$300 a $2,000 MXN" (o un solo monto). */
+function giftCardAmounts(product: Product): string {
+  const { low, high } = priceRange(product);
+  if (low <= 0) return '';
+  return high > low ? `${formatMXN(low)} a ${formatMXN(high)} MXN` : `${formatMXN(low)} MXN`;
+}
+
 /**
  * Patrón: "{Nombre} de {Anime}: {prendas} {técnica} | Nakama Bordados".
  * Se recorta por partes (sufijo de marca, luego prendas) para no exceder ~65 caracteres.
  */
 export function buildProductTitle(product: Product): string {
+  if (product.isGiftCard) {
+    const amounts = giftCardAmounts(product);
+    const base = `Tarjeta de regalo de ropa de anime${amounts ? `: ${amounts}` : ''}`;
+    const branded = `${base} | ${SITE_NAME}`;
+    return branded.length <= TITLE_LIMIT ? branded : base;
+  }
   const anime = animeForProduct(product);
   const nameLower = product.name.toLowerCase();
   const subject = anime && !nameLower.includes(anime.toLowerCase()) ? `${product.name} de ${anime}` : product.name;
@@ -202,6 +218,10 @@ const formatMXN = (value: number) => `$${Math.round(value).toLocaleString('es-MX
  * prendas y precio.
  */
 export function buildProductDescription(product: Product): string {
+  if (product.isGiftCard) {
+    const amounts = giftCardAmounts(product);
+    return `Regala ropa de anime bordada sin adivinar la talla: tarjeta de regalo Nakama${amounts ? ` de ${amounts}` : ''}. Llega por correo, se canjea en la página de pago y el saldo no vence.`;
+  }
   const anime = animeForProduct(product);
   const character = (product.tags || [])[0];
   const garments = garmentsForProduct(product);

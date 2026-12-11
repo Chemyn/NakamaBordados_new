@@ -43,6 +43,7 @@ function do_action( $hook ) {
 }
 function get_current_user_id() { return 0; }
 function has_term( $term, $taxonomy, $product_id ) { return false; }
+function get_post_meta( $post_id, $key = '', $single = false ) { return ''; }
 function sanitize_text_field( $value ) { return trim( (string) $value ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $value ) ); }
 function wp_unslash( $value ) { return $value; }

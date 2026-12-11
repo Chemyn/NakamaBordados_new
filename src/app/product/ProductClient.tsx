@@ -15,6 +15,7 @@ import { apiOrigin } from '@/lib/api-host';
 import { trackViewContent } from '@/lib/analytics';
 import DropCountdown from '../components/drops/DropCountdown';
 import { productHref } from '@/lib/product-seo';
+import GiftCardBalance from '../components/GiftCardBalance';
 
 const REVIEW_MAX_PHOTOS = 2;
 const REVIEW_PHOTO_MAX_BYTES = 3 * 1024 * 1024;
@@ -332,6 +333,8 @@ export default function ProductClient({ initialProduct: product, relatedProducts
   };
 
   const isGorras = product.categories.includes('gorras') || product.name.toLowerCase().includes('gorra');
+  // Tarjeta de regalo: sin tallas, producción, cuidados ni envío físico.
+  const isGiftCard = Boolean(product.isGiftCard);
 
   let displayPrice = formatPrice(product.price);
   // Descuento visible: precio regular tachado + % de rebaja, calculado sobre
@@ -474,7 +477,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                     {displayRegular && displayPct > 0 && <span className="nk-price-off">-{displayPct}%</span>}
                   </span>
                 </p>
-                <FreeShippingBadge />
+                {!isGiftCard && <FreeShippingBadge />}
             </div>
 
             {product.drop && product.drop.status !== 'released' && (
@@ -543,7 +546,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                           .nk-size-guide-trigger (globals.css) trae su propio
                           padding/alto; los 4px del diseño-enlace anterior lo
                           dejaban apretado contra el borde. */}
-                      {isSize && !isGorras && (
+                      {isSize && !isGorras && !isGiftCard && (
                         <div style={{ marginTop: '12px' }}>
                           <button type="button" className="nk-size-guide-trigger" onClick={() => setSizeGuideOpen(true)}>
                             <span className="material-icons-outlined">straighten</span>
@@ -557,7 +560,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
               </div>
             )}
 
-            {product.type === 'simple' && !isGorras && (
+            {product.type === 'simple' && !isGorras && !isGiftCard && (
               <div style={{ marginBottom: '15px' }}>
                 <button type="button" className="nk-size-guide-trigger" onClick={() => setSizeGuideOpen(true)}>
                   <span className="material-icons-outlined">straighten</span>
@@ -566,7 +569,24 @@ export default function ProductClient({ initialProduct: product, relatedProducts
               </div>
             )}
 
-            {/* Promociones activas, junto a las variaciones (mismas del banner) */}
+            {/* Las tarjetas de regalo no reciben promociones: en su lugar, cómo funciona y saldo. */}
+            {isGiftCard ? (
+              <>
+                <div className="nk-detail-promos nk-manga-border">
+                  <div className="nk-detail-promos-head">
+                    <span className="material-icons-outlined">redeem</span>
+                    Cómo funciona
+                  </div>
+                  <ul className="nk-detail-promos-list">
+                    <li>Elige el monto y agrégala al carrito.</li>
+                    <li>Al pagar, decide si te la enviamos a ti o directo a quien la recibe, con un mensaje.</li>
+                    <li>El código llega por correo en cuanto se confirma el pago.</li>
+                    <li>Se canjea en la página de pago y el saldo no vence.</li>
+                  </ul>
+                </div>
+                <GiftCardBalance />
+              </>
+            ) : (
             <div className="nk-detail-promos nk-manga-border">
               <div className="nk-detail-promos-head">
                 <span className="material-icons-outlined">local_activity</span>
@@ -583,6 +603,7 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                 <span className="material-icons-outlined" style={{ fontSize: '14px' }}>arrow_forward</span>
               </Link>
             </div>
+            )}
 
             <div className="nk-detail-actions-section nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow-lg)' }}>
               <div className="nk-action-row">
@@ -604,14 +625,15 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                     {t('product.secure_payment')}
                 </div>
                 <div className="nk-trust-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', fontWeight: 700 }}>
-                    <span className="material-icons-outlined" style={{ color: 'var(--nk-primary)' }}>local_shipping</span>
-                    {t('product.guaranteed_shipping')}
+                    <span className="material-icons-outlined" style={{ color: 'var(--nk-primary)' }}>{isGiftCard ? 'mark_email_read' : 'local_shipping'}</span>
+                    {isGiftCard ? 'Entrega por correo' : t('product.guaranteed_shipping')}
                 </div>
             </div>
 
             <div className="nk-detail-tabs-section" ref={tabsRef} style={{ scrollMarginTop: '90px' }}>
               <ul className="tab-list">
                 <li><button className={`tab-btn ${activeTab === 'desc' ? 'active' : ''}`} onClick={() => setActiveTab('desc')}>{t('product.desc_tab')}</button></li>
+                {!isGiftCard && (
                 <li>
                   <button
                     type="button"
@@ -622,9 +644,12 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                     {t('product.production_tab')}
                   </button>
                 </li>
-                <li><button className={`tab-btn ${activeTab === 'care' ? 'active' : ''}`} onClick={() => setActiveTab('care')}>{t('product.care_tab')}</button></li>
+                )}
+                {!isGiftCard && (
+                  <li><button className={`tab-btn ${activeTab === 'care' ? 'active' : ''}`} onClick={() => setActiveTab('care')}>{t('product.care_tab')}</button></li>
+                )}
                 <li><button className={`tab-btn ${activeTab === 'reviews' ? 'active' : ''}`} onClick={() => { setActiveTab('reviews'); if (dbReviews.length === 0) setShowReviewForm(true); }}>{t('product.reviews_tab')} ({reviewCount})</button></li>
-                {!isGorras && (
+                {!isGorras && !isGiftCard && (
                   <li><button className={`tab-btn ${activeTab === 'sizes' ? 'active' : ''}`} onClick={() => setActiveTab('sizes')}>{t('product.sizes_tab')}</button></li>
                 )}
               </ul>

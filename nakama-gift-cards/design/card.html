@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta de regalo Nakama — fuente de diseño</title>
+<!--
+  Fuente de diseño de las imágenes de la tarjeta de regalo.
+  Se renderiza con Edge headless (ver render.ps1) usando parámetros:
+    ?view=face&amount=500         cara para el correo (1012×638, proporción CR80)
+    ?view=product&amount=500      imagen de producto (1200×1200)
+    ?view=print-front&amount=500  frente para imprenta con sangrado (1082×709 = 91.6×60 mm a 300 dpi)
+    ?view=print-back              reverso con zona para el código (1082×709)
+  Colores: tokens --nk-* de src/app/globals.css.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+:root {
+  --nk-bg-wrapper: #F8F9FA;
+  --nk-text-main: #0A0A0A;
+  --nk-primary: #E3000F;
+  --nk-primary-dark: #C2000D;
+  --nk-navy-dark: #1A1F2B;
+  --nk-navy-deep: #11151F;
+  --nk-amber: #FBBF24;
+  --nk-amber-dark: #D97706;
+  --nk-cream: #F5EFEB;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #fff; overflow: hidden; }
+body { font-family: 'Inter', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* ---------------------------------------------------------------
+ * Tarjeta: todo se mide en "u" = 1% del ancho del área de corte.
+ * --bleed agrega fondo extra alrededor (solo imprenta).
+ * ------------------------------------------------------------- */
+.card {
+  --u: calc(var(--trim-w) / 100);
+  --bleed: 0px;
+  position: relative;
+  width: calc(var(--trim-w) + var(--bleed) * 2);
+  height: calc(var(--trim-w) * 0.6308 + var(--bleed) * 2); /* 54 / 85.6 */
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: var(--u);
+}
+.card.rounded { border-radius: calc(var(--u) * 4); }
+
+/* Paleta por monto */
+.t300  { --bg: #FFFFFF; --ink: var(--nk-text-main); --accent: var(--nk-primary); --lines: rgba(10,10,10,.07); --dots: var(--nk-primary); --burst: var(--nk-primary); --burst-ink: #fff; --stitch: var(--nk-text-main); }
+.t500  { --bg: var(--nk-primary); --ink: #FFFFFF; --accent: var(--nk-text-main); --lines: rgba(0,0,0,.12); --dots: var(--nk-text-main); --burst: #FFFFFF; --burst-ink: var(--nk-text-main); --stitch: #FFFFFF; }
+.t1000 { --bg: var(--nk-text-main); --ink: #FFFFFF; --accent: var(--nk-primary); --lines: rgba(255,255,255,.07); --dots: var(--nk-primary); --burst: var(--nk-primary); --burst-ink: #fff; --stitch: var(--nk-primary); }
+.t2000 { --bg: var(--nk-navy-dark); --ink: var(--nk-cream); --accent: var(--nk-amber); --lines: rgba(251,191,36,.08); --dots: var(--nk-amber); --burst: var(--nk-amber); --burst-ink: var(--nk-navy-deep); --stitch: var(--nk-amber); }
+
+/* Líneas de velocidad que salen del monto */
+.card .speed {
+  position: absolute; inset: 0;
+  background: repeating-conic-gradient(from 0deg at 72% 56%, var(--lines) 0deg 3deg, transparent 3deg 9deg);
+}
+/* Trama de medios tonos (manga) en la esquina inferior izquierda */
+.card .halftone {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, var(--dots) 0.42em, transparent 0.46em);
+  background-size: 1.6em 1.6em;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 0% 100%, #000 0%, rgba(0,0,0,.55) 35%, transparent 70%);
+  mask-image: radial-gradient(ellipse 70% 80% at 0% 100%, #000 0%, rgba(0,0,0,.55) 35%, transparent 70%);
+  opacity: .9;
+}
+.t500 .halftone { opacity: .35; }
+.t300 .halftone { opacity: .75; }
+
+/* Contenido dentro del área de corte */
+.card .content { position: absolute; inset: var(--bleed); }
+
+/* Puntada de bordado */
+.card .stitch {
+  position: absolute; inset: 3.2em;
+  border: .45em dashed var(--stitch);
+  border-radius: 2.2em;
+  opacity: .9;
+}
+
+/* Logo en "sticker" blanco */
+.card .sticker {
+  position: absolute; left: 7em; top: 7.5em;
+  width: 30em; padding: 1.6em 2em;
+  background: #fff;
+  border: .55em solid var(--nk-text-main);
+  box-shadow: 1.1em 1.1em 0 var(--nk-text-main);
+  transform: rotate(-4deg);
+}
+.card .sticker img { display: block; width: 100%; height: auto; }
+
+/* Katakana vertical: ギフトカード (tarjeta de regalo) */
+.card .kana {
+  position: absolute; right: calc(var(--u) * 7.6); top: calc(var(--u) * 7);
+  writing-mode: vertical-rl;
+  font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic', sans-serif;
+  font-weight: 800; font-size: calc(var(--u) * 4.4); letter-spacing: .08em; line-height: 1;
+  color: var(--accent);
+}
+.t500 .kana { color: var(--nk-text-main); }
+
+/* Monto en estallido manga */
+.card .burst {
+  position: absolute; left: 39em; top: 18.5em;
+  width: 47em; height: 38em;
+  display: grid; place-items: center;
+}
+.card .burst::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--nk-text-main);
+  clip-path: var(--burst-shape);
+  transform: translate(1.2em, 1.2em);
+}
+.card .burst::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--burst);
+  clip-path: var(--burst-shape);
+}
+.card {
+  --burst-shape: polygon(50% 0%, 57% 17%, 72% 4%, 71% 23%, 90% 14%, 82% 33%, 100% 34%, 86% 48%, 100% 62%, 82% 66%, 92% 86%, 71% 78%, 70% 98%, 57% 84%, 48% 100%, 41% 83%, 26% 96%, 27% 77%, 7% 85%, 16% 66%, 0% 60%, 14% 48%, 0% 33%, 18% 32%, 9% 13%, 28% 21%, 30% 3%, 42% 17%);
+}
+.card .amount {
+  position: relative; z-index: 2;
+  font-family: 'Teko', 'Impact', sans-serif; font-weight: 700;
+  font-size: calc(var(--u) * 17); line-height: .78;
+  color: var(--burst-ink);
+  letter-spacing: -.01em;
+  text-align: right;
+  transform: rotate(-6deg) translateY(.1em);
+  white-space: nowrap;
+}
+.card .amount.long { font-size: calc(var(--u) * 12.6); }
+.card .amount small {
+  display: block; margin-top: -.02em;
+  font-size: .27em; line-height: 1; letter-spacing: .12em;
+}
+
+/* Rótulo inferior */
+.card .label {
+  position: absolute; left: calc(var(--u) * 7); bottom: calc(var(--u) * 11.5);
+  font-family: 'Teko', 'Impact', sans-serif; font-weight: 700;
+  font-size: calc(var(--u) * 8.4); line-height: .8; text-transform: uppercase;
+  letter-spacing: .01em;
+}
+.card .label span { display: block; color: var(--accent); }
+.t500 .label span { color: var(--nk-text-main); }
+.card .stamp {
+  position: absolute; left: calc(var(--u) * 7); bottom: calc(var(--u) * 6);
+  padding: .45em 1.1em .35em;
+  font-family: 'Inter', sans-serif; font-weight: 800; font-size: calc(var(--u) * 2.3);
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--bg); background: var(--ink);
+  transform: rotate(-2deg);
+}
+.t300 .stamp { background: var(--nk-text-main); color: #fff; }
+
+/* ---------------------------------------------------------------
+ * Reverso (imprenta)
+ * ------------------------------------------------------------- */
+.back { --bg: #FFFFFF; --ink: var(--nk-text-main); }
+.back .stripe {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--bleed) + 15em);
+  background: var(--nk-primary);
+}
+.back .stripe::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(0,0,0,.35) .35em, transparent .4em);
+  background-size: 1.4em 1.4em;
+  -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+}
+.back .stripe-title {
+  position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 4.4);
+  font-family: 'Teko', sans-serif; font-weight: 700; font-size: calc(var(--u) * 7.4); line-height: 1;
+  color: #fff; text-transform: uppercase; letter-spacing: .02em;
+}
+.back .mini-logo {
+  position: absolute; right: 7em; top: 3.6em; width: 17em;
+  background: #fff; padding: .8em 1em; border: .4em solid var(--nk-text-main);
+}
+.back .mini-logo img { display: block; width: 100%; }
+.back .code-zone {
+  position: absolute; left: 7em; right: 7em; top: 21em; height: 13em;
+  border: .5em solid var(--nk-text-main);
+  box-shadow: .9em .9em 0 var(--nk-text-main);
+  background: #fff;
+}
+.back .code-zone b {
+  position: absolute; left: calc(var(--u) * 2.4); top: calc(var(--u) * -2.6);
+  padding: .2em .8em; background: var(--nk-text-main); color: #fff;
+  font-family: 'Inter', sans-serif; font-size: calc(var(--u) * 2.4); letter-spacing: .14em;
+}
+.back .steps {
+  position: absolute; left: calc(var(--u) * 7); right: calc(var(--u) * 7); top: calc(var(--u) * 39.5);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 2.25); line-height: 1.35; font-weight: 600;
+}
+.back .steps li { list-style: none; }
+.back .steps strong {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: .3em;
+  background: var(--nk-primary); color: #fff; border-radius: 50%; font-weight: 800;
+}
+.back .fine {
+  position: absolute; left: calc(var(--u) * 7); right: calc(var(--u) * 7); bottom: calc(var(--u) * 5);
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: calc(var(--u) * 2.4); font-weight: 700;
+}
+.back .fine em { font-style: normal; color: var(--nk-primary); letter-spacing: .1em; text-transform: uppercase; }
+
+/* ---------------------------------------------------------------
+ * Imagen de producto 1200×1200
+ * ------------------------------------------------------------- */
+.product {
+  position: relative; width: 1200px; height: 1200px; overflow: hidden;
+  background: var(--nk-bg-wrapper);
+}
+.product::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 44%, rgba(227,0,15,.07) 0deg 4deg, transparent 4deg 10deg);
+}
+.product::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(10,10,10,.16) 5px, transparent 5.6px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 45% at 100% 100%, #000, transparent 75%), radial-gradient(ellipse 55% 40% at 0% 0%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 45% at 100% 100%, #000, transparent 75%), radial-gradient(ellipse 55% 40% at 0% 0%, #000, transparent 75%);
+}
+.product .stage {
+  position: absolute; left: 50%; top: 44%; z-index: 2;
+  transform: translate(-50%, -50%) rotate(-7deg);
+}
+.product .stage .card { box-shadow: 18px 18px 0 var(--nk-text-main); border: 6px solid var(--nk-text-main); }
+.product .caption {
+  position: absolute; left: 0; right: 0; bottom: 92px; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.product .caption h1 {
+  font-family: 'Teko', sans-serif; font-weight: 700; font-size: 90px; line-height: .8;
+  text-transform: uppercase; color: var(--nk-text-main); letter-spacing: .01em;
+}
+.product .caption h1 span { color: var(--nk-primary); }
+.product .caption p {
+  padding: 14px 30px 12px;
+  font-weight: 800; font-size: 30px; letter-spacing: .12em; text-transform: uppercase;
+  color: #fff; background: var(--nk-text-main);
+  box-shadow: 8px 8px 0 var(--nk-primary);
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<template id="face">
+  <div class="speed"></div>
+  <div class="halftone"></div>
+  <div class="content">
+    <div class="stitch"></div>
+    <div class="sticker"><img src="logo/logo-nakama.png" alt="Nakama"></div>
+    <div class="kana">ギフトカード</div>
+    <div class="burst"><div class="amount"></div></div>
+    <div class="label">Tarjeta<span>de regalo</span></div>
+    <div class="stamp">Sin vencimiento</div>
+  </div>
+</template>
+<template id="back">
+  <div class="stripe"></div>
+  <div class="content">
+    <div class="stripe-title">Tarjeta de regalo</div>
+    <div class="mini-logo"><img src="logo/logo-nakama.png" alt="Nakama"></div>
+    <div class="code-zone"><b>CÓDIGO</b></div>
+    <ol class="steps">
+      <li><strong>1</strong>Elige tus prendas en<br>nakamabordados.com</li>
+      <li><strong>2</strong>Al pagar, abre «¿Tienes una tarjeta de regalo?»</li>
+      <li><strong>3</strong>Escribe el código y aplica tu saldo</li>
+    </ol>
+    <div class="fine"><span>Trata este código como efectivo.</span><em>Sin vencimiento</em></div>
+  </div>
+</template>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var view = params.get('view') || 'face';
+  var amount = parseInt(params.get('amount') || '500', 10);
+  var root = document.getElementById('root');
+
+  function card(trimWidth, bleed, extra) {
+    var el = document.createElement('div');
+    var isBack = view === 'print-back';
+    el.className = 'card ' + (isBack ? 'back' : 't' + amount) + (extra ? ' ' + extra : '');
+    el.style.setProperty('--trim-w', trimWidth + 'px');
+    el.style.setProperty('--bleed', bleed + 'px');
+    el.appendChild(document.getElementById(isBack ? 'back' : 'face').content.cloneNode(true));
+    var amountEl = el.querySelector('.amount');
+    if (amountEl) {
+      var label = '$' + amount.toLocaleString('en-US');
+      amountEl.innerHTML = label + '<small>MXN</small>';
+      if (label.length > 4) { amountEl.classList.add('long'); }
+    }
+    return el;
+  }
+
+  if (view === 'product') {
+    var product = document.createElement('div');
+    product.className = 'product';
+    var stage = document.createElement('div');
+    stage.className = 'stage';
+    stage.appendChild(card(900, 0, 'rounded'));
+    product.appendChild(stage);
+    var caption = document.createElement('div');
+    caption.className = 'caption';
+    caption.innerHTML = '<h1>Tarjeta de regalo <span>Nakama</span></h1><p>Le llega por correo · Sin vencimiento</p>';
+    product.appendChild(caption);
+    root.appendChild(product);
+  } else if (view === 'face') {
+    root.appendChild(card(1012, 0, 'rounded'));
+  } else {
+    // 85.6 mm a 300 dpi = 1011 px; 3 mm de sangrado = 35.4 px por lado.
+    root.appendChild(card(1011, 35.5, ''));
+  }
+
+  document.fonts.ready.then(function () { document.body.setAttribute('data-ready', '1'); });
+})();
+</script>
+</body>
+</html>

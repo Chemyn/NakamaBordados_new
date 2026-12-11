@@ -25,12 +25,27 @@ final class Nakama_Affiliates_Orders {
 			if ( method_exists( $item, 'get_meta' ) && 'yes' === $item->get_meta( '_nakama_affiliate_benefit' ) ) {
 				continue;
 			}
+			if ( self::is_gift_card_line( $item ) ) {
+				continue;
+			}
 			if ( method_exists( $item, 'get_subtotal' ) ) {
 				$total += max( 0.0, (float) $item->get_subtotal() );
 			}
 		}
 
 		return Nakama_Affiliates_Domain::money( $total );
+	}
+
+	/** Gift cards are stored value, not merchandise: they never earn commission. */
+	private static function is_gift_card_line( $item ) {
+		if ( method_exists( $item, 'get_meta' ) && 'yes' === $item->get_meta( '_nakama_gift_card' ) ) {
+			return true;
+		}
+		if ( ! function_exists( 'get_post_meta' ) || ! method_exists( $item, 'get_product_id' ) ) {
+			return false;
+		}
+		$product_id = (int) $item->get_product_id();
+		return $product_id > 0 && 'yes' === get_post_meta( $product_id, '_nakama_gift_card', true );
 	}
 
 	/** Persist only a server-resolved affiliate primary. */
