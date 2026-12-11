@@ -48,7 +48,8 @@ describe('Nakama Hero', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(resolve => { respond = resolve; })));
     const { container } = render(<LanguageProvider><HomeClientPage bestSellers={[]} /></LanguageProvider>);
 
-    expect(screen.getByRole('heading', { name: 'Domina el Grand Line' })).toBeVisible();
+    expect(screen.getByText('Domina el Grand Line')).toBeVisible();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(container.querySelector('video, picture')).toBeNull();
 
     await act(async () => {

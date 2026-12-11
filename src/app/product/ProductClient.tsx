@@ -334,8 +334,9 @@ export default function ProductClient({ initialProduct: product, relatedProducts
           <div className="nk-detail-gallery">
             {/* Título solo móvil: en <=1024px el grid es 1 columna y la galería
                 quedaba antes que el título; este duplicado lo pone arriba y el
-                original (dentro de .nk-detail-info) se oculta vía CSS. */}
-            <h1 className="nk-detail-title nk-detail-title-mobile" style={{ textShadow: '2px 2px 0px var(--nk-accent)' }}>{product.name}</h1>
+                original (dentro de .nk-detail-info) queda solo para lectores de
+                pantalla y buscadores. Es un <p> para que haya un único <h1>. */}
+            <p className="nk-detail-title nk-detail-title-mobile font-display" aria-hidden="true" style={{ textShadow: '2px 2px 0px var(--nk-accent)' }}>{product.name}</p>
             <div 
               ref={imgRef}
               className="nk-main-image-wrapper nk-manga-border" 
@@ -416,27 +417,16 @@ export default function ProductClient({ initialProduct: product, relatedProducts
                     {product.rating ? product.rating.toFixed(1) : '5.0'} / 5.0 ({dbReviews.length} {t('product.reviews_label')})
                   </span>
                 </div>
-              ) : (
-                <div
-                  className="nk-info-rating"
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', cursor: 'pointer' }}
-                  onClick={() => {
-                    setActiveTab('reviews');
-                    setShowReviewForm(true);
-                    const el = document.querySelector('.nk-detail-tabs-section');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                >
-                  <div style={{ display: 'flex', color: 'var(--nk-text-sec)', opacity: 0.4 }}>
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <span key={i} className="material-icons-outlined" style={{ fontSize: '1.2rem' }}>star_border</span>
-                    ))}
-                  </div>
-                  <span className="small text-muted font-display uppercase tracking-wider" style={{ fontWeight: 800, fontSize: '0.8rem', letterSpacing: '0.5px', textDecoration: 'underline' }}>
-                    Sé el primero en calificar
+              ) : product.salesCount > 0 ? (
+                // Sin reseñas todavía: 5 estrellas vacías restaban confianza.
+                // Se muestra la prueba social que sí existe (piezas vendidas).
+                <div className="nk-info-rating" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '15px' }}>
+                  <span className="material-icons-outlined" aria-hidden="true" style={{ fontSize: '1.1rem', color: 'var(--nk-accent)' }}>local_fire_department</span>
+                  <span className="small text-muted font-display uppercase tracking-wider" style={{ fontWeight: 800, fontSize: '0.8rem', letterSpacing: '0.5px' }}>
+                    {product.salesCount} {product.salesCount === 1 ? 'vendido' : 'vendidos'}
                   </span>
                 </div>
-              )}
+              ) : null}
             
             <div className="nk-info-price" style={{ display: 'flex', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
                 <p className="nk-detail-price" style={{ fontSize: 'clamp(1.8rem, 6.5vw, 2.5rem)', margin: 0 }}>

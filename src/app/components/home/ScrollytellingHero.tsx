@@ -55,9 +55,11 @@ export default function ScrollytellingHero({ heroSources }: { heroSources?: Home
           </span>
           {/* El tamaño lo gobierna .nk-section-title (clamp global con
               !important); un fontSize inline aquí es código muerto. */}
-          <h1 className="nk-section-title" style={{ color: 'white', textShadow: '4px 4px 0px #000', lineHeight: 0.9, marginBottom: '30px' }}>
+          {/* Lema visual: no es el <h1> de la página (ese es el título
+              descriptivo de la intro), para tener un solo <h1> por página. */}
+          <p className="nk-section-title font-display" style={{ color: 'white', textShadow: '4px 4px 0px #000', lineHeight: 0.9, marginBottom: '30px' }}>
             {t('hero.scrolly.title')}
-          </h1>
+          </p>
           <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/store" className="nk-btn nk-btn-hero nk-manga-border" style={{ boxShadow: 'var(--nk-manga-shadow-lg)' }}>
                EXPLORAR TIENDA
