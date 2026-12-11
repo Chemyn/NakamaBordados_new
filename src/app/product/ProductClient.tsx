@@ -77,12 +77,19 @@ export default function ProductClient({ initialProduct: product, relatedProducts
   // Enlace del correo de solicitud de reseña (?resena=1): abre el formulario.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('resena') !== '1') return;
-    const timer = window.setTimeout(() => {
+    const openTimer = window.setTimeout(() => {
       setActiveTab('reviews');
       setShowReviewForm(true);
-      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 0);
-    return () => window.clearTimeout(timer);
+    // El desplazamiento espera a que la ficha termine de acomodarse (imágenes y
+    // restauración de scroll del router); si no, vuelve arriba.
+    const scrollTimer = window.setTimeout(() => {
+      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 600);
+    return () => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(scrollTimer);
+    };
   }, []);
 
   const handleReviewPhotos = (e: React.ChangeEvent<HTMLInputElement>) => {

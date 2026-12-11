@@ -109,6 +109,13 @@
   opacity: 0.85;
 }
 
+/* En móvil la barra de navegación fija mide ~68px y taparía la ruta. */
+@media (max-width: 991px) {
+  .breadcrumbs {
+    margin-top: 1.75rem;
+  }
+}
+
 .hero .breadcrumbs a {
   color: inherit;
   padding: 0;
