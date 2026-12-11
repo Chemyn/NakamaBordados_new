@@ -9,6 +9,14 @@
 RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.nakamabordados\.com$ [NC]
 RewriteRule ^(.*)$ https://nakamabordados.com/$1 [R=301,L]
+
+# HTTP -> HTTPS (301). Sin esto http:// servía una copia del sitio (contenido
+# duplicado para Google). Se respeta X-Forwarded-Proto por si hay un proxy
+# delante, y se deja pasar el reto de AutoSSL de cPanel.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/ [NC]
+RewriteRule ^(.*)$ https://nakamabordados.com/$1 [R=301,L]
 </IfModule>
 
 # BEGIN Imagify: webp file type
