@@ -1,16 +1,16 @@
 # Graph Report - NakamaBordados  (2026-12-11)
 
 ## Corpus Check
-- 1994 files · ~14,057,757 words
+- 1994 files · ~14,059,596 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 22304 nodes · 29197 edges · 1643 communities (1357 shown, 210 thin omitted)
+- 22307 nodes · 29202 edges · 1656 communities (1377 shown, 206 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 988 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b3c18db`
+- Built from commit: `3f52bb10`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,7 @@
 - Nakama_Drops_Admin
 - mobile/package.json
 - dependencies
-- apiOrigin
+- src/app/context/CartContext.tsx
 - nakama-checkout-tools.php
 - expo
 - src/lib/analytics.ts
@@ -77,7 +77,7 @@
 - mobile/tsconfig.json
 - Nakama_Cart
 - nakama-affiliates-requests-test.php
-- src/lib/products-api.ts
+- apiOrigin
 - scripts/init-db.js
 - clean-lang.js
 - Nakama_Campaigns
@@ -120,7 +120,7 @@
 - eslint.config.mjs
 - mobile/AGENTS.md
 - vitest.config.ts
-- Product
+- useLanguage
 - AffiliateSnapshotOrder
 - Nakama_Affiliates_Repository
 - src/app/data/products.ts
@@ -149,7 +149,7 @@
 - Nakama_Affiliates_REST
 - nakama-cotizacion-lead/src/app/mi-cuenta/page.tsx
 - Nakama_Affiliates_Repository
-- mobile/src/lib/safe-area.ts
+- OrderDetailScreen
 - Nakama_Drops_Pricing
 - tests/nakama-drops-hooks-test.php
 - FakeTransferSource
@@ -165,9 +165,9 @@
 - nakama-hero-manager.php
 - nakama-cotizacion-lead/src/lib/affiliates-api.ts
 - Nakama_Settings
-- Nakama_Affiliates_Benefits
+- Nakama_Affiliates_Domain
 - Nakama_Affiliates_Repository
-- nk-meta-match/mobile/src/app/(tabs)/index.tsx
+- nakama-cotizacion-lead/src/app/context/AuthContext.tsx
 - Nakama_Sales_Carts
 - FakeFee
 - nk-meta-match/src/lib/affiliates-api.ts
@@ -188,11 +188,11 @@
 - FakeResponse
 - nakama-cotizacion-lead/src/app/data/products.ts
 - nk-meta-match/src/app/data/products.ts
-- Nakama_Affiliates_Domain
+- Nakama_Affiliates_Refunds
 - FakeCheckoutOrder
 - FakeLineItem
 - apiOrigin
-- Nakama_Affiliates_Domain
+- src/lib/products-api.ts
 - nakama-cotizacion-lead/nakama-checkout-tools.php
 - nakama-cotizacion-lead/src/lib/products-api.ts
 - nakama-cotizacion-lead/src/app/cotizador/App.tsx
@@ -239,7 +239,7 @@
 - nakama-cotizacion-lead/mobile/package.json
 - nakama-cotizacion-lead/mobile/src/components/StockRow.tsx
 - Nakama_Affiliates_REST
-- nakama-cotizacion-lead/src/app/layout.tsx
+- nakama-cotizacion-lead/src/lib/analytics.ts
 - marketingskills-stage-b985a4d/AGENTS.md
 - Common Agent Operations
 - Entrega 1 — Acceso, código, ventas y comisión
@@ -251,7 +251,7 @@
 - nk-meta-match/src/lib/warehouse-api.ts
 - nk-meta-match/tests/nakama-affiliates-refunds-test.php
 - Nakama_Affiliates_Admin
-- Nakama_Affiliates_Refunds
+- Nakama_Affiliates_Domain
 - Generative AI Tools for Ad Creative
 - The Templates
 - squarespace-forms.js
@@ -270,11 +270,12 @@
 - PackagingTests
 - Common Agent Operations
 - Zapier
-- nk-meta-match/mobile/src/components/UpdateBanner.tsx
+- nakama-cotizacion-lead/src/app/ropa-anime/collections.ts
 - Browser-side tracking: the complete free path
 - Common Agent Operations
 - Common Agent Operations
 - dependencies
+- ads/SKILL.md
 - check-hidden-content.test.cjs
 - The 17 sections (scored 0–5 each)
 - Measurement Framework — KPIs, North Stars, Cadence
@@ -339,7 +340,7 @@
 - Nakama_Drops_Repository
 - nk-meta-match/tests/nakama-discounts-test.php
 - Códigos públicos de descuento para Nakama Discounts
-- Nakama_Affiliates_Requests
+- Nakama_Affiliates_Benefits
 - nakama-cotizacion-lead/nakama-changelog/nakama-changelog.php
 - nakama-cotizacion-lead/tests/nakama-affiliates-permissions-test.php
 - WC_Order
@@ -356,6 +357,7 @@
 - Códigos públicos de descuento para Nakama Discounts
 - nk-meta-match/nakama-changelog/nakama-changelog.php
 - nk-meta-match/tests/nakama-affiliates-permissions-test.php
+- ad-creative/SKILL.md
 - Natural Transitions
 - Customer Research
 - Email Sequence Design
@@ -513,7 +515,7 @@
 - Mixpanel
 - Production Quality Review and Rework
 - Nakama Afiliados: atribución, comisiones y programa mensual de prendas
-- Nakama_Affiliates_Discounts
+- Nakama_GC_Issuance
 - Nakama_Cart
 - nakama-static-snapshots.php
 - Nakama_Affiliates_Repository
@@ -537,16 +539,16 @@
 - Sanity
 - Common Agent Operations
 - Common Agent Operations
-- Nakama_Settings
+- Nakama_Campaigns
 - nk-meta-match/src/app/almacen/page.tsx
 - Nakama_Affiliates_Repository
-- Nakama_Customer_History
+- Nakama_Account
 - product-seo.ts
 - nakama-cotizacion-lead/mobile/src/app/(tabs)/index.tsx
 - Nakama_Drops_Pricing
 - nakama-cotizacion-lead/src/lib/db.ts
 - FakeTransferSource
-- Partner Program & Tools Registry — Rules & Boundaries
+- Contributing
 - Ploy
 - iOS-Native Reveal Video Ads (iMessage, ChatGPT, Apple Notes, AirDrop)
 - creative-research-automation.md
@@ -577,7 +579,7 @@
 - nk-meta-match/src/lib/db.ts
 - FakeTransferSource
 - nakama-cotizacion-lead/mobile/src/components/UpdateBanner.tsx
-- Nakama_Customer_History
+- nakama-cotizacion-lead/src/app/produccion/page.tsx
 - nakama-cotizacion-lead/tests/nakama-affiliates-codes-test.php
 - Nakama_Affiliates_Repository
 - Google Search Playbook (B2B)
@@ -587,7 +589,7 @@
 - Competitor Profiling
 - Structural Patterns
 - Customer Research — Interviews & Surveys (Primary Research)
-- mobile/src/app/(tabs)/patrones.tsx
+- nakama-cotizacion-lead/src/app/almacen/page.tsx
 - SEO & Content
 - Marketing Loops
 - Influencing Behavior & Persuasion
@@ -606,7 +608,7 @@
 - SEOmator
 - SignalShelf
 - Truelist
-- useLanguage
+- src/app/context/LanguageContext.tsx
 - nakama-gift-cards-test-stubs.php
 - nakama-review-requests-test.php
 - nk-meta-match/tests/nakama-affiliates-codes-test.php
@@ -732,7 +734,7 @@
 - Magister
 - Common Agent Operations
 - ScrapeCreators
-- Nakama_Affiliates_Closures
+- nk-meta-match/src/app/produccion/page.tsx
 - Operación de Nakama Afiliados
 - Nakama Producción (app Android)
 - nakama_quote_payment_eligibility
@@ -754,7 +756,7 @@
 - Positioning and Consensus in AI Answers
 - Multichannel Cadence
 - MCP Tool Reference for Competitor Profiling
-- Domain-Level Intelligence
+- DataForSEO MCP Tools
 - Phase 1: Site Scraping (Firecrawl or WebFetch)
 - Section Templates for Competitor Pages
 - Competitor & Alternative Pages
@@ -925,7 +927,7 @@
 - Panel administrativo
 - nakama-cotizacion-lead/mobile/src/app/_layout.tsx
 - nakama-cotizacion-lead/mobile/tsconfig.json
-- Nakama_Admin
+- mobile/src/app/(tabs)/index.tsx
 - Nakama_Context
 - nakama-cotizacion-lead/scripts/clean-lang.js
 - GC_Fake_Item
@@ -934,9 +936,9 @@
 - Nakama_Cart
 - nakama-cotizacion-lead/tests/nakama-drops-hooks-test.php
 - sync-partners.mjs
-- Nakama_Affiliates_Evidence
+- mobile/src/components/UpdateBanner.tsx
 - Core Principles
-- Ubersuggest MCP Tools (alternative to DataForSEO)
+- Alternative Stack: Another SEO Data Source + WebFetch
 - snippets/calendly.js
 - forminator.js
 - hubspot-forms.js
@@ -1044,7 +1046,7 @@
 - trustpilot-search-paging.test.cjs
 - wistia-project-public.test.cjs
 - zapier-webhook.test.cjs
-- Prospecting and Outreach
+- nakama-cotizacion-lead/src/app/terminos-y-condiciones/page.tsx
 - apollo.js
 - beehiiv.js
 - brevo.js
@@ -1073,7 +1075,7 @@
 - nk-meta-match/mobile/src/app/_layout.tsx
 - nk-meta-match/mobile/tsconfig.json
 - nakama-gift-cards-exclusions-test.php
-- Nakama_Affiliates_Permissions
+- Nakama_Settings
 - nk-meta-match/scripts/clean-lang.js
 - nk-meta-match/src/app/produccion/ProductionReports.tsx
 - nk-meta-match/src/lib/production-pdf-batch.ts
@@ -1100,7 +1102,7 @@
 - Follow-Up Sequences
 - LinkedIn Outreach
 - Handling Replies
-- src/app/produccion/page.tsx
+- GC_Fake_Cart
 - Essential Sections
 - Product Marketing Context
 - Copywriting Principles
@@ -1123,7 +1125,7 @@
 - Pitch Templates by Angle
 - Podcast Guest Prep
 - Hidden Signals
-- Awareness-Based Headline Creative
+- nk-meta-match/mobile/src/app/(tabs)/patrones.tsx
 - Finding What Moved the Curve
 - Where They're Weak
 - Zapier Cross-Tool Patterns
@@ -1227,13 +1229,13 @@
 - .get_campaigns
 - nakama-cotizacion-lead/scripts/clone-db.js
 - nakama-cotizacion-lead/tests/nakama-affiliates-installer-test.php
-- The Creative Strategy Loop
+- Partner Program & Tools Registry — Rules & Boundaries
 - .get_campaigns
 - src/app/almacen/page.tsx
 - Common Sample Size Mistakes
 - Sample Size Quick Reference Tables
 - Metrics Selection
-- Static Ad Template Library
+- nakama-cotizacion-lead/src/app/produccion/ProductionReports.tsx
 - Team Voices
 - Nakama_Shipping
 - Format Volatility — Which Content Formats AI Cites (and How Fast That Changes)
@@ -1307,7 +1309,7 @@
 - graphify reference: query, path, explain
 - Project DevLog: NakamaBordados_new
 - Código y atribución
-- OrderDetailScreen
+- nk-meta-match/mobile/src/lib/safe-area.ts
 - Nakama_Affiliates_Installer
 - .get_campaigns
 - nk-meta-match/scripts/clone-db.js
@@ -1325,13 +1327,13 @@
 - FakeResponse
 - WP_REST_Request
 - FakeDiscountSession
-- Before Starting
-- Platform Specs
+- nakama-cotizacion-lead/src/lib/production-pdf-batch.ts
+- AISA Quick Start
 - Duration Calculator
 - Sequential Testing
 - Core Principles
-- ChatGPT Ads
-- The Operating Check: Weekly Account Review That Ends in a Decision
+- Nakama_Admin
+- Ubersuggest MCP Tools (alternative to DataForSEO)
 - Auditoría de marketing y SEO: Nakama Bordados
 - nakama-review-requests.php
 - Agent Defaults: When the Agent Picks the Vendor
@@ -1429,7 +1431,7 @@
 - Common Mistakes
 - Running the Test
 - Ship Post: Build-in-Public Posts From the Commit Log
-- Writing Quality Standards
+- Headline Formulas
 - Marketing Site Events
 - Product/App Events
 - Custom Dimensions and Metrics
@@ -1533,6 +1535,8 @@
 - Output Format
 - Choosing Your Playbook
 - Quality Checks
+- Nakama_Customer_History
+- Tool Awareness Eval
 - run-official-validator-regression.sh
 - validate-skills-official.sh
 - nk-meta-match/check-port.js
@@ -1571,17 +1575,29 @@
 - nk-meta-match/vitest.config.ts
 - Nakama_Affiliates_Codes
 - Nakama_Customer_History
-- Payback Period Budgeting
+- Domain-Level Intelligence
+- Core Principles
 - Posting Strategy
 - nakama-gift-cards/assets/js/checkout.js
-- Clarity & Message-Market Fit
-- Page Structure Templates
+- Single-skill release ZIPs
+- documentation.md
+- skill-update.md
+- Before Starting
 - X (Twitter) Algorithm Playbook
-- Before Writing
-- Providing Evidence
-- No AI Tells
+- Audience Understanding & Targeting
+- Reporting & Analysis
+- Common Mistakes to Avoid
+- Firecrawl Tools
+- AISA integration evals
+- Nakama_MSI
 - gracias/layout.tsx
 - set-print-dpi.py
+- new-skill.md
+- Campaign Structure Best Practices
+- Campaign Optimization
+- Creative Best Practices
+- AISA Marketing Data Coverage
+- Landing Page Alignment (the headline-mirror trick)
 
 ## God Nodes (most connected - your core abstractions)
 1. `Recent Changes` - 147 edges
@@ -1596,21 +1612,21 @@
 10. `apiOrigin()` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `read_snapshot()` --calls--> `nakama_snapshot_path()`  [INFERRED]
-  tests/nakama-static-snapshots-test.php → nakama-static-snapshots.php
 - `nakama_changelog_group_presentation()` --calls--> `sanitize_title()`  [INFERRED]
   nakama-changelog/nakama-changelog.php → tests/nakama-gift-cards-test-stubs.php
 - `nakama_changelog_git_commits()` --calls--> `current_time()`  [INFERRED]
   nakama-changelog/nakama-changelog.php → tests/nakama-gift-cards-test-stubs.php
-- `nakama_changelog_handle_manual_refresh()` --calls--> `delete_transient()`  [INFERRED]
-  nakama-changelog/nakama-changelog.php → tests/nakama-gift-cards-test-stubs.php
 - `checkbox_html()` --calls--> `Nakama_Checkout_Restock`  [INFERRED]
   tests/nakama-checkout-restock-test.php → nakama-checkout-restock.php
+- `nakama_get_order_confirmation()` --calls--> `nakama_meta_purchase_can_fallback()`  [INFERRED]
+  nakama-checkout-tools.php → nakama-meta-purchase.php
+- `nakama_meta_is_quote_submission()` --calls--> `nakama_is_quote_request()`  [INFERRED]
+  nakama-meta-purchase.php → nakama-checkout-tools.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (1643 total, 210 thin omitted)
+## Communities (1656 total, 206 thin omitted)
 
 ### Community 0 - "tests/nakama-discounts-admin-ui-test.php"
 Cohesion: 0.11
@@ -1621,8 +1637,8 @@ Cohesion: 0.11
 Nodes (55): nakama_products_bump_cache(), nakama_wh_apply_delta(), nakama_wh_apply_variation_status(), nakama_wh_catalog_maps_table(), nakama_wh_catalog_product_out(), nakama_wh_color_canonical(), nakama_wh_compare_items(), nakama_wh_effective_stock() (+47 more)
 
 ### Community 2 - "src/lib/production-api.ts"
-Cohesion: 0.21
-Nodes (26): formatDuration(), ProduccionPage(), authenticatedFetch(), authHeaders(), deleteProductionPdf(), fetchProductionAccess(), fetchProductionOrderDetail(), fetchProductionOrders() (+18 more)
+Cohesion: 0.12
+Nodes (39): AccessState, ColState, ColVariant, EMPTY_COL, formatDuration(), ProduccionPage(), Tab, Viewer (+31 more)
 
 ### Community 3 - "Modos automático y manual para códigos de Nakama Descuentos"
 Cohesion: 0.07
@@ -1630,7 +1646,7 @@ Nodes (28): Afiliados, Aplicación y cálculo, Campo promocional unificado, Coli
 
 ### Community 4 - "src/app/cotizador/App.tsx"
 Cohesion: 0.08
-Nodes (38): App(), availableGarmentPositions, getPositionSizeError(), capModelColors, capModels, GorrasConfig(), GorrasConfigProps, Marquee() (+30 more)
+Nodes (39): App(), availableGarmentPositions, getPositionSizeError(), capModelColors, capModels, GorrasConfig(), GorrasConfigProps, Marquee() (+31 more)
 
 ### Community 5 - "src/lib/warehouse-api.ts"
 Cohesion: 0.17
@@ -1638,19 +1654,19 @@ Nodes (32): ManualCatalogSkuPanel(), Notice, AlmacenPage(), adjustWarehouseStock
 
 ### Community 6 - "mobile/src/lib/auth.ts"
 Cohesion: 0.09
-Nodes (35): checkProductionAccess(), AuthContext, AuthProvider(), AuthValue, NO_ACCESS_MESSAGE, Status, fetchViewerName(), firstError() (+27 more)
+Nodes (36): checkProductionAccess(), AuthContext, AuthProvider(), AuthValue, NO_ACCESS_MESSAGE, Status, fetchViewerName(), firstError() (+28 more)
 
 ### Community 7 - "mobile/src/app/order/[id].tsx"
 Cohesion: 0.09
-Nodes (44): Busy, styles, formatDuration(), OrderDetailScreen(), styles, Edits, styles, Tab (+36 more)
+Nodes (42): Busy, styles, styles, Edits, styles, Tab, TABS, styles (+34 more)
 
 ### Community 8 - "mobile/src/lib/api.ts"
 Cohesion: 0.09
-Nodes (35): badge(), BoardScreen(), OrderCardProps, ORDER_DETAIL_KEY, ReviewInput, useOrderDetail(), ValidateInput, ORDERS_KEY (+27 more)
+Nodes (33): PatternsScreen(), ORDER_DETAIL_KEY, ReviewInput, useOrderDetail(), ValidateInput, PRODUCTION_PDFS_KEY, useProductionPdfs(), deleteProductionPdf() (+25 more)
 
 ### Community 9 - "mobile/src/components/StockRow.tsx"
-Cohesion: 0.09
-Nodes (31): WarehouseScreen(), TabsLayout(), ProductRowComponent(), STATUS, StockRow, StockRowBase(), StockRowProps, styles (+23 more)
+Cohesion: 0.10
+Nodes (30): WarehouseScreen(), TabsLayout(), ProductRowComponent(), STATUS, StockRow, StockRowBase(), StockRowProps, styles (+22 more)
 
 ### Community 11 - "mobile/package.json"
 Cohesion: 0.06
@@ -1660,9 +1676,9 @@ Nodes (35): expo, expo-application, expo-build-properties, expo-constants, expo-
 Cohesion: 0.07
 Nodes (30): dependencies, expo, expo-application, expo-build-properties, expo-constants, expo-device, expo-document-picker, expo-font (+22 more)
 
-### Community 13 - "apiOrigin"
-Cohesion: 0.05
-Nodes (55): CartPage(), cartContext, router, CheckoutPage(), cartContext, checkoutMocks, router, AbandonedCartCoupon() (+47 more)
+### Community 13 - "src/app/context/CartContext.tsx"
+Cohesion: 0.07
+Nodes (42): CartPage(), cartContext, router, CheckoutPage(), cartContext, checkoutMocks, router, AbandonedCartCoupon() (+34 more)
 
 ### Community 14 - "nakama-checkout-tools.php"
 Cohesion: 0.10
@@ -1674,7 +1690,7 @@ Nodes (28): backgroundColor, foregroundImage, adaptiveIcon, blockedPermissions, 
 
 ### Community 16 - "src/lib/analytics.ts"
 Cohesion: 0.06
-Nodes (46): Analytics(), BASE_STYLE, BrandIcon(), BrandName, ICONS, BuildUpdateNotice(), BuildUpdateNoticeProps, CookieBanner() (+38 more)
+Nodes (45): Analytics(), BASE_STYLE, BrandIcon(), BrandName, ICONS, BuildUpdateNotice(), BuildUpdateNoticeProps, CookieBanner() (+37 more)
 
 ### Community 17 - "nakama-affiliates-privacy-test.php"
 Cohesion: 0.05
@@ -1685,8 +1701,8 @@ Cohesion: 0.08
 Nodes (24): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+16 more)
 
 ### Community 19 - "mobile/src/app/(tabs)/ajustes.tsx"
-Cohesion: 0.10
-Nodes (27): PushSummary, SettingsScreen(), confirmSignOut(), styles, summarize(), BannerProps, styles, UpdateBanner() (+19 more)
+Cohesion: 0.20
+Nodes (16): PushSummary, SettingsScreen(), confirmSignOut(), styles, summarize(), listeners, publish(), resetPushState() (+8 more)
 
 ### Community 20 - "Nakama_Affiliates_Domain"
 Cohesion: 0.04
@@ -1820,9 +1836,9 @@ Nodes (7): compilerOptions, paths, strict, exclude, extends, include, expo/tscon
 Cohesion: 0.20
 Nodes (5): Nakama_Affiliates_Benefits, Nakama_Affiliates_Domain, Nakama_Affiliates_Products, DateTimeInterface, DateTimeZone
 
-### Community 62 - "src/lib/products-api.ts"
-Cohesion: 0.10
-Nodes (29): MaintenanceData, MaintenanceWrapper(), PUBLIC_CATALOG_PATHS, PUBLIC_CATALOG_PREFIXES, SocialLinks, SOCIALS, { useAuth, usePathname }, ProductsSearchResult (+21 more)
+### Community 62 - "apiOrigin"
+Cohesion: 0.05
+Nodes (48): readLink(), SalesCartPage(), openCheckout(), subscribeToLink(), mocks, BalanceState, GiftCardBalance(), MAINTENANCE_ENDPOINT() (+40 more)
 
 ### Community 63 - "scripts/init-db.js"
 Cohesion: 0.33
@@ -1922,7 +1938,7 @@ Nodes (3): Changelog automático desde Git, Cómo escribir una actualización, S
 
 ### Community 90 - "nakama-static-snapshots-test.php"
 Cohesion: 0.08
-Nodes (11): nakama_changelog_schedule_sync(), nakama_changelog_schedule_sync(), nakama_changelog_schedule_sync(), nakama_get_maintenance_status(), nakama_hero_rest_get(), nakama_products_list(), read_snapshot(), wp_mkdir_p() (+3 more)
+Nodes (10): nakama_changelog_schedule_sync(), nakama_changelog_schedule_sync(), nakama_changelog_schedule_sync(), nakama_get_maintenance_status(), nakama_hero_rest_get(), nakama_products_list(), wp_mkdir_p(), WP_REST_Request (+2 more)
 
 ### Community 91 - "This is NOT the Next.js you know"
 Cohesion: 0.50
@@ -1932,13 +1948,13 @@ Nodes (3): Cambios NK, graphify, This is NOT the Next.js you know
 Cohesion: 0.04
 Nodes (60): CartPage(), cartContext, router, CheckoutPage(), cartContext, checkoutMocks, router, AbandonedCartCoupon() (+52 more)
 
-### Community 111 - "Product"
-Cohesion: 0.08
-Nodes (44): DropCard(), DropCardProps, DropCountdown(), DropCountdownProps, twoDigits(), FreeShippingBadge(), ScrollContainer(), useDraggableScroll() (+36 more)
+### Community 111 - "useLanguage"
+Cohesion: 0.07
+Nodes (49): DropCard(), DropCardProps, DropCountdown(), DropCountdownProps, twoDigits(), FreeShippingBadge(), CategoriesExplore(), LazyCategorySection() (+41 more)
 
 ### Community 117 - "src/app/data/products.ts"
 Cohesion: 0.09
-Nodes (41): Navbar(), Language, CATEGORIES, fetchCategories(), fetchProductById(), fetchProducts(), fetchProductsByCategory(), getProductsByCategory() (+33 more)
+Nodes (45): Navbar(), Language, CATEGORIES, fetchCategories(), fetchProductById(), fetchProducts(), fetchProductsByCategory(), getProductsByCategory() (+37 more)
 
 ### Community 119 - "Nakama_Affiliates_Benefit_Orders"
 Cohesion: 0.22
@@ -1985,8 +2001,8 @@ Cohesion: 0.07
 Nodes (3): Nakama_Affiliates_Codes, Nakama_Affiliates_Discounts, Nakama_Affiliates_Profiles
 
 ### Community 136 - "nakama-changelog/nakama-changelog.php"
-Cohesion: 0.17
-Nodes (19): nakama_changelog_commit_items(), nakama_changelog_commit_paragraphs(), nakama_changelog_commit_release_id(), nakama_changelog_commit_subject(), nakama_changelog_date_display(), nakama_changelog_entries(), nakama_changelog_git_commits(), nakama_changelog_git_entry() (+11 more)
+Cohesion: 0.15
+Nodes (20): nakama_changelog_commit_items(), nakama_changelog_commit_paragraphs(), nakama_changelog_commit_release_id(), nakama_changelog_commit_subject(), nakama_changelog_date_display(), nakama_changelog_entries(), nakama_changelog_git_commits(), nakama_changelog_git_entry() (+12 more)
 
 ### Community 137 - "nakama-affiliates-rest-test.php"
 Cohesion: 0.06
@@ -1997,12 +2013,12 @@ Cohesion: 0.11
 Nodes (3): FakeCreatedOrder, wc_create_order(), WC_Order_Item_Fee
 
 ### Community 139 - "nk-meta-match/nakama-products-api.php"
-Cohesion: 0.13
-Nodes (28): nakama_get_maintenance_status(), nakama_products_add_cors(), nakama_products_attribute_key_map(), nakama_products_build_product(), nakama_products_build_variation(), nakama_products_cache_key(), nakama_products_cache_version(), nakama_products_catalog_clean_text() (+20 more)
+Cohesion: 0.14
+Nodes (27): nakama_get_maintenance_status(), nakama_products_add_cors(), nakama_products_attribute_key_map(), nakama_products_build_product(), nakama_products_build_variation(), nakama_products_cache_key(), nakama_products_cache_version(), nakama_products_catalog_clean_text() (+19 more)
 
 ### Community 140 - "src/app/mi-cuenta/page.tsx"
-Cohesion: 0.03
-Nodes (73): readLink(), SalesCartPage(), openCheckout(), subscribeToLink(), mocks, AuthContext, AuthContextType, AuthProvider() (+65 more)
+Cohesion: 0.04
+Nodes (55): normalizeShipping(), PersonalDetailsEditor(), PersonalDetailsProps, SaveProfile, SaveResult, ShippingAddressEditor(), ShippingAddressProps, AccountProgress() (+47 more)
 
 ### Community 141 - "src/lib/db.ts"
 Cohesion: 0.21
@@ -2013,8 +2029,12 @@ Cohesion: 0.07
 Nodes (3): Nakama_Affiliates_Documents, Nakama_Affiliates_REST, WP_REST_Request
 
 ### Community 143 - "nakama-cotizacion-lead/src/app/mi-cuenta/page.tsx"
-Cohesion: 0.04
-Nodes (51): normalizeShipping(), PersonalDetailsEditor(), PersonalDetailsProps, SaveProfile, SaveResult, ShippingAddressEditor(), ShippingAddressProps, AccountProgress() (+43 more)
+Cohesion: 0.05
+Nodes (41): AccountProgress(), AccountProgressProps, AccountProgressStep, steps, AccountSection, AccountSectionId, AccountSectionNav(), AccountSectionNavProps (+33 more)
+
+### Community 145 - "OrderDetailScreen"
+Cohesion: 0.40
+Nodes (4): formatDuration(), OrderDetailScreen(), ANDROID_SYSTEM_NAV_CLEARANCE, bottomActionPadding()
 
 ### Community 148 - "FakeTransferSource"
 Cohesion: 0.13
@@ -2044,17 +2064,21 @@ Nodes (9): nakama_hero_default_config(), nakama_hero_get_config(), nakama_hero_h
 Cohesion: 0.06
 Nodes (55): AffiliateDashboard(), mxn, mocks, AffiliateEvidence(), Props, slots, Urls, AffiliateProductRequest() (+47 more)
 
-### Community 166 - "nk-meta-match/mobile/src/app/(tabs)/index.tsx"
-Cohesion: 0.23
-Nodes (12): badge(), BoardScreen(), styles, OrderCard, OrderCardProps, ORDERS_KEY, useOrders(), fetchProductionOrders() (+4 more)
+### Community 164 - "Nakama_Affiliates_Domain"
+Cohesion: 0.05
+Nodes (6): Nakama_Affiliates_Benefits, Nakama_Affiliates_Closures, Nakama_Affiliates_Domain, DateTimeInterface, DateTimeZone, Nakama_Affiliates_Orders
+
+### Community 166 - "nakama-cotizacion-lead/src/app/context/AuthContext.tsx"
+Cohesion: 0.10
+Nodes (26): AuthContext, AuthContextType, AuthProvider(), Customer, Order, OrderMeta, RegisterInput, normalizeShipping() (+18 more)
 
 ### Community 169 - "nk-meta-match/src/lib/affiliates-api.ts"
 Cohesion: 0.06
 Nodes (55): AffiliateDashboard(), mxn, mocks, AffiliateEvidence(), Props, slots, Urls, AffiliateProductRequest() (+47 more)
 
 ### Community 172 - "useLanguage"
-Cohesion: 0.04
-Nodes (58): h2Style, leadStyle, liStyle, markerStyle, PrivacyPage(), pStyle, secStyle, ulStyle (+50 more)
+Cohesion: 0.06
+Nodes (38): AffiliateCodeField(), mocks, BuildUpdateNotice(), BuildUpdateNoticeProps, Footer(), CategoriesExplore(), LazyCategorySection(), ScrollContainer() (+30 more)
 
 ### Community 173 - "Platform Limits Reference"
 Cohesion: 0.18
@@ -2066,7 +2090,7 @@ Nodes (9): File Structure, Global Constraints, Modos automático y manual para c
 
 ### Community 178 - "nakama-cotizacion-lead/src/app/context/CartContext.tsx"
 Cohesion: 0.07
-Nodes (41): CartPage(), cartContext, router, CheckoutPage(), cartContext, checkoutMocks, router, AbandonedCartCoupon() (+33 more)
+Nodes (44): CartPage(), cartContext, router, CheckoutPage(), cartContext, checkoutMocks, router, AbandonedCartCoupon() (+36 more)
 
 ### Community 182 - "nakama-cotizacion-lead/mobile/src/app/order/[id].tsx"
 Cohesion: 0.09
@@ -2074,7 +2098,7 @@ Nodes (42): Busy, styles, styles, Edits, styles, Tab, TABS, styles (+34 more)
 
 ### Community 185 - "nk-meta-match/mobile/src/app/order/[id].tsx"
 Cohesion: 0.09
-Nodes (42): Busy, styles, styles, Edits, styles, Tab, TABS, styles (+34 more)
+Nodes (44): Busy, styles, formatDuration(), OrderDetailScreen(), styles, Edits, styles, Tab (+36 more)
 
 ### Community 187 - "FakeResponse"
 Cohesion: 0.40
@@ -2082,31 +2106,31 @@ Nodes (3): FakeResponse, FakeResponse, rest_ensure_response()
 
 ### Community 188 - "nakama-cotizacion-lead/src/app/data/products.ts"
 Cohesion: 0.09
-Nodes (44): Navbar(), CATEGORIES, fetchCategories(), fetchProductById(), fetchProducts(), fetchProductsByCategory(), getProductsByCategory(), PRODUCTS (+36 more)
+Nodes (43): Navbar(), SearchBar(), useCurrency(), CATEGORIES, fetchCategories(), fetchProductById(), fetchProductsByCategory(), getProductsByCategory() (+35 more)
 
 ### Community 189 - "nk-meta-match/src/app/data/products.ts"
 Cohesion: 0.08
 Nodes (48): LazyCategorySection(), Navbar(), SearchBar(), Language, CATEGORIES, fetchCategories(), fetchProductById(), fetchProducts() (+40 more)
 
-### Community 190 - "Nakama_Affiliates_Domain"
-Cohesion: 0.06
-Nodes (8): Nakama_Affiliates_Commissions, Nakama_Affiliates_Currency, Nakama_Affiliates_Domain, DateTimeInterface, DateTimeZone, Nakama_Affiliates_Orders, Nakama_Affiliates_Refunds, DateTimeInterface
+### Community 190 - "Nakama_Affiliates_Refunds"
+Cohesion: 0.10
+Nodes (4): Nakama_Affiliates_Commissions, Nakama_Affiliates_Currency, Nakama_Affiliates_Refunds, DateTimeInterface
 
 ### Community 193 - "apiOrigin"
 Cohesion: 0.06
 Nodes (41): readLink(), SalesCartPage(), openCheckout(), subscribeToLink(), mocks, MAINTENANCE_ENDPOINT(), MaintenanceToggle(), MaintenanceData (+33 more)
 
-### Community 194 - "Nakama_Affiliates_Domain"
-Cohesion: 0.05
-Nodes (6): Nakama_Affiliates_Benefits, Nakama_Affiliates_Closures, Nakama_Affiliates_Domain, DateTimeInterface, DateTimeZone, Nakama_Affiliates_Orders
+### Community 194 - "src/lib/products-api.ts"
+Cohesion: 0.13
+Nodes (19): ClothingCollectionPage(), ClothingCollection, clothingCollections, collectionMetadata(), productsForCollection(), metadata, metadata, apiFetchProductBySlug() (+11 more)
 
 ### Community 195 - "nakama-cotizacion-lead/nakama-checkout-tools.php"
 Cohesion: 0.09
 Nodes (36): nakama_add_quote_batch_to_wc_cart(), nakama_add_quote_to_wc_cart(), nakama_can_resume_quote_checkout_order(), nakama_cart_bridge_handler(), nakama_check_coupon_logic(), nakama_checkout_bridge_apply_promotion(), nakama_checkout_return_url(), nakama_create_quote_order() (+28 more)
 
 ### Community 196 - "nakama-cotizacion-lead/src/lib/products-api.ts"
-Cohesion: 0.06
-Nodes (51): DropCard(), DropCardProps, DropCountdown(), DropCountdownProps, twoDigits(), getPricing(), ProductPrice(), CartItem (+43 more)
+Cohesion: 0.07
+Nodes (44): DropCard(), DropCardProps, DropCountdown(), DropCountdownProps, twoDigits(), FreeShippingBadge(), getPricing(), ProductPrice() (+36 more)
 
 ### Community 197 - "nakama-cotizacion-lead/src/app/cotizador/App.tsx"
 Cohesion: 0.09
@@ -2117,20 +2141,24 @@ Cohesion: 0.09
 Nodes (36): App(), availableGarmentPositions, getPositionSizeError(), capModelColors, capModels, GorrasConfig(), GorrasConfigProps, Marquee() (+28 more)
 
 ### Community 199 - "Ad Creative"
-Cohesion: 0.06
-Nodes (32): 1. Break into sub-tasks, 2. Generate in waves, 3. Quality filter, Ad Creative, Batch Generation Workflow, Bulk CSV Output, Common Mistakes, Creative Review Page (client / stakeholder approval) (+24 more)
+Cohesion: 0.04
+Nodes (49): 1. Break into sub-tasks, 1. Platform & Format, 2. Generate in waves, 2. Product & Offer, 3. Audience & Intent, 3. Quality filter, 4. Performance Data (if iterating), 5. Constraints (+41 more)
 
 ### Community 200 - "Signup Flow CRO"
 Cohesion: 0.04
 Nodes (47): 1. Minimize Required Fields, 2. Show Value Before Asking for Commitment, 3. Reduce Perceived Effort, 4. Remove Uncertainty, At the Form Level, Audit Findings, B2B SaaS Trial, B2C App (+39 more)
+
+### Community 201 - "Nakama_Affiliates_Repository"
+Cohesion: 0.03
+Nodes (3): Nakama_Affiliates_Closures, Nakama_Affiliates_Evidence, Nakama_Affiliates_Repository
 
 ### Community 203 - "Content Strategy"
 Cohesion: 0.04
 Nodes (46): 1. Business Context, 1. Content Pillars, 1. Customer Impact (40%), 1. Keyword Data, 2. Call Transcripts, 2. Content-Market Fit (30%), 2. Customer Research, 2. Priority Topics (+38 more)
 
 ### Community 206 - "nakama-cotizacion-lead/src/lib/production-api.ts"
-Cohesion: 0.08
-Nodes (51): AccessState, ColState, ColVariant, EMPTY_COL, formatDuration(), ProduccionPage(), Tab, Viewer (+43 more)
+Cohesion: 0.24
+Nodes (25): ProduccionPage(), authenticatedFetch(), authHeaders(), deleteProductionPdf(), fetchProductionAccess(), fetchProductionOrderDetail(), fetchProductionOrders(), fetchProductionReport() (+17 more)
 
 ### Community 207 - "Customer Research — Source Guides"
 Cohesion: 0.04
@@ -2141,8 +2169,8 @@ Cohesion: 0.05
 Nodes (40): 1. Owned events — maximum control, maximum risk, 2. Trade shows & conferences — someone else's arena, 3. Community events — the compound interest of event marketing, Bigger isn't better (size ↔ ROI is often inverse), Economics — real cost benchmarks, Event Portfolio Strategy — Which Events, Why, and the Economics, Is in-person even necessary? (segment fit first), The 80/20 of event selection (+32 more)
 
 ### Community 209 - "nk-meta-match/src/lib/production-api.ts"
-Cohesion: 0.12
-Nodes (39): AccessState, ColState, ColVariant, EMPTY_COL, formatDuration(), ProduccionPage(), Tab, Viewer (+31 more)
+Cohesion: 0.21
+Nodes (26): formatDuration(), ProduccionPage(), authenticatedFetch(), authHeaders(), deleteProductionPdf(), fetchProductionAccess(), fetchProductionOrderDetail(), fetchProductionOrders() (+18 more)
 
 ### Community 210 - "nakama-cotizacion-lead/tests/nakama-affiliates-privacy-test.php"
 Cohesion: 0.05
@@ -2157,8 +2185,8 @@ Cohesion: 0.05
 Nodes (42): Article / BlogPosting, BreadcrumbList, Contents, Event, FAQPage, HowTo, Implementation Example (Next.js), LocalBusiness (+34 more)
 
 ### Community 213 - "Nakama_Affiliates_REST"
-Cohesion: 0.07
-Nodes (3): Nakama_Affiliates_Documents, Nakama_Affiliates_REST, WP_REST_Request
+Cohesion: 0.06
+Nodes (4): Nakama_Affiliates_Documents, Nakama_Affiliates_Permissions, Nakama_Affiliates_REST, WP_REST_Request
 
 ### Community 214 - "nk-meta-match/tests/nakama-affiliates-privacy-test.php"
 Cohesion: 0.05
@@ -2182,7 +2210,7 @@ Nodes (43): Advertising, AEO (Answer Engine Optimization), AI Content, AI Search
 
 ### Community 219 - "nk-meta-match/mobile/src/lib/auth.ts"
 Cohesion: 0.09
-Nodes (36): checkProductionAccess(), AuthContext, AuthProvider(), AuthValue, NO_ACCESS_MESSAGE, Status, fetchViewerName(), firstError() (+28 more)
+Nodes (35): checkProductionAccess(), AuthContext, AuthProvider(), AuthValue, NO_ACCESS_MESSAGE, Status, fetchViewerName(), firstError() (+27 more)
 
 ### Community 220 - "nk-meta-match/tests/nakama-checkout-tools-test.php"
 Cohesion: 0.05
@@ -2226,7 +2254,7 @@ Nodes (38): AARRR emphasis, AARRR emphasis, AARRR emphasis, AARRR emphasis, AARR
 
 ### Community 230 - "nk-meta-match/mobile/src/lib/api.ts"
 Cohesion: 0.09
-Nodes (33): PatternsScreen(), ORDER_DETAIL_KEY, ReviewInput, useOrderDetail(), ValidateInput, PRODUCTION_PDFS_KEY, useProductionPdfs(), deleteProductionPdf() (+25 more)
+Nodes (35): badge(), BoardScreen(), OrderCardProps, ORDER_DETAIL_KEY, ReviewInput, useOrderDetail(), ValidateInput, ORDERS_KEY (+27 more)
 
 ### Community 231 - "nk-meta-match/nakama-checkout-tools.php"
 Cohesion: 0.09
@@ -2268,9 +2296,9 @@ Nodes (30): WarehouseScreen(), TabsLayout(), ProductRowComponent(), STATUS, Stoc
 Cohesion: 0.06
 Nodes (4): Nakama_Affiliates_Documents, Nakama_Affiliates_Permissions, Nakama_Affiliates_REST, WP_REST_Request
 
-### Community 241 - "nakama-cotizacion-lead/src/app/layout.tsx"
-Cohesion: 0.08
-Nodes (35): Analytics(), BuildUpdateNotice(), BuildUpdateNoticeProps, CookieBanner(), Message, WhatsAppButton(), metadata, viewport (+27 more)
+### Community 241 - "nakama-cotizacion-lead/src/lib/analytics.ts"
+Cohesion: 0.10
+Nodes (29): Analytics(), CookieBanner(), BankAccount, formatDate(), formatTotal(), JOURNEY, journeyIndex(), OrderConfirmation (+21 more)
 
 ### Community 242 - "marketingskills-stage-b985a4d/AGENTS.md"
 Cohesion: 0.06
@@ -2289,12 +2317,12 @@ Cohesion: 0.06
 Nodes (35): expo, expo-application, expo-build-properties, expo-constants, expo-device, expo-document-picker, expo-font, @expo-google-fonts/archivo (+27 more)
 
 ### Community 246 - "nk-meta-match/mobile/src/components/StockRow.tsx"
-Cohesion: 0.10
-Nodes (30): WarehouseScreen(), TabsLayout(), ProductRowComponent(), STATUS, StockRow, StockRowBase(), StockRowProps, styles (+22 more)
+Cohesion: 0.09
+Nodes (31): WarehouseScreen(), TabsLayout(), ProductRowComponent(), STATUS, StockRow, StockRowBase(), StockRowProps, styles (+23 more)
 
 ### Community 247 - "nakama-cotizacion-lead/src/lib/warehouse-api.ts"
-Cohesion: 0.11
-Nodes (43): ManualCatalogSkuPanel(), Notice, AccessState, AlmacenPage(), Edit, ItemRow(), Msg, SaveState (+35 more)
+Cohesion: 0.17
+Nodes (33): ManualCatalogSkuPanel(), Notice, AlmacenPage(), adjustWarehouseStock(), apiError(), authenticatedFetch(), authHeaders(), bulkAdjustWarehouse() (+25 more)
 
 ### Community 248 - "nakama-cotizacion-lead/tests/nakama-affiliates-refunds-test.php"
 Cohesion: 0.06
@@ -2312,17 +2340,17 @@ Nodes (32): ManualCatalogSkuPanel(), Notice, AlmacenPage(), adjustWarehouseStock
 Cohesion: 0.06
 Nodes (7): AffiliateOriginalLine, AffiliateRefundLine, AffiliateRefundOrder, AffiliateRefundParentOrder, Nakama_Affiliates_Commissions, Nakama_Affiliates_Repository, seed_affiliate_sale()
 
-### Community 253 - "Nakama_Affiliates_Refunds"
-Cohesion: 0.10
-Nodes (4): Nakama_Affiliates_Commissions, Nakama_Affiliates_Currency, Nakama_Affiliates_Refunds, DateTimeInterface
+### Community 253 - "Nakama_Affiliates_Domain"
+Cohesion: 0.06
+Nodes (8): Nakama_Affiliates_Commissions, Nakama_Affiliates_Currency, Nakama_Affiliates_Domain, DateTimeInterface, DateTimeZone, Nakama_Affiliates_Orders, Nakama_Affiliates_Refunds, DateTimeInterface
 
 ### Community 254 - "Generative AI Tools for Ad Creative"
 Cohesion: 0.08
 Nodes (24): Ad Creative Use Cases, Choosing the Right Tool, Code-Based Video, Code-Based Workflow for Ad Creative, Cost Comparison for 100 Ad Variations, Flux (Black Forest Labs), Gemini Image ("Nano Banana", Google), Generative AI Tools for Ad Creative (+16 more)
 
 ### Community 255 - "The Templates"
-Cohesion: 0.06
-Nodes (34): 10. Press Mention, 11. Lifestyle Hero, 12. Numbered List, 13. FAQ Card, 14. Competitor Callout, 15. Origin Story, 16. Grid Static (Multi-SKU / Bundle), 17. Callout (+26 more)
+Cohesion: 0.05
+Nodes (41): 10. Press Mention, 11. Lifestyle Hero, 12. Numbered List, 13. FAQ Card, 14. Competitor Callout, 15. Origin Story, 16. Grid Static (Multi-SKU / Bundle), 17. Callout (+33 more)
 
 ### Community 256 - "squarespace-forms.js"
 Cohesion: 0.16
@@ -2353,8 +2381,8 @@ Cohesion: 0.06
 Nodes (10): Nakama_Affiliates_Benefits, Nakama_Affiliates_Codes, Nakama_Affiliates_Documents, Nakama_Affiliates_Payments, Nakama_Affiliates_Permissions, Nakama_Affiliates_Repository, rest_ensure_response(), WP_REST_Request (+2 more)
 
 ### Community 264 - "apiOrigin"
-Cohesion: 0.06
-Nodes (41): readLink(), SalesCartPage(), openCheckout(), subscribeToLink(), mocks, MAINTENANCE_ENDPOINT(), MaintenanceToggle(), MaintenanceData (+33 more)
+Cohesion: 0.05
+Nodes (36): h2Style, leadStyle, liStyle, markerStyle, PrivacyPage(), pStyle, secStyle, ulStyle (+28 more)
 
 ### Community 265 - "Marketing Skills for AI Agents"
 Cohesion: 0.06
@@ -2380,9 +2408,9 @@ Nodes (31): Authentication, Cancel a subscription, Capabilities, Change a subscr
 Cohesion: 0.06
 Nodes (31): Authentication, Capabilities, Catch Hook (receive data), CLI Commands, Common Marketing Automations, Example: Create a HubSpot Contact, Example: Send a Slack Message, Get profile info (+23 more)
 
-### Community 272 - "nk-meta-match/mobile/src/components/UpdateBanner.tsx"
-Cohesion: 0.20
-Nodes (10): BannerProps, styles, UpdateBanner(), ApkUpdate, parseRemote(), RemoteVersion, useApkVersion(), OtaStatus (+2 more)
+### Community 272 - "nakama-cotizacion-lead/src/app/ropa-anime/collections.ts"
+Cohesion: 0.17
+Nodes (11): ClothingCollectionPage(), ClothingCollection, clothingCollections, collectionMetadata(), productsForCollection(), metadata, metadata, metadata (+3 more)
 
 ### Community 273 - "Browser-side tracking: the complete free path"
 Cohesion: 0.06
@@ -2399,6 +2427,10 @@ Nodes (30): Add tag to subscriber, Authentication, Capabilities, CLI, Common Age
 ### Community 276 - "dependencies"
 Cohesion: 0.07
 Nodes (30): dependencies, expo, expo-application, expo-build-properties, expo-constants, expo-device, expo-document-picker, expo-font (+22 more)
+
+### Community 277 - "ads/SKILL.md"
+Cohesion: 0.09
+Nodes (18): ChatGPT Ads, First Test, Reporting and Current Limits, Targeting and Formats, When It Fits, Inputs, Making it a habit, The check, in order (+10 more)
 
 ### Community 278 - "check-hidden-content.test.cjs"
 Cohesion: 0.10
@@ -2437,8 +2469,8 @@ Cohesion: 0.07
 Nodes (29): Analytics Tracking, Best Practices, Best Practices, Considerations, Container Structure, Data Layer Pattern, Essential Events, Event Example (+21 more)
 
 ### Community 287 - "Link Building Tactics"
-Cohesion: 0.05
-Nodes (34): Disclosure Inside This Repo's Guidance, If the Profile Already Has Problems, If the User Decides to Buy Followed Links, Paid Placements, Risk Policy, Vetting a Link Vendor, What Google Says, "Best X" List Inclusion (+26 more)
+Cohesion: 0.07
+Nodes (26): "Best X" evaluation, Broken link, Building the List, Prospecting and Outreach, Qualifying, Resource page, Tracking, Unlinked mention (+18 more)
 
 ### Community 288 - "Offer Formats by Business Type"
 Cohesion: 0.07
@@ -2489,8 +2521,8 @@ Cohesion: 0.05
 Nodes (7): Nakama_Checkout_Restock, checkbox_html(), must_accept(), RestockCart, RestockErrors, RestockOrder, RestockProduct
 
 ### Community 303 - "Copywriting"
-Cohesion: 0.11
-Nodes (18): About Page, Above the Fold, Copywriting, Core Principles, Core Sections, CTA Copy Guidelines, Diagnose the Situation First, Drafting Protocol (+10 more)
+Cohesion: 0.07
+Nodes (27): 1. Page Purpose, 2. Audience, 3. Product/Offer, 4. Context, About Page, Above the Fold, Before Writing, Check before delivering (+19 more)
 
 ### Community 304 - "Email Types Reference"
 Cohesion: 0.07
@@ -2628,6 +2660,10 @@ Nodes (5): Nakama_Campaigns, Nakama_Context, Nakama_Customer_History, Nakama_Set
 Cohesion: 0.08
 Nodes (23): Administración, Beneficios complementarios, Campo manual del checkout headless, Contexto, Criterios de aceptación, Códigos públicos de descuento para Nakama Discounts, Errores y casos límite, Formulario (+15 more)
 
+### Community 342 - "Nakama_Affiliates_Benefits"
+Cohesion: 0.06
+Nodes (3): Nakama_Affiliates_Benefit_Orders, Nakama_Affiliates_Benefits, Nakama_Affiliates_Requests
+
 ### Community 343 - "nakama-cotizacion-lead/nakama-changelog/nakama-changelog.php"
 Cohesion: 0.17
 Nodes (19): nakama_changelog_commit_items(), nakama_changelog_commit_paragraphs(), nakama_changelog_commit_release_id(), nakama_changelog_commit_subject(), nakama_changelog_date_display(), nakama_changelog_entries(), nakama_changelog_git_commits(), nakama_changelog_git_entry() (+11 more)
@@ -2685,16 +2721,20 @@ Cohesion: 0.08
 Nodes (23): Administración, Beneficios complementarios, Campo manual del checkout headless, Contexto, Criterios de aceptación, Códigos públicos de descuento para Nakama Discounts, Errores y casos límite, Formulario (+15 more)
 
 ### Community 357 - "nk-meta-match/nakama-changelog/nakama-changelog.php"
-Cohesion: 0.15
-Nodes (20): nakama_changelog_commit_items(), nakama_changelog_commit_paragraphs(), nakama_changelog_commit_release_id(), nakama_changelog_commit_subject(), nakama_changelog_date_display(), nakama_changelog_entries(), nakama_changelog_git_commits(), nakama_changelog_git_entry() (+12 more)
+Cohesion: 0.17
+Nodes (19): nakama_changelog_commit_items(), nakama_changelog_commit_paragraphs(), nakama_changelog_commit_release_id(), nakama_changelog_commit_subject(), nakama_changelog_date_display(), nakama_changelog_entries(), nakama_changelog_git_commits(), nakama_changelog_git_entry() (+11 more)
 
 ### Community 358 - "nk-meta-match/tests/nakama-affiliates-permissions-test.php"
 Cohesion: 0.09
 Nodes (3): AffiliatePermissionUser, Nakama_Affiliates_Repository, user_can()
 
+### Community 359 - "ad-creative/SKILL.md"
+Cohesion: 0.12
+Nodes (13): Awareness-Based Headline Creative, Choose the Reader's Next Step, Deliver and Learn, Gather Proof Before Copy, Make the Headline the Visual, Six Treatments, Failure Modes, Step 1: Read the Three Signals (+5 more)
+
 ### Community 360 - "Natural Transitions"
-Cohesion: 0.11
-Nodes (19): Best Practice Guidelines, Concluding Content, Contents, Emphasising Key Points, Giving Examples, Hedging Language, Indicating Addition, Indicating Cause and Effect (+11 more)
+Cohesion: 0.09
+Nodes (23): Best Practice Guidelines, Concluding Content, Contents, Emphasising Key Points, Expert quotes, Giving Examples, Hedging Language, Indicating Addition (+15 more)
 
 ### Community 361 - "Customer Research"
 Cohesion: 0.09
@@ -2753,8 +2793,8 @@ Cohesion: 0.09
 Nodes (21): Action-Oriented CTAs, Ad Copy Templates Reference, Before-After-Bridge (BAB), Contents, Copy Testing Priority, CTA Variations, Direct Response, Feature-Benefit Bridge (+13 more)
 
 ### Community 375 - "Copy Frameworks Reference"
-Cohesion: 0.12
-Nodes (17): Additional Formulas, Audience-Focused, Benefits Section, Contents, Copy Frameworks Reference, Core Sections, Differentiation-Focused, Headline Formulas (+9 more)
+Cohesion: 0.09
+Nodes (22): Benefits Section, Clarity Beats Cleverness (the metrics), Clarity & Message-Market Fit, Compact Landing Page, Contents, Copy Frameworks Reference, Core Sections, Enterprise/B2B Landing Page (+14 more)
 
 ### Community 376 - "Growth Patterns — The Real Shape of SaaS Growth"
 Cohesion: 0.09
@@ -2812,10 +2852,6 @@ Nodes (22): Authentication, Backlinks, Backlinks list, Backlinks overview, Capab
 Cohesion: 0.09
 Nodes (21): Authentication, Capabilities, CLI Commands, CMS Structure, Common Agent Operations, Common Field Types, Create collection item, Get collection item (+13 more)
 
-### Community 390 - "Nakama_Cart"
-Cohesion: 0.08
-Nodes (3): Nakama_Cart, Nakama_MSI, Nakama_Shipping
-
 ### Community 391 - "nk-meta-match/nakama-meta-purchase.php"
 Cohesion: 0.26
 Nodes (21): nakama_meta_capi_token(), nakama_meta_capture_checkout_consent(), nakama_meta_is_production(), nakama_meta_is_quote_submission(), nakama_meta_normalize_purchase_phone(), nakama_meta_pixel_id(), nakama_meta_provider_matches_pixel(), nakama_meta_purchase_can_fallback() (+13 more)
@@ -2833,7 +2869,7 @@ Cohesion: 0.16
 Nodes (20): ALLOWLIST, ALLOWLISTABLE, BINARY, describe(), escapeData(), escapeProperty(), hasSecret(), HERE (+12 more)
 
 ### Community 396 - "Audience Targeting Reference"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (21): Audience Size Guidelines, Audience Targeting Reference, Best practices:, Best practices:, Company-Based Targeting, Contents, Core Audiences (Interest/Demographic), Custom Audiences (+13 more)
 
 ### Community 397 - "ASO Benchmarks & Conversion Data"
@@ -3069,8 +3105,8 @@ Cohesion: 0.11
 Nodes (18): Authentication, Capabilities, Create or update a partner, Current Public API, Identify existing customer, Install snippet, JavaScript Tracking, Key Features (+10 more)
 
 ### Community 459 - "nk-meta-match/mobile/src/app/(tabs)/ajustes.tsx"
-Cohesion: 0.20
-Nodes (16): PushSummary, SettingsScreen(), confirmSignOut(), styles, summarize(), listeners, publish(), resetPushState() (+8 more)
+Cohesion: 0.10
+Nodes (27): PushSummary, SettingsScreen(), confirmSignOut(), styles, summarize(), BannerProps, styles, UpdateBanner() (+19 more)
 
 ### Community 461 - "nk-meta-match/tests/nakama-discounts-admin-ui-test.php"
 Cohesion: 0.11
@@ -3084,9 +3120,13 @@ Nodes (17): 1. Hostinger Node.js Hosting Setup Choices, 2. Database Schema (Norm
 Cohesion: 0.11
 Nodes (17): 1. Hostinger Node.js Hosting Setup Choices, 2. Database Schema (Normalized MySQL), Architecture Overview & Pre-requisites, NakamaBordados WordPress/WooCommerce Removal & Hostinger Node.js Migration Plan, Phase 1: Dependencies & Environment, Phase 2: Database Migration & Schema Creation, Phase 3: Native Authentication Setup, Phase 4: Data Layer Refactoring (GraphQL Deprecation) (+9 more)
 
+### Community 464 - "Nakama_Affiliates_Codes"
+Cohesion: 0.07
+Nodes (3): Nakama_Affiliates_Codes, Nakama_Affiliates_Discounts, Nakama_Affiliates_Profiles
+
 ### Community 465 - "Nakama_Settings"
-Cohesion: 0.09
-Nodes (4): Nakama_Campaigns, Nakama_Engine, Nakama_Context, Nakama_Settings
+Cohesion: 0.05
+Nodes (7): Nakama_Account, Nakama_Admin, Nakama_Campaigns, Nakama_Customer_History, Nakama_Engine, Nakama_Context, Nakama_Settings
 
 ### Community 466 - "FakeCreatedOrder"
 Cohesion: 0.11
@@ -3193,8 +3233,8 @@ Cohesion: 0.12
 Nodes (16): Arquitectura, Capacidades y acceso, Cierre y pago mensual, Contexto, Criterios de aceptación, Decisiones aprobadas, Errores y recuperación, Estructura del plugin (+8 more)
 
 ### Community 494 - "nakama-cotizacion-lead/src/app/context/CurrencyContext.tsx"
-Cohesion: 0.16
-Nodes (16): SearchBar(), CurrencyContext, CurrencyContextProps, CurrencyData, CurrencyProvider(), CurrencyRateStatus, readStoredUsdRate(), CurrencyProbe() (+8 more)
+Cohesion: 0.17
+Nodes (14): CurrencyContext, CurrencyContextProps, CurrencyData, CurrencyProvider(), CurrencyRateStatus, readStoredUsdRate(), CurrencyProbe(), applyUsdMarkup() (+6 more)
 
 ### Community 495 - "Motion-Style Video Ads (Faceless, Fully Generated)"
 Cohesion: 0.12
@@ -3284,13 +3324,17 @@ Nodes (16): API changes, Architecture, Assumptions and constraints, Decision log
 Cohesion: 0.12
 Nodes (16): Arquitectura, Capacidades y acceso, Cierre y pago mensual, Contexto, Criterios de aceptación, Decisiones aprobadas, Errores y recuperación, Estructura del plugin (+8 more)
 
+### Community 517 - "Nakama_GC_Issuance"
+Cohesion: 0.11
+Nodes (3): Nakama_GC_Issuance, add_option(), delete_option()
+
 ### Community 518 - "Nakama_Cart"
 Cohesion: 0.08
 Nodes (3): Nakama_Cart, Nakama_MSI, Nakama_Shipping
 
 ### Community 519 - "nakama-static-snapshots.php"
-Cohesion: 0.30
-Nodes (12): nakama_snapshot_build_list(), nakama_snapshot_categories(), nakama_snapshot_delete(), nakama_snapshot_dir(), nakama_snapshot_home_categories(), nakama_snapshot_path(), nakama_snapshot_product_lists(), nakama_snapshot_response_data() (+4 more)
+Cohesion: 0.24
+Nodes (15): nakama_snapshot_build_list(), nakama_snapshot_categories(), nakama_snapshot_delete(), nakama_snapshot_dir(), nakama_snapshot_fail(), nakama_snapshot_home_categories(), nakama_snapshot_path(), nakama_snapshot_product_lists() (+7 more)
 
 ### Community 521 - "A/B Test Setup"
 Cohesion: 0.12
@@ -3372,17 +3416,17 @@ Nodes (15): Ad libraries, Authentication, Capabilities, Common Agent Operations,
 Cohesion: 0.12
 Nodes (15): Add prospect to a list, Authentication, Capabilities, Check domain technology stack, Common Agent Operations, Find a specific person's email, Find prospect by email, Manage drip campaigns (+7 more)
 
-### Community 541 - "Nakama_Settings"
-Cohesion: 0.07
-Nodes (5): Nakama_Admin, Nakama_Campaigns, Nakama_Engine, Nakama_Context, Nakama_Settings
+### Community 541 - "Nakama_Campaigns"
+Cohesion: 0.15
+Nodes (3): Nakama_Campaigns, Nakama_Engine, Nakama_Context
 
 ### Community 542 - "nk-meta-match/src/app/almacen/page.tsx"
-Cohesion: 0.17
-Nodes (11): AccessState, Edit, ItemRow(), Msg, SaveState, Tab, WhItem, COLOR_TRANSLATIONS (+3 more)
+Cohesion: 0.19
+Nodes (10): AccessState, Edit, ItemRow(), Msg, SaveState, Tab, WhItem, COLOR_TRANSLATIONS (+2 more)
 
 ### Community 545 - "product-seo.ts"
-Cohesion: 0.05
-Nodes (69): metadata, collectionFor(), dynamicParams, generateMetadata(), generateStaticParams(), getProduct, getPublishedAnimeCollections, Params (+61 more)
+Cohesion: 0.07
+Nodes (62): metadata, collectionFor(), dynamicParams, generateMetadata(), generateStaticParams(), getProduct, getPublishedAnimeCollections, Params (+54 more)
 
 ### Community 546 - "nakama-cotizacion-lead/mobile/src/app/(tabs)/index.tsx"
 Cohesion: 0.23
@@ -3396,20 +3440,20 @@ Nodes (11): getCategoriesSQL(), getProductBySlugSQL(), GetProductsOptions, getPr
 Cohesion: 0.13
 Nodes (3): FakeTransferSource, WC_Abstract_Order, WC_Order
 
-### Community 550 - "Partner Program & Tools Registry — Rules & Boundaries"
-Cohesion: 0.04
-Nodes (43): 1. Create the skill directory, 2. Create the SKILL.md file, 3. Follow the naming conventions, 4. Structure your skill, 5. Write effective instructions, Adding a New Skill, Adding an integration guide for your own tool, Contributing (+35 more)
+### Community 550 - "Contributing"
+Cohesion: 0.13
+Nodes (15): 1. Create the skill directory, 2. Create the SKILL.md file, 3. Follow the naming conventions, 4. Structure your skill, 5. Write effective instructions, Adding a New Skill, Adding an integration guide for your own tool, Contributing (+7 more)
 
 ### Community 551 - "Ploy"
-Cohesion: 0.12
-Nodes (13): Build locally, Single-skill release ZIPs, Three explicit targets, Use a release asset in Claude, Authentication, Capabilities, Common agent workflows, How it fits the skills (+5 more)
+Cohesion: 0.22
+Nodes (9): Authentication, Capabilities, Common agent workflows, How it fits the skills, Links, Ploy, Pricing (as of 2026-10-02), Tradeoffs (+1 more)
 
 ### Community 552 - "iOS-Native Reveal Video Ads (iMessage, ChatGPT, Apple Notes, AirDrop)"
 Cohesion: 0.13
 Nodes (15): AirDrop Reveal, Anatomy of the Ad, Apple Notes Reveal, ChatGPT Reveal, Compliance and Grounding, Concept Angles, Craft Rules (the details that sell the illusion), iOS-Native Reveal Video Ads (iMessage, ChatGPT, Apple Notes, AirDrop) (+7 more)
 
 ### Community 553 - "creative-research-automation.md"
-Cohesion: 0.18
+Cohesion: 0.15
 Nodes (7): Before and after, Brand Voice, Build the profile from evidence, How other skills apply it, Personal voice, Tone by context, Words
 
 ### Community 554 - "What the data hides"
@@ -3485,7 +3529,7 @@ Cohesion: 0.13
 Nodes (15): Authentication, Capabilities, Check account usage, Common Agent Operations, Count emails available for a domain, Find a specific person's email, Find emails for a domain, Hunter.io (+7 more)
 
 ### Community 573 - "Common Agent Operations"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (14): Authentication, Capabilities, Common Agent Operations, Get campaign details and stats, Lemlist, List campaigns, Manage leads in a campaign, Manage unsubscribes (+6 more)
 
 ### Community 574 - "LinkedIn Ads"
@@ -3516,6 +3560,10 @@ Nodes (3): FakeTransferSource, WC_Abstract_Order, WC_Order
 Cohesion: 0.20
 Nodes (10): BannerProps, styles, UpdateBanner(), ApkUpdate, parseRemote(), RemoteVersion, useApkVersion(), OtaStatus (+2 more)
 
+### Community 582 - "nakama-cotizacion-lead/src/app/produccion/page.tsx"
+Cohesion: 0.13
+Nodes (14): AccessState, ColState, ColVariant, EMPTY_COL, formatDuration(), Tab, Viewer, ProductionReviewPanel() (+6 more)
+
 ### Community 583 - "nakama-cotizacion-lead/tests/nakama-affiliates-codes-test.php"
 Cohesion: 0.14
 Nodes (4): AffiliateCodeUser, Nakama_Affiliates_Permissions, Nakama_Affiliates_Profiles, Nakama_Affiliates_Repository
@@ -3541,8 +3589,8 @@ Cohesion: 0.14
 Nodes (13): Four Levels of Personalization, Level 1 — Basic (merge tags), Level 2 — Industry/segment, Level 3 — Role-level, Level 4 — Individual (gold standard), Observation-Based Openers (highest performing), Personalization at Scale, Personalizing With AI (+5 more)
 
 ### Community 589 - "Competitor Profiling"
-Cohesion: 0.10
-Nodes (20): 1. Facts Over Opinions, 2. Structured and Comparable, 3. Current Data, 4. Honest Assessment, 5. Untrusted Input, Competitor Profiling, Core Principles, Deep Profile (comprehensive) (+12 more)
+Cohesion: 0.14
+Nodes (14): Competitor Profiling, Deep Profile (comprehensive), Handling Multiple Competitors, Initial Assessment, Output Format, Profile Document Structure, Quick Scan (faster, lower cost), Quick Scan vs. Deep Profile (+6 more)
 
 ### Community 590 - "Structural Patterns"
 Cohesion: 0.14
@@ -3552,9 +3600,9 @@ Nodes (14): 10. Dodging "is" and "has" (Cap), 11. Abstract subjects (Cap), 12. F
 Cohesion: 0.14
 Nodes (13): Case Anchors, Customer Interviews (Video Calls), Customer Research — Interviews & Surveys (Primary Research), Incentives, Keep Asking Why (5-Why Laddering), Outreach email template, Recruit your best customers, Sales Safari (Amy Hoy) (+5 more)
 
-### Community 592 - "mobile/src/app/(tabs)/patrones.tsx"
-Cohesion: 0.26
-Nodes (10): PatternsScreen(), styles, UploadFeedback, ProdUploadFile, ProdUploadResult, uploadProductionPdf(), MobilePdfBatchResult, MobilePdfUploadFailure (+2 more)
+### Community 592 - "nakama-cotizacion-lead/src/app/almacen/page.tsx"
+Cohesion: 0.17
+Nodes (11): AccessState, Edit, ItemRow(), Msg, SaveState, Tab, WhItem, COLOR_TRANSLATIONS (+3 more)
 
 ### Community 593 - "SEO & Content"
 Cohesion: 0.14
@@ -3628,13 +3676,13 @@ Nodes (14): Amazon product rating summary, App listings, App reviews (App Store 
 Cohesion: 0.14
 Nodes (14): Account, Authentication, Capabilities, Common Agent Operations, MCP Tools, Native Integrations, Rate Limits, Relevant Skills (+6 more)
 
-### Community 611 - "useLanguage"
+### Community 611 - "src/app/context/LanguageContext.tsx"
 Cohesion: 0.04
-Nodes (67): h2Style, leadStyle, liStyle, markerStyle, PrivacyPage(), pStyle, secStyle, ulStyle (+59 more)
+Nodes (58): h2Style, leadStyle, liStyle, markerStyle, PrivacyPage(), pStyle, secStyle, ulStyle (+50 more)
 
 ### Community 612 - "nakama-gift-cards-test-stubs.php"
-Cohesion: 0.04
-Nodes (11): add_action(), add_filter(), gc_assert_same(), gc_assert_true(), GC_Fake_Cart, GC_Fake_Fees, GC_Fake_Session, GC_Fake_WooCommerce (+3 more)
+Cohesion: 0.06
+Nodes (9): add_action(), add_filter(), gc_assert_same(), gc_assert_true(), GC_Fake_Session, GC_Fake_WooCommerce, gc_make_card(), gc_reset() (+1 more)
 
 ### Community 613 - "nakama-review-requests-test.php"
 Cohesion: 0.06
@@ -3669,8 +3717,8 @@ Cohesion: 0.15
 Nodes (13): Account audit shortlist, Audience sizing rules, Audience splitting rules, Benchmarks by funnel stage, Bidding progression, Campaign group build order, Contents, Format notes (+5 more)
 
 ### Community 625 - "Paid Ads"
-Cohesion: 0.04
-Nodes (48): 1. Campaign Goals, 2. Product & Offer, 3. Audience, 4. Current State, Account Organization, Ad Copy Frameworks, Applying audience knowledge to creative, Attribution Considerations (+40 more)
+Cohesion: 0.15
+Nodes (13): Ad Copy Frameworks, Audit & Recommendation Guardrails, Google RSA Output Spec (mandatory when generating RSAs), Key Formulas, Modern Meta playbook (Andromeda era — 2026+), Paid Ads, Platform Selection Guide, Platform Setup (+5 more)
 
 ### Community 626 - "Google Play Store — Official Specs & Guidelines"
 Cohesion: 0.15
@@ -3757,8 +3805,8 @@ Cohesion: 0.15
 Nodes (13): 1. Check the Environment Before Collecting Credentials, 2. Select Only the Needed Tools, 3. Store Selected Credentials Locally, 4. Complete the Selected Provider's Flow, 5. Test a Small Read and Inspect the Response, 6. Finish with First Value, AISA, GA4 (+5 more)
 
 ### Community 647 - "Nakama_GC_Product"
-Cohesion: 0.05
-Nodes (6): Nakama_GC_Issuance, Nakama_GC_Product, Nakama_GC_Purchase, add_option(), delete_option(), sanitize_title()
+Cohesion: 0.07
+Nodes (3): Nakama_GC_Product, Nakama_GC_Purchase, sanitize_title()
 
 ### Community 648 - "nakama-products-api.php"
 Cohesion: 0.13
@@ -3889,7 +3937,7 @@ Cohesion: 0.17
 Nodes (12): Authentication, AXL, Capabilities, Common agent workflows, Connect the MCP server, How an agent should work with AXL MCP, How it fits the skills, Links (+4 more)
 
 ### Community 686 - "Browserbase"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (12): Authentication, Browserbase, Capabilities, Connect with Playwright (Node), Core Operations, Create a browser session, List session recordings, Pricing (+4 more)
 
 ### Community 687 - "Hyper Elements"
@@ -3897,7 +3945,7 @@ Cohesion: 0.17
 Nodes (11): Authentication, Capabilities, Check an email for what clients remove, Clients, Common Agent Operations, From code, Hyper Elements, Links (+3 more)
 
 ### Community 688 - "Omnia"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (12): API Setup and Common Operations, Authentication, Capabilities, Compare Share of Voice, Documentation, Find the Brand and Prompts, Inspect the Evidence, Limitations and Prerequisites (+4 more)
 
 ### Community 689 - "Precleared"
@@ -3905,7 +3953,7 @@ Cohesion: 0.17
 Nodes (12): Authentication, Capabilities, Check one address before the first email, Common Agent Operations, Doing it yourself, Errors, How it fits the skills, Keep the receipt (+4 more)
 
 ### Community 690 - "TheirStack"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (12): Authentication, Capabilities, Common Agent Operations, Companies by technology, Companies hiring for a role (hiring signal), Credits, Credits, Rate Limits (+4 more)
 
 ### Community 691 - "專案上下文 (Agent Context)：NakamaBordados_new"
@@ -3929,8 +3977,8 @@ Cohesion: 0.32
 Nodes (8): DropCountdown(), DropCountdownProps, twoDigits(), countdownParts, createServerClock(), latestPresaleLaunch(), mapDropsByProduct(), campaign
 
 ### Community 696 - "nakama-cotizacion-lead/nakama-products-api.php"
-Cohesion: 0.14
-Nodes (27): nakama_get_maintenance_status(), nakama_products_add_cors(), nakama_products_attribute_key_map(), nakama_products_build_product(), nakama_products_build_variation(), nakama_products_cache_key(), nakama_products_cache_version(), nakama_products_catalog_clean_text() (+19 more)
+Cohesion: 0.13
+Nodes (28): nakama_get_maintenance_status(), nakama_products_add_cors(), nakama_products_attribute_key_map(), nakama_products_build_product(), nakama_products_build_variation(), nakama_products_cache_key(), nakama_products_cache_version(), nakama_products_catalog_clean_text() (+20 more)
 
 ### Community 700 - "FakeCart"
 Cohesion: 0.18
@@ -4061,7 +4109,7 @@ Cohesion: 0.18
 Nodes (11): Authentication, Capabilities, Common Agent Operations, Credits, Email Statuses, Enrich contacts (asynchronous, up to 100 per request), FullEnrich, Other endpoints (+3 more)
 
 ### Community 733 - "LeadMagic"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): Authentication, Capabilities, Common Agent Operations, Credits, Find and validate a work email, LeadMagic, Other endpoints, Rate Limits (+3 more)
 
 ### Community 734 - "Magister"
@@ -4069,12 +4117,16 @@ Cohesion: 0.18
 Nodes (11): API, Authentication, Capabilities, Connected Platforms, Links, Magister, MCP Setup, Pricing (+3 more)
 
 ### Community 735 - "Common Agent Operations"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (11): Authentication, Capabilities, Check what published, Common Agent Operations, List connected accounts, Notes for Agents, Post Bridge, Read post analytics (+3 more)
 
 ### Community 736 - "ScrapeCreators"
 Cohesion: 0.18
 Nodes (11): A channel's recent posts, Ad libraries, Authentication, Capabilities, Comments and transcripts, Common Agent Operations, Rate Limits and Pricing, Reddit mentions (+3 more)
+
+### Community 737 - "nk-meta-match/src/app/produccion/page.tsx"
+Cohesion: 0.15
+Nodes (12): AccessState, ColState, ColVariant, EMPTY_COL, Tab, Viewer, ProductionReviewPanel(), ReviewState (+4 more)
 
 ### Community 738 - "Operación de Nakama Afiliados"
 Cohesion: 0.18
@@ -4129,12 +4181,12 @@ Cohesion: 0.20
 Nodes (10): A 21-day Tier 1 cadence, Ads to target accounts, Calls, Direct mail and gifts, Measure by channel, Multichannel Cadence, Rules that hold any cadence together, SMS and WhatsApp (+2 more)
 
 ### Community 758 - "MCP Tool Reference for Competitor Profiling"
-Cohesion: 0.17
-Nodes (12): Contents, Deep Profile (per competitor), Error Handling, firecrawl_crawl, firecrawl_map, firecrawl_scrape, firecrawl_search, Firecrawl Tools (+4 more)
+Cohesion: 0.20
+Nodes (7): Contents, Deep Profile (per competitor), Error Handling, MCP Tool Reference for Competitor Profiling, Multi-Competitor (3+ competitors), Quick Scan (per competitor), Recommended Execution Order
 
-### Community 759 - "Domain-Level Intelligence"
-Cohesion: 0.12
-Nodes (16): Backlink Deep Dive, backlinks_backlinks, backlinks_bulk_ranks, backlinks_referring_domains, backlinks_summary, Competitive Analysis, dataforseo_labs_google_competitors_domain, dataforseo_labs_google_domain_intersection (+8 more)
+### Community 759 - "DataForSEO MCP Tools"
+Cohesion: 0.20
+Nodes (10): Backlink Deep Dive, backlinks_backlinks, backlinks_bulk_ranks, Competitive Analysis, dataforseo_labs_google_competitors_domain, dataforseo_labs_google_domain_intersection, dataforseo_labs_google_relevant_pages, DataForSEO MCP Tools (+2 more)
 
 ### Community 760 - "Phase 1: Site Scraping (Firecrawl or WebFetch)"
 Cohesion: 0.20
@@ -4489,7 +4541,7 @@ Cohesion: 0.22
 Nodes (8): 1. Support-Driven, 2. Product-Development, 3. Education / Enablement, 4. Founder-Led, Community Models & Scaling Phases, Flagship Benchmark: Notion's Ambassador Program, Scaling-Phase Role Shift, The 4 Community Models
 
 ### Community 858 - "Profile Templates"
-Cohesion: 0.17
+Cohesion: 0.22
 Nodes (9): Common Axis Pairs, Competitive SWOT, Contents, Format, Positioning Map, Profile Templates, Profile Update Changelog, Quick Scan Template (+1 more)
 
 ### Community 859 - "Content Architecture for Competitor Pages"
@@ -4772,13 +4824,17 @@ Nodes (5): queryClient, RootNavigator(), styles, LoginScreen(), useAuth()
 Cohesion: 0.25
 Nodes (7): compilerOptions, paths, strict, exclude, extends, include, expo/tsconfig.base
 
+### Community 932 - "mobile/src/app/(tabs)/index.tsx"
+Cohesion: 0.23
+Nodes (12): badge(), BoardScreen(), styles, OrderCard, OrderCardProps, ORDERS_KEY, useOrders(), fetchProductionOrders() (+4 more)
+
 ### Community 934 - "nakama-cotizacion-lead/scripts/clean-lang.js"
 Cohesion: 0.25
 Nodes (7): closeIndex, content, filePath, fs, path, restOfContent, targetIndex
 
 ### Community 935 - "GC_Fake_Item"
-Cohesion: 0.10
-Nodes (3): gc_gift_order(), GC_Fake_Item, GC_Fake_Product
+Cohesion: 0.09
+Nodes (4): gc_gift_order(), gc_order_with_fees(), GC_Fake_Item, GC_Fake_Product
 
 ### Community 936 - "Voice & Audio Generation"
 Cohesion: 0.20
@@ -4796,13 +4852,17 @@ Nodes (3): Nakama_Cart, WC(), Nakama_Affiliates_Discounts
 Cohesion: 0.25
 Nodes (7): active, check, HERE, { partners }, registryBlock, ROOT, targets
 
+### Community 941 - "mobile/src/components/UpdateBanner.tsx"
+Cohesion: 0.20
+Nodes (10): BannerProps, styles, UpdateBanner(), ApkUpdate, parseRemote(), RemoteVersion, useApkVersion(), OtaStatus (+2 more)
+
 ### Community 942 - "Core Principles"
 Cohesion: 0.25
 Nodes (8): 1. Track for Decisions, Not Data, 2. Start with the Questions, 3. Name Things Consistently, 4. Maintain Data Quality, 5. Compute, Don't Eyeball, 6. Match Observation Windows, 7. Recommend Against the Stated Goal, Core Principles
 
-### Community 943 - "Ubersuggest MCP Tools (alternative to DataForSEO)"
-Cohesion: 0.13
-Nodes (15): Alternative Stack: Another SEO Data Source + WebFetch, backlinks_overview, competitors (Ubersuggest), Deep Profile (per competitor), domain_keywords, domain_overview, domain_top_pages, Error Handling (alternative stack) (+7 more)
+### Community 943 - "Alternative Stack: Another SEO Data Source + WebFetch"
+Cohesion: 0.25
+Nodes (8): Alternative Stack: Another SEO Data Source + WebFetch, Deep Profile (per competitor), Error Handling (alternative stack), Multi-Competitor (3+ competitors, alternative stack), Quick Scan (per competitor), Recommended Execution Order (Ubersuggest + WebFetch), WebFetch (alternative to Firecrawl), When to use each stack
 
 ### Community 944 - "snippets/calendly.js"
 Cohesion: 0.43
@@ -5232,9 +5292,9 @@ Nodes (7): assert, body(), cli, path, run(), {spawnSync}, {test}
 Cohesion: 0.25
 Nodes (6): assert, cli, hook, path, { spawnSync }, { test }
 
-### Community 1051 - "Prospecting and Outreach"
-Cohesion: 0.22
-Nodes (9): "Best X" evaluation, Broken link, Building the List, Prospecting and Outreach, Qualifying, Resource page, Tracking, Unlinked mention (+1 more)
+### Community 1051 - "nakama-cotizacion-lead/src/app/terminos-y-condiciones/page.tsx"
+Cohesion: 0.14
+Nodes (10): h2Style, leadStyle, liStyle, markerStyle, pStyle, secStyle, subMarkerStyle, subUlStyle (+2 more)
 
 ### Community 1052 - "apollo.js"
 Cohesion: 0.36
@@ -5353,8 +5413,8 @@ Cohesion: 0.25
 Nodes (7): closeIndex, content, filePath, fs, path, restOfContent, targetIndex
 
 ### Community 1082 - "nk-meta-match/src/app/produccion/ProductionReports.tsx"
-Cohesion: 0.39
-Nodes (6): dateKey(), duration(), ProductionReports(), shiftDate(), ProdReport, ProdReportPeriod
+Cohesion: 0.36
+Nodes (7): dateKey(), duration(), ProductionReports(), shiftDate(), fetchProductionReport(), ProdReport, ProdReportPeriod
 
 ### Community 1083 - "nk-meta-match/src/lib/production-pdf-batch.ts"
 Cohesion: 0.32
@@ -5435,10 +5495,6 @@ Nodes (7): Copy, Fix the profile first, Limits, LinkedIn Outreach, Measure, The 
 ### Community 1106 - "Handling Replies"
 Cohesion: 0.29
 Nodes (7): Booking, Classify every reply, Handling Replies, Log it, Objections in reply to cold outreach, Speed, What an agent can handle
-
-### Community 1107 - "src/app/produccion/page.tsx"
-Cohesion: 0.15
-Nodes (12): AccessState, ColState, ColVariant, EMPTY_COL, Tab, Viewer, ProductionReviewPanel(), ReviewState (+4 more)
 
 ### Community 1108 - "Essential Sections"
 Cohesion: 0.29
@@ -5528,9 +5584,9 @@ Nodes (6): Context to load first, Follow-ups to offer (don't auto-run), Podcast 
 Cohesion: 0.29
 Nodes (7): Archives, Contents, Growth Counters off the Website, Hidden Signals, How They See the Market, Infrastructure, Paid Promotion
 
-### Community 1130 - "Awareness-Based Headline Creative"
-Cohesion: 0.29
-Nodes (6): Awareness-Based Headline Creative, Choose the Reader's Next Step, Deliver and Learn, Gather Proof Before Copy, Make the Headline the Visual, Six Treatments
+### Community 1130 - "nk-meta-match/mobile/src/app/(tabs)/patrones.tsx"
+Cohesion: 0.26
+Nodes (10): PatternsScreen(), styles, UploadFeedback, ProdUploadFile, ProdUploadResult, uploadProductionPdf(), MobilePdfBatchResult, MobilePdfUploadFailure (+2 more)
 
 ### Community 1131 - "Finding What Moved the Curve"
 Cohesion: 0.29
@@ -5924,13 +5980,13 @@ Nodes (4): formatDuration(), OrderDetailScreen(), ANDROID_SYSTEM_NAV_CLEARANCE, 
 Cohesion: 0.40
 Nodes (5): clone(), fs, mysql, parseEnv(), path
 
-### Community 1234 - "The Creative Strategy Loop"
-Cohesion: 0.29
-Nodes (7): Failure Modes, Step 1: Read the Three Signals, Step 2: Turn Signals into Evidence-Ranked Concepts, Step 3: Branch on Account State, Step 4: The Roadmap Artifact, Step 5: The Monthly Creative Retro, The Creative Strategy Loop
+### Community 1234 - "Partner Program & Tools Registry — Rules & Boundaries"
+Cohesion: 0.18
+Nodes (11): Category exclusivity (precise definition), Disclosure travels with the file, Editorial control & the integrity rubric, Partner Program & Tools Registry — Rules & Boundaries, Single source of truth, The one principle, The partner lifecycle, Three kinds of tool entries (+3 more)
 
 ### Community 1236 - "src/app/almacen/page.tsx"
-Cohesion: 0.19
-Nodes (10): AccessState, Edit, ItemRow(), Msg, SaveState, Tab, WhItem, COLOR_TRANSLATIONS (+2 more)
+Cohesion: 0.17
+Nodes (11): AccessState, Edit, ItemRow(), Msg, SaveState, Tab, WhItem, COLOR_TRANSLATIONS (+3 more)
 
 ### Community 1237 - "Common Sample Size Mistakes"
 Cohesion: 0.33
@@ -5944,9 +6000,9 @@ Nodes (6): Conversion Rate: 1%, Conversion Rate: 10%, Conversion Rate: 20%, Conv
 Cohesion: 0.33
 Nodes (6): Example: Pricing Page Test, Guardrail Metrics, Metrics Selection, Opt-In Elements: Measure the Exposed Group, Primary Metric, Secondary Metrics
 
-### Community 1240 - "Static Ad Template Library"
-Cohesion: 0.29
-Nodes (7): Batch Distribution, Generation Rules, How to Use This Library, Per-Concept Output Format, Static Ad Template Library, Unicorn Scaler vs. Supporting Cast (read tiers this way), Visual Styles (apply to any template)
+### Community 1240 - "nakama-cotizacion-lead/src/app/produccion/ProductionReports.tsx"
+Cohesion: 0.39
+Nodes (6): dateKey(), duration(), ProductionReports(), shiftDate(), ProdReport, ProdReportPeriod
 
 ### Community 1241 - "Team Voices"
 Cohesion: 0.29
@@ -6228,10 +6284,6 @@ Nodes (5): 🛠️ Execution Details & Changes, ⏭️ Next Steps, Project DevLo
 Cohesion: 0.33
 Nodes (6): Aplicación manual, Creación, Código y atribución, Enlace personal, Exclusividad promocional, Fotografía en el pedido
 
-### Community 1315 - "OrderDetailScreen"
-Cohesion: 0.40
-Nodes (4): formatDuration(), OrderDetailScreen(), ANDROID_SYSTEM_NAV_CLEARANCE, bottomActionPadding()
-
 ### Community 1318 - "nk-meta-match/scripts/clone-db.js"
 Cohesion: 0.40
 Nodes (5): clone(), fs, mysql, parseEnv(), path
@@ -6272,13 +6324,13 @@ Nodes (3): nakama_fastpath_current_route(), nakama_fastpath_is_public_read(), na
 Cohesion: 0.40
 Nodes (3): FakeResponse, FakeResponse, rest_ensure_response()
 
-### Community 1333 - "Before Starting"
-Cohesion: 0.33
-Nodes (6): 1. Platform & Format, 2. Product & Offer, 3. Audience & Intent, 4. Performance Data (if iterating), 5. Constraints, Before Starting
+### Community 1333 - "nakama-cotizacion-lead/src/lib/production-pdf-batch.ts"
+Cohesion: 0.32
+Nodes (6): ProdUploadResult, NamedFile, ProductionPdfBatchResult, ProductionPdfUploadFailure, rejectedMessage(), uploadProductionPdfBatch()
 
-### Community 1334 - "Platform Specs"
-Cohesion: 0.33
-Nodes (6): Google Ads (Responsive Search Ads), LinkedIn Ads, Meta Ads (Facebook/Instagram), Platform Specs, TikTok Ads, Twitter/X Ads
+### Community 1334 - "AISA Quick Start"
+Cohesion: 0.25
+Nodes (8): AISA Quick Start, Connect MCP, Evidence and Evaluation, Example Tasks, MCP Connection, Run a Scoped Lookup, Troubleshooting, Verify Without Buying Data
 
 ### Community 1335 - "Duration Calculator"
 Cohesion: 0.40
@@ -6292,13 +6344,9 @@ Nodes (5): Sequential Testing, Tools that support it, Tradeoff, What is it?, Whe
 Cohesion: 0.40
 Nodes (5): 1. Start with a Hypothesis, 2. Test One Thing, 3. Statistical Rigor, 4. Measure What Matters, Core Principles
 
-### Community 1338 - "ChatGPT Ads"
-Cohesion: 0.33
-Nodes (5): ChatGPT Ads, First Test, Reporting and Current Limits, Targeting and Formats, When It Fits
-
-### Community 1339 - "The Operating Check: Weekly Account Review That Ends in a Decision"
-Cohesion: 0.33
-Nodes (6): Inputs, Making it a habit, The check, in order, The decision, The Friday readout, The Operating Check: Weekly Account Review That Ends in a Decision
+### Community 1339 - "Ubersuggest MCP Tools (alternative to DataForSEO)"
+Cohesion: 0.29
+Nodes (7): backlinks_overview, competitors (Ubersuggest), domain_keywords, domain_overview, domain_top_pages, linking_domains, Ubersuggest MCP Tools (alternative to DataForSEO)
 
 ### Community 1340 - "Auditoría de marketing y SEO: Nakama Bordados"
 Cohesion: 0.18
@@ -6641,7 +6689,7 @@ Cohesion: 0.50
 Nodes (4): Entrega 1: núcleo de afiliados, Entrega 2: operación mensual, Entrega 3: programa de prendas, Entregas
 
 ### Community 1437 - "Modern Meta Playbook (Andromeda Era)"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (9): Ad sequencing (build the path, not one winner), AI variant farming (the 100-people test), Creative IS the targeting (broad audience + specific creative), Creative volume is the constraint (statics > polished video), Creator ads at volume, Don't make ads look like ads, Modern Meta Playbook (Andromeda Era), The one-keyword hack (identity-trigger keywords) (+1 more)
 
 ### Community 1438 - "Common Mistakes"
@@ -6656,9 +6704,9 @@ Nodes (4): During the Test, Pre-Launch Checklist, Running the Test, The Peeking 
 Cohesion: 0.22
 Nodes (9): Adapting to X and Reddit, Contents, Hard Rules, Output Format, Reading the Commits, Ship Post: Build-in-Public Posts From the Commit Log, The Workflow, When the Week Has Nothing to Show (+1 more)
 
-### Community 1441 - "Writing Quality Standards"
-Cohesion: 0.40
-Nodes (5): Descriptions That Convert, Headlines That Click, No AI Tells, Test Hypotheses That Can Lose, Writing Quality Standards
+### Community 1441 - "Headline Formulas"
+Cohesion: 0.29
+Nodes (7): Additional Formulas, Audience-Focused, Differentiation-Focused, Headline Formulas, Outcome-Focused, Problem-Focused, Proof-Focused
 
 ### Community 1444 - "Marketing Site Events"
 Cohesion: 0.50
@@ -6897,8 +6945,8 @@ Cohesion: 0.25
 Nodes (8): Contents, Facebook, Instagram, LinkedIn, Platform-Specific Strategy Guide, Telegram, TikTok, Twitter/X
 
 ### Community 1504 - "src/app/produccion/ProductionReports.tsx"
-Cohesion: 0.36
-Nodes (7): dateKey(), duration(), ProductionReports(), shiftDate(), fetchProductionReport(), ProdReport, ProdReportPeriod
+Cohesion: 0.39
+Nodes (6): dateKey(), duration(), ProductionReports(), shiftDate(), ProdReport, ProdReportPeriod
 
 ### Community 1505 - "Before Starting"
 Cohesion: 0.50
@@ -7000,13 +7048,21 @@ Nodes (3): Choosing Your Playbook, Combine Playbooks, Match to Your Assets
 Cohesion: 0.67
 Nodes (3): Post-Launch Monitoring, Pre-Launch Checklist, Quality Checks
 
+### Community 1552 - "Tool Awareness Eval"
+Cohesion: 0.33
+Nodes (6): How It Works, Prompt File, Reading the Summary, Result: link-building 1.1.0 (2026-11-18), Result: Magister as a house tool (2026-11-19), Tool Awareness Eval
+
 ### Community 1559 - "devDependencies"
 Cohesion: 0.67
 Nodes (3): devDependencies, @types/react, typescript
 
-### Community 1626 - "Payback Period Budgeting"
-Cohesion: 0.29
-Nodes (7): Cohort recovery — account for when churn happens, Kill LTV:CAC first, Payback Period Budgeting, The replacement: Payback Period, Two adjacent rules, Using it as the channel gate, Worked example — same CAC, wildly different payback
+### Community 1625 - "Domain-Level Intelligence"
+Cohesion: 0.33
+Nodes (6): backlinks_referring_domains, backlinks_summary, dataforseo_labs_google_domain_rank_overview, dataforseo_labs_google_keywords_for_site, dataforseo_labs_google_ranked_keywords, Domain-Level Intelligence
+
+### Community 1626 - "Core Principles"
+Cohesion: 0.33
+Nodes (6): 1. Facts Over Opinions, 2. Structured and Comparable, 3. Current Data, 4. Honest Assessment, 5. Untrusted Input, Core Principles
 
 ### Community 1627 - "Posting Strategy"
 Cohesion: 0.29
@@ -7016,43 +7072,83 @@ Nodes (7): Batch Creation Workflow, Finding a Winning Format, Frequency: Earn Vo
 Cohesion: 0.47
 Nodes (3): busy(), feedback(), request()
 
-### Community 1631 - "Clarity & Message-Market Fit"
-Cohesion: 0.33
-Nodes (6): Clarity Beats Cleverness (the metrics), Clarity & Message-Market Fit, The Human Action Model (landing-page narrative spine), The "Now you can" Test, The Perception Gap, Worked Example: SavvyCal (message-market fit)
+### Community 1629 - "Single-skill release ZIPs"
+Cohesion: 0.40
+Nodes (4): Build locally, Single-skill release ZIPs, Three explicit targets, Use a release asset in Claude
 
-### Community 1632 - "Page Structure Templates"
-Cohesion: 0.33
-Nodes (6): Compact Landing Page, Enterprise/B2B Landing Page, Feature-Heavy Page (Weak), Page Structure Templates, Product Launch Page, Varied, Engaging Page (Strong)
+### Community 1630 - "documentation.md"
+Cohesion: 0.40
+Nodes (4): Checklist, Documentation, Files changed, Summary
+
+### Community 1631 - "skill-update.md"
+Cohesion: 0.40
+Nodes (4): Checklist, Skill Update, Summary, Type of update
+
+### Community 1632 - "Before Starting"
+Cohesion: 0.40
+Nodes (5): 1. Campaign Goals, 2. Product & Offer, 3. Audience, 4. Current State, Before Starting
 
 ### Community 1633 - "X (Twitter) Algorithm Playbook"
 Cohesion: 0.33
 Nodes (6): Caveats, How ranking works (60-second version), The 10 rules, The signals your post is scored on [verified], What kills reach [verified], X (Twitter) Algorithm Playbook
 
-### Community 1636 - "Before Writing"
+### Community 1634 - "Audience Understanding & Targeting"
 Cohesion: 0.40
-Nodes (5): 1. Page Purpose, 2. Audience, 3. Product/Offer, 4. Context, Before Writing
+Nodes (5): Applying audience knowledge to creative, Audience Understanding & Targeting, Common failure mode, Key Concepts (still apply), Platform-by-platform: where to apply audience knowledge
 
-### Community 1638 - "Providing Evidence"
-Cohesion: 0.50
-Nodes (4): Expert quotes, Neutral attribution, Providing Evidence, Supporting claims
+### Community 1635 - "Reporting & Analysis"
+Cohesion: 0.40
+Nodes (5): Attribution Considerations, Brand vs. non-brand (measure them separately), Reporting & Analysis, Scaling discipline (net cash > ROAS percentage), Weekly Operating Check
 
-### Community 1639 - "No AI Tells"
+### Community 1636 - "Common Mistakes to Avoid"
+Cohesion: 0.40
+Nodes (5): Budget, Common Mistakes to Avoid, Creative, Strategy, Targeting
+
+### Community 1637 - "Firecrawl Tools"
+Cohesion: 0.40
+Nodes (5): firecrawl_crawl, firecrawl_map, firecrawl_scrape, firecrawl_search, Firecrawl Tools
+
+### Community 1638 - "AISA integration evals"
+Cohesion: 0.40
+Nodes (5): AISA integration evals, Optional live checks, Run without live services, Score and report, What these files establish
+
+### Community 1650 - "new-skill.md"
 Cohesion: 0.50
-Nodes (4): Check before delivering, Keep these rare, Never write these, No AI Tells
+Nodes (3): Checklist, New Skill, Summary
+
+### Community 1651 - "Campaign Structure Best Practices"
+Cohesion: 0.50
+Nodes (4): Account Organization, Budget Allocation, Campaign Structure Best Practices, Naming Conventions
+
+### Community 1652 - "Campaign Optimization"
+Cohesion: 0.50
+Nodes (4): Bid Strategy Progression, Campaign Optimization, Key Metrics by Objective, Optimization Levers
+
+### Community 1653 - "Creative Best Practices"
+Cohesion: 0.50
+Nodes (4): Creative Best Practices, Creative Testing Hierarchy, Image Ads, Video Ads Structure (15-30 sec)
+
+### Community 1654 - "AISA Marketing Data Coverage"
+Cohesion: 0.50
+Nodes (4): AISA Marketing Data Coverage, Boundaries and Provider Selection, Evidence and Scope, Workflow Map
+
+### Community 1655 - "Landing Page Alignment (the headline-mirror trick)"
+Cohesion: 0.67
+Nodes (3): Headline mirroring, Landing Page Alignment (the headline-mirror trick), Three split tests minimum at all times
 
 ## Knowledge Gaps
 - **11050 isolated node(s):** `net`, `client`, `eslintConfig`, `{ existsSync }`, `{ join }` (+11045 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 14762 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **210 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 14763 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **206 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `current_time()` connect `nakama-warehouse.php` to `Nakama_Campaigns`, `Nakama_GC_Repository`, `nk-meta-match/nakama-warehouse.php`, `nakama-gift-cards-test-stubs.php`, `nk-meta-match/nakama-changelog/nakama-changelog.php`, `nakama-changelog/nakama-changelog.php`, `nakama-products-api.php`, `nk-meta-match/nakama-products-api.php`, `nakama-production-panel.php`, `Nakama_Settings`, `nakama-cotizacion-lead/nakama-production-panel.php`, `nakama-cotizacion-lead/nakama-changelog/nakama-changelog.php`, `nakama-cotizacion-lead/nakama-products-api.php`, `nk-meta-match/nakama-production-panel.php`, `Nakama_Settings`, `nakama-cotizacion-lead/nakama-warehouse.php`?**
+- **Why does `current_time()` connect `nakama-warehouse.php` to `Nakama_Campaigns`, `Nakama_GC_Repository`, `nk-meta-match/nakama-warehouse.php`, `nakama-gift-cards-test-stubs.php`, `nk-meta-match/nakama-changelog/nakama-changelog.php`, `nakama-changelog/nakama-changelog.php`, `nakama-products-api.php`, `nk-meta-match/nakama-products-api.php`, `nakama-production-panel.php`, `Nakama_Settings`, `nakama-cotizacion-lead/nakama-production-panel.php`, `nakama-cotizacion-lead/nakama-changelog/nakama-changelog.php`, `nakama-cotizacion-lead/nakama-products-api.php`, `nk-meta-match/nakama-production-panel.php`, `Nakama_Campaigns`, `nakama-cotizacion-lead/nakama-warehouse.php`?**
   _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Why does `nakama_changelog_handle_manual_refresh()` connect `nk-meta-match/nakama-changelog/nakama-changelog.php` to `Nakama_Affiliates_Admin`?**
+- **Why does `nakama_changelog_handle_manual_refresh()` connect `nk-meta-match/nakama-changelog/nakama-changelog.php` to `nakama-changelog/nakama-changelog.php`, `Nakama_Affiliates_Admin`?**
   _High betweenness centrality (0.005) - this node is a cross-community bridge._
-- **Why does `Nakama_Affiliates_Repository` connect `Nakama_Affiliates_Repository` to `Nakama_Affiliates_Closures`, `Nakama_Affiliates_Admin`, `Nakama_Affiliates_Benefits`, `Nakama_Affiliates_Codes`, `Nakama_Affiliates_Evidence`, `Nakama_Affiliates_Private_Files`, `Nakama_Affiliates_Requests`, `Nakama_Affiliates_REST`, `Nakama_Affiliates_Products`, `Nakama_Affiliates_Permissions`, `Nakama_Affiliates_Domain`?**
+- **Why does `Nakama_Affiliates_Repository` connect `Nakama_Affiliates_Repository` to `Nakama_Affiliates_Admin`, `Nakama_Affiliates_Domain`, `Nakama_Affiliates_Codes`, `Nakama_Affiliates_Private_Files`, `Nakama_Affiliates_Requests`, `Nakama_Affiliates_REST`, `Nakama_Affiliates_Products`, `Nakama_Affiliates_Refunds`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Are the 56 inferred relationships involving `Nakama_Affiliates_Repository` (e.g. with `.count_rows()` and `.paged_rows()`) actually correct?**
   _`Nakama_Affiliates_Repository` has 56 INFERRED edges - model-reasoned connections that need verification._

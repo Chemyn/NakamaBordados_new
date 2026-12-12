@@ -14250,9 +14250,9 @@
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
-    "mtime": 1797029530.667744,
-    "seen": 1797029567.9116924,
-    "ast_hash": "bfb73059532e43ab12a3c40ee7b05bbb",
+    "mtime": 1797043686.0270479,
+    "seen": 1797043733.6762657,
+    "ast_hash": "9ce00a84e3449c623f49c87e825fa262",
     "semantic_hash": ""
   },
   "nakama-rest-fastpath.php": {
@@ -14262,9 +14262,9 @@
     "semantic_hash": ""
   },
   "nakama-static-snapshots.php": {
-    "mtime": 1797025955.354347,
-    "seen": 1797029567.912397,
-    "ast_hash": "3d43d3a17c95c3e14add83ea0cef75f6",
+    "mtime": 1797043558.5205803,
+    "seen": 1797043733.676867,
+    "ast_hash": "585c90256383229fae351a863a3aa1c4",
     "semantic_hash": ""
   },
   "src/app/components/BrandIcon.tsx": {
@@ -14310,9 +14310,9 @@
     "semantic_hash": ""
   },
   "tests/nakama-static-snapshots-test.php": {
-    "mtime": 1797025997.6997838,
-    "seen": 1797029567.9138262,
-    "ast_hash": "9fc636d6e58f15297867521f0bd3d462",
+    "mtime": 1797043566.5086997,
+    "seen": 1797043733.6780896,
+    "ast_hash": "c24ac689ac36e0ee4fda0e9504589fe1",
     "semantic_hash": ""
   },
   "public/edicion-especial.webp": {
@@ -14325,6 +14325,24 @@
     "mtime": 1797026290.6102018,
     "seen": 1797029567.9156058,
     "ast_hash": "4025a2c2826def311c3b73dfa38a9b20",
+    "semantic_hash": ""
+  },
+  "output/hero-video/onepiece-hero-poster.jpg": {
+    "mtime": 1797043179.8176448,
+    "seen": 1797043733.679327,
+    "ast_hash": "e1e0e3d4b6ceea0fdd141e3fa0cce538",
+    "semantic_hash": ""
+  },
+  "output/hero-video/onepiece-hero-720.mp4": {
+    "mtime": 1797043179.7087624,
+    "seen": 1797043733.6795626,
+    "ast_hash": "46570de585f9f05512a3ed5951c36202",
+    "semantic_hash": ""
+  },
+  "output/hero-video/onepiece-hero-720.webm": {
+    "mtime": 1797043179.7509851,
+    "seen": 1797043733.679564,
+    "ast_hash": "4c9dedaa3c71e21f435506f52926ca57",
     "semantic_hash": ""
   }
 }
