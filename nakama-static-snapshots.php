@@ -88,27 +88,107 @@ function nakama_snapshot_path( $name ) {
 function nakama_snapshot_write( $name, $payload ) {
     $target = nakama_snapshot_path( $name );
     if ( '' === $target ) {
-        return false;
+        return nakama_snapshot_fail( $name, 'uploads no disponible o nombre inválido' );
     }
     $dir = dirname( $target );
     if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
-        return false;
+        return nakama_snapshot_fail( $name, 'no se pudo crear ' . $dir );
     }
     $json = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
     if ( ! is_string( $json ) || '' === $json ) {
-        return false;
+        return nakama_snapshot_fail( $name, 'JSON inválido' );
     }
     $tmp = $target . '.' . uniqid( '', true ) . '.tmp';
-    if ( false === file_put_contents( $tmp, $json, LOCK_EX ) ) {
+    if ( false === @file_put_contents( $tmp, $json, LOCK_EX ) ) {
         @unlink( $tmp );
-        return false;
+        return nakama_snapshot_fail( $name, 'file_put_contents' );
     }
     if ( ! @rename( $tmp, $target ) ) {
         @unlink( $tmp );
-        return false;
+        return nakama_snapshot_fail( $name, 'rename' );
     }
     return true;
 }
+
+/**
+ * Guarda el último error de escritura (para el diagnóstico del panel) y
+ * devuelve false.
+ */
+function nakama_snapshot_fail( $name, $step ) {
+    $last = function_exists( 'error_get_last' ) ? error_get_last() : null;
+    if ( function_exists( 'update_option' ) ) {
+        update_option(
+            'nakama_snapshot_last_error',
+            array(
+                'snapshot' => (string) $name,
+                'step'     => (string) $step,
+                'php'      => is_array( $last ) ? (string) $last['message'] : '',
+                'at'       => gmdate( 'c' ),
+            ),
+            false
+        );
+    }
+    return false;
+}
+
+/**
+ * Diagnóstico para administradores: GET devuelve el estado; POST regenera
+ * todo al momento. /?rest_route=/nakama/v1/snapshots-status
+ */
+function nakama_snapshots_status() {
+    $dir   = nakama_snapshot_dir();
+    $files = array();
+    if ( '' !== $dir && is_dir( $dir ) ) {
+        foreach ( (array) glob( $dir . '/*.json' ) as $file ) {
+            $files[ basename( (string) $file ) ] = array(
+                'bytes'    => (int) @filesize( $file ),
+                'modified' => gmdate( 'c', (int) @filemtime( $file ) ),
+            );
+        }
+    }
+    return array(
+        'module'        => 'loaded',
+        'dir'           => $dir,
+        'dirExists'     => '' !== $dir && is_dir( $dir ),
+        'dirWritable'   => '' !== $dir && is_dir( $dir ) ? wp_is_writable( $dir ) : ( '' !== $dir && wp_is_writable( dirname( $dir ) ) ),
+        'files'         => $files,
+        'lastError'     => get_option( 'nakama_snapshot_last_error', null ),
+        'retryWait'     => (bool) get_transient( 'nakama_snapshot_retry_wait' ),
+        'nextRefresh'   => ( $next = wp_next_scheduled( NAKAMA_SNAPSHOT_REFRESH_HOOK ) ) ? gmdate( 'c', $next ) : null,
+        'nextProducts'  => ( $next = wp_next_scheduled( NAKAMA_SNAPSHOT_PRODUCTS_HOOK ) ) ? gmdate( 'c', $next ) : null,
+        'cronDisabled'  => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
+        'productsApi'   => function_exists( 'nakama_products_list' ),
+        'heroManager'   => function_exists( 'nakama_hero_rest_get' ),
+    );
+}
+
+add_action( 'rest_api_init', function () {
+    register_rest_route( 'nakama/v1', '/snapshots-status', array(
+        array(
+            'methods'             => 'GET',
+            'callback'            => function () {
+                return rest_ensure_response( nakama_snapshots_status() );
+            },
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+        ),
+        array(
+            'methods'             => 'POST',
+            'callback'            => function () {
+                delete_transient( 'nakama_snapshot_retry_wait' );
+                $site = nakama_snapshots_regenerate_site_config();
+                $products = nakama_snapshots_regenerate_products();
+                $status = nakama_snapshots_status();
+                $status['regenerated'] = array( 'siteConfig' => $site, 'productLists' => $products );
+                return rest_ensure_response( $status );
+            },
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+        ),
+    ) );
+} );
 
 /** Borra un snapshot (el frontend vuelve a consultar el REST). */
 function nakama_snapshot_delete( $name ) {

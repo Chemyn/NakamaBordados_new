@@ -28,6 +28,7 @@ function wp_schedule_event( $timestamp, $recurrence, $hook ) { $GLOBALS['test_sc
 function get_transient( $key ) { return false; }
 function set_transient( $key, $value, $ttl ) { return true; }
 function get_terms( $args ) { return $GLOBALS['test_terms']; }
+function update_option( $key, $value, $autoload = null ) { $GLOBALS['test_options'][ $key ] = $value; return true; }
 
 final class WP_REST_Request {
     public $params = array();
@@ -79,6 +80,8 @@ function product_page( array $names ): array {
 // Los nombres de archivo no aceptan rutas.
 assert_same( '', nakama_snapshot_path( '../wp-config' ), 'rejects path traversal names' );
 assert_same( '', nakama_snapshot_path( 'Site_Config' ), 'rejects names outside [a-z0-9-]' );
+assert_same( false, nakama_snapshot_write( '../escape', array( 'x' => 1 ) ), 'refuses to write invalid names' );
+assert_same( '../escape', $GLOBALS['test_options']['nakama_snapshot_last_error']['snapshot'], 'records the failed snapshot for the admin diagnostic' );
 
 // Los listados coinciden con los parámetros que usa el frontend.
 $lists = nakama_snapshot_product_lists();
