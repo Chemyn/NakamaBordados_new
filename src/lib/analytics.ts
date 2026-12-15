@@ -168,7 +168,13 @@ export function trackInitiateCheckout(checkout: TrackedCheckout): void {
 export function trackLead(lead: { folio: string; product: string }): void {
   try {
     window.gtag?.('event', 'generate_lead', { lead_source: 'cotizador', quote_folio: lead.folio, quote_product: lead.product });
-    window.fbq?.('track', 'Lead', { content_name: `Cotización ${lead.product}`, content_category: 'cotizador' });
+    // Mismo ID que el Lead de servidor (nakama-meta-purchase.php) para que Meta los deduplique.
+    window.fbq?.(
+      'track',
+      'Lead',
+      { content_name: `Cotización ${lead.product}`, content_category: 'cotizador' },
+      { eventID: `nakama-lead-${lead.folio}` },
+    );
   } catch {
     // El tracking nunca debe romper el cotizador.
   }

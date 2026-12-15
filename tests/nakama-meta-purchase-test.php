@@ -113,6 +113,7 @@ class WC_Geolocation {
 }
 class FakeBillingCountries {
     public function get_countries(): array { return ['MX' => 'Mexico', 'US' => 'United States']; }
+    public function get_base_country(): string { return 'MX'; }
     public function get_states(string $country): array {
         return $country === 'MX' ? ['SON' => 'Sonora'] : ['CA' => 'California'];
     }
@@ -292,8 +293,8 @@ $_COOKIE = [];
 fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
 expect_same([], $jobs, 'Quote submission requires marketing consent.');
 
-$_COOKIE = ['nakama_marketing_consent' => 'accepted', 'nakama_meta_match_consent' => 'v1', '_fbp' => 'fb.1.1770000000000.12345'];
-$quote->billing = ['email' => 'quote@example.net', 'country' => 'MX'];
+$_COOKIE = ['nakama_marketing_consent' => 'accepted', 'nakama_meta_match_consent' => 'v2', '_fbp' => 'fb.1.1770000000000.12345'];
+$quote->billing = ['email' => ' Quote@Example.net ', 'phone' => '662 555 0199', 'first_name' => 'Ana', 'last_name' => 'Ruiz'];
 fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
 fire_hook('nakama_quote_request_submitted', $quote, 'NK-7654');
 expect_same([['nakama_meta_send_lead', [118, 0], 'nakama-meta', true]], $jobs, 'A newly submitted quote queues Lead once.');
@@ -314,7 +315,12 @@ expect_same('Lead', $lead['event_name'], 'The submitted quote uses the standard 
 expect_same('nakama-lead-NK-7654', $lead['event_id'], 'Lead is identified by its quote folio.');
 expect_same('https://nakamabordados.com/cotizador/', $lead['event_source_url'], 'Lead is attributed to the quote form.');
 expect_same('fb.1.1770000000000.12345', $lead['user_data']['fbp'], 'Use the browser ID saved with consent at submission.');
-expect_same(false, isset($lead['user_data']['em']), 'Billing match does not attach contact details to Lead.');
+expect_same([hash('sha256', 'quote@example.net')], $lead['user_data']['em'] ?? null, 'The v2 consent attaches the quote email to Lead.');
+expect_same([hash('sha256', '526625550199')], $lead['user_data']['ph'] ?? null, 'A national quote phone uses the store country code.');
+expect_same([hash('sha256', 'ana')], $lead['user_data']['fn'] ?? null, 'The v2 consent attaches the quote first name to Lead.');
+expect_same(false, isset($lead['user_data']['country']), 'Lead does not infer a country the customer never gave.');
+expect_same(false, isset($quote->get_meta('_nakama_meta_lead_tracking')['em']), 'Keep quote contact details out of the saved tracking snapshot.');
+
 expect_same(false, isset($lead['custom_data']), 'Quote requests send no sales value or catalog IDs.');
 
 $quote->status = 'processing';
@@ -403,6 +409,18 @@ expect_same(false, isset($usMatch['em']), 'Omit an invalid email.');
 expect_same([hash('sha256', '16505551212')], $usMatch['ph'], 'Use the country code for a US national number.');
 expect_same([hash('sha256', 'ca')], $usMatch['st'], 'Use the two-letter state code for the US.');
 expect_same([hash('sha256', '94043')], $usMatch['zp'], 'Use the first five US ZIP digits.');
+
+$jobs = [];
+$oldQuote = $orders[119] = new WC_Order(119);
+$oldQuote->status = 'on-hold';
+$oldQuote->update_meta_data('_nakama_quote_request', 'yes');
+$oldQuote->billing = ['email' => 'old@example.net', 'phone' => '6625550100'];
+$_COOKIE = ['nakama_marketing_consent' => 'accepted', 'nakama_meta_match_consent' => 'v1'];
+fire_hook('nakama_quote_request_submitted', $oldQuote, 'NK-7655');
+$replies = [['status' => 200, 'body' => '{"events_received":1}']];
+fire_hook('nakama_meta_send_lead', 119, 0);
+$oldLead = array_pop($requests)[1]['data'][0]['user_data'];
+expect_same(false, isset($oldLead['em']) || isset($oldLead['ph']), 'The v1 consent does not cover quote contact details.');
 
 echo "Nakama Meta Purchase and Lead tests passed.\n";
 }

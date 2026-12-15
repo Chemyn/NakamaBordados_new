@@ -14,7 +14,8 @@ export const CONSENT_EVENT = 'nakama:cookie-consent';
 
 const STORAGE_KEY = 'nakama_cookie_consent';
 const META_MATCH_KEY = 'nakama_meta_match_consent';
-const META_MATCH_VERSION = 'v1';
+// v2: el consentimiento cubre también las solicitudes del cotizador (Lead).
+const META_MATCH_VERSION = 'v2';
 
 function hasMetaMatchConsent(): boolean {
   try {

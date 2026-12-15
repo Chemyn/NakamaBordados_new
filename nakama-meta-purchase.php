@@ -164,6 +164,12 @@ function nakama_meta_purchase_can_fallback( $order ) {
         && (bool) $order->get_meta( '_nakama_meta_purchase_failed' );
 }
 
+/** v1 covered order billing data only; v2 also covers quote requests. */
+function nakama_meta_request_match_consent( $event ) {
+    $version = $_COOKIE['nakama_meta_match_consent'] ?? '';
+    return 'v2' === $version || ( 'purchase' === $event && 'v1' === $version ) ? 'yes' : 'no';
+}
+
 function nakama_meta_request_tracking() {
     if ( 'accepted' !== ( $_COOKIE['nakama_marketing_consent'] ?? '' ) ) {
         return null;
@@ -226,7 +232,7 @@ function nakama_meta_queue_purchase_from_confirmation( $order ) {
     // Preserve checkout attribution if the returning browser omits its click or browser ID.
     $saved = $order->get_meta( '_nakama_meta_checkout' );
     $order->update_meta_data( '_nakama_meta_checkout', array_replace( is_array( $saved ) ? $saved : array(), $tracking ) );
-    $order->update_meta_data( '_nakama_meta_purchase_match_consent', 'v1' === ( $_COOKIE['nakama_meta_match_consent'] ?? '' ) ? 'yes' : 'no' );
+    $order->update_meta_data( '_nakama_meta_purchase_match_consent', nakama_meta_request_match_consent( 'purchase' ) );
     nakama_meta_queue_order_event( $order, 'purchase' );
 }
 add_action( 'nakama_order_confirmation_viewed', 'nakama_meta_queue_purchase_from_confirmation' );
@@ -246,6 +252,7 @@ function nakama_meta_queue_quote_lead( $order, $folio ) {
     }
     $order->update_meta_data( '_nakama_meta_lead_tracking', $tracking );
     $order->update_meta_data( '_nakama_meta_lead_folio', $folio );
+    $order->update_meta_data( '_nakama_meta_lead_match_consent', nakama_meta_request_match_consent( 'lead' ) );
     nakama_meta_queue_order_event( $order, 'lead' );
 }
 add_action( 'nakama_quote_request_submitted', 'nakama_meta_queue_quote_lead', 10, 2 );
@@ -326,8 +333,8 @@ function nakama_meta_send_order_event( $order_id, $attempt, $event ) {
         $user_data['client_ip_address'] = $ip;
     }
 
-    if ( ! $is_lead && 'yes' === $order->get_meta( '_nakama_meta_purchase_match_consent' ) ) {
-        $user_data += nakama_meta_purchase_match_data( $order );
+    if ( 'yes' === $order->get_meta( $meta . '_match_consent' ) ) {
+        $user_data += nakama_meta_order_match_data( $order );
     }
 
     $event_data = array(
@@ -417,8 +424,8 @@ function nakama_meta_normalize_purchase_phone( $phone, $country ) {
     return preg_match( '/^[1-9][0-9]{7,14}$/D', $digits ) ? $digits : '';
 }
 
-/** Hash billing match fields for the server payload without storing them on the order. */
-function nakama_meta_purchase_match_data( $order ) {
+/** Hash billing or quote contact fields for the server payload without storing them on the order. */
+function nakama_meta_order_match_data( $order ) {
     $countries = WC()->countries;
     $country   = strtoupper( trim( $order->get_billing_country() ) );
     if ( ! isset( $countries->get_countries()[ $country ] ) ) {
@@ -440,7 +447,8 @@ function nakama_meta_purchase_match_data( $order ) {
 
     $normalized = array(
         'em'      => is_email( $email ) ? $email : '',
-        'ph'      => nakama_meta_normalize_purchase_phone( $order->get_billing_phone(), $country ),
+        // Quote requests carry no billing country: read a national number as the store's.
+        'ph'      => nakama_meta_normalize_purchase_phone( $order->get_billing_phone(), $country ?: $countries->get_base_country() ),
         'fn'      => $normalize_name( $order->get_billing_first_name() ),
         'ln'      => $normalize_name( $order->get_billing_last_name() ),
         'ct'      => $normalize_location( $order->get_billing_city() ),

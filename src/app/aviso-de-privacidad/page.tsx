@@ -85,7 +85,7 @@ export default function PrivacyPage() {
       <div className="nk-container" style={{ padding: '60px 24px' }}>
         <div style={{ maxWidth: '900px', margin: '0 auto', background: 'var(--nk-bg-card)', padding: 'clamp(20px, 5vw, 40px)', border: '2px solid #000', boxShadow: 'var(--nk-manga-shadow-lg)' }}>
           <p style={{ marginBottom: '8px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--nk-text-main)' }}>Aviso de Privacidad Integral</p>
-          <p style={{ marginBottom: '25px', fontStyle: 'italic', color: 'var(--nk-text-sec)' }}>Última actualización: 08 de diciembre de 2026</p>
+          <p style={{ marginBottom: '25px', fontStyle: 'italic', color: 'var(--nk-text-sec)' }}>Última actualización: 15 de diciembre de 2026</p>
 
           <Section n="1" title="Identidad y Domicilio del Responsable">
             <p style={{ ...pStyle, marginBottom: 0 }}>
@@ -157,7 +157,7 @@ export default function PrivacyPage() {
               Utilizamos <strong style={leadStyle}>cookies y otras tecnologías</strong> para analizar la navegación, mejorar su experiencia y medir la publicidad personalizada en plataformas como Facebook, Instagram y TikTok. Puede aceptar o rechazar las cookies opcionales en el aviso de la tienda y deshabilitarlas desde la configuración de su navegador.
             </p>
             <p style={{ ...pStyle, marginTop: '16px', marginBottom: 0 }}>
-              Si acepta el aviso de cookies actualizado y realiza un pedido, compartimos con <strong style={leadStyle}>Meta</strong> su nombre, apellidos, correo, teléfono, ciudad, estado, país y código postal disponibles en la facturación, transformados mediante SHA-256. Meta utiliza esos valores para cotejar el evento de compra y medir el rendimiento de los anuncios.
+              Si acepta el aviso de cookies actualizado y realiza un pedido o envía una solicitud desde el cotizador, compartimos con <strong style={leadStyle}>Meta</strong> su nombre, apellidos, correo, teléfono, ciudad, estado, país y código postal disponibles en la facturación o en la solicitud, transformados mediante SHA-256. Meta utiliza esos valores para cotejar los eventos de compra y de solicitud de cotización y medir el rendimiento de los anuncios.
             </p>
           </Section>
 

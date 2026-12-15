@@ -17,10 +17,19 @@ describe('consent for Meta purchase matching', () => {
     expect(document.cookie).not.toContain('nakama_meta_match_consent=');
   });
 
+  it('asks again after the v1 notice, which did not cover quote requests', () => {
+    localStorage.setItem('nakama_cookie_consent', 'accepted');
+    localStorage.setItem('nakama_meta_match_consent', 'v1');
+    syncCheckoutConsent(getCookieConsent());
+
+    expect(shouldShowCookieBanner()).toBe(true);
+    expect(document.cookie).not.toContain('nakama_meta_match_consent=');
+  });
+
   it('enables billing matching after acceptance and removes it after rejection', () => {
     setCookieConsent('accepted');
     expect(shouldShowCookieBanner()).toBe(false);
-    expect(document.cookie).toContain('nakama_meta_match_consent=v1');
+    expect(document.cookie).toContain('nakama_meta_match_consent=v2');
 
     setCookieConsent('rejected');
     expect(shouldShowCookieBanner()).toBe(false);

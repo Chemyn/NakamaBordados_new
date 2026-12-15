@@ -38,7 +38,12 @@ describe('eventos del embudo', () => {
     trackLead({ folio: 'NK-1234', product: 'gorras' });
 
     expect(gtag).toHaveBeenCalledWith('event', 'generate_lead', expect.objectContaining({ quote_folio: 'NK-1234' }));
-    expect(fbq).toHaveBeenCalledWith('track', 'Lead', expect.objectContaining({ content_category: 'cotizador' }));
+    expect(fbq).toHaveBeenCalledWith(
+      'track',
+      'Lead',
+      expect.objectContaining({ content_category: 'cotizador' }),
+      { eventID: 'nakama-lead-NK-1234' },
+    );
   });
 
   it('solo mide búsquedas de 3 caracteres o más', () => {
