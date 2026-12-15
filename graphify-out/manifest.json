@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "src/app/aviso-de-privacidad/page.tsx": {
-    "mtime": 1796955719.7941043,
-    "seen": 1796955953.1171508,
-    "ast_hash": "39318f17ab99616a2f61c2b77dfcb78c",
+    "mtime": 1797303186.902485,
+    "seen": 1797303296.6527216,
+    "ast_hash": "77187301d5c4fbc8e56496b24f6978c1",
     "semantic_hash": ""
   },
   "src/app/cart/page.tsx": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "src/app/context/LanguageContext.tsx": {
-    "mtime": 1796955719.8141055,
-    "seen": 1796955953.1171987,
-    "ast_hash": "ec97df30a03c90925e9f062728448564",
+    "mtime": 1797303186.906001,
+    "seen": 1797303296.6527798,
+    "ast_hash": "cbdd690b976c037b5e3bafd88025e884",
     "semantic_hash": ""
   },
   "src/app/cotizador/App.tsx": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "src/lib/analytics.ts": {
-    "mtime": 1797004741.632871,
-    "seen": 1797007128.2841356,
-    "ast_hash": "326354279884112372970c7bdf7cc279",
+    "mtime": 1797303186.9110005,
+    "seen": 1797303296.652879,
+    "ast_hash": "bac3509fa01cdc51a0128d5446b0f64c",
     "semantic_hash": ""
   },
   "src/lib/api-host.ts": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "src/lib/cookie-consent.ts": {
-    "mtime": 1796955719.8433907,
-    "seen": 1796955953.1172945,
-    "ast_hash": "e6314e18113b9ba471a3589632ef9c38",
+    "mtime": 1797303186.914753,
+    "seen": 1797303296.6528866,
+    "ast_hash": "23f5b0c8492c871527d216b157a5ef67",
     "semantic_hash": ""
   },
   "src/lib/currency-rate.test.ts": {
@@ -4566,9 +4566,9 @@
     "semantic_hash": ""
   },
   "nakama-meta-purchase.php": {
-    "mtime": 1796955719.7851057,
-    "seen": 1796955953.1164079,
-    "ast_hash": "3bebbbf2811e76b5fb9f8712a39f6f85",
+    "mtime": 1797303186.9000034,
+    "seen": 1797303296.651791,
+    "ast_hash": "1d8e31dcbd70028056f3874d9a7da6c2",
     "semantic_hash": ""
   },
   "nakama-sales-carts-admin.php": {
@@ -8832,9 +8832,9 @@
     "semantic_hash": ""
   },
   "src/lib/cookie-consent.test.ts": {
-    "mtime": 1796955719.8424072,
-    "seen": 1796955953.1172936,
-    "ast_hash": "d42b999065b385255be75b0bde29fee5",
+    "mtime": 1797303186.9135132,
+    "seen": 1797303296.6528854,
+    "ast_hash": "7dc365c69a30223ace28101774e75950",
     "semantic_hash": ""
   },
   "tests/nakama-checkout-restock-test.php": {
@@ -8844,15 +8844,15 @@
     "semantic_hash": ""
   },
   "tests/nakama-meta-purchase-test.php": {
-    "mtime": 1796955719.8496897,
-    "seen": 1796955953.1173673,
-    "ast_hash": "184f8f12679d8db0693e84bdd3f80d73",
+    "mtime": 1797303186.9180224,
+    "seen": 1797303296.6529813,
+    "ast_hash": "5f57047adbf67d6c0a58c9d582cc0b74",
     "semantic_hash": ""
   },
   "docs/operations/meta-purchase.md": {
-    "mtime": 1796955719.772107,
-    "seen": 1796955953.1174107,
-    "ast_hash": "8f1e3952bdeba8da5e30a9ad66fd8a43",
+    "mtime": 1797303186.7986577,
+    "seen": 1797303296.6530309,
+    "ast_hash": "eedbaefd7512721ebde3637116c93826",
     "semantic_hash": ""
   },
   "nakama-cotizacion-lead/.codex/skills/graphify/SKILL.md": {
@@ -14064,9 +14064,9 @@
     "semantic_hash": ""
   },
   "src/lib/analytics.test.ts": {
-    "mtime": 1797004648.1049683,
-    "seen": 1797007128.284133,
-    "ast_hash": "7372ea1410acd3c3010f4059414ee64b",
+    "mtime": 1797303186.909001,
+    "seen": 1797303296.6528778,
+    "ast_hash": "af7e459ec189aae2ff366de2a8dca0aa",
     "semantic_hash": ""
   },
   "src/lib/product-seo.test.ts": {
@@ -14244,9 +14244,9 @@
     "semantic_hash": ""
   },
   ".claude/launch.json": {
-    "mtime": 1797028690.6777716,
-    "seen": 1797029567.9116812,
-    "ast_hash": "b364708ee9cbadad049be3acd59fd7f9",
+    "mtime": 1797303193.5111344,
+    "seen": 1797303296.651196,
+    "ast_hash": "b2c8e549e040117b6105368e93aaf432",
     "semantic_hash": ""
   },
   ".claude/settings.local.json": {
