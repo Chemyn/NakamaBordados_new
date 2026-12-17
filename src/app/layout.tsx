@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata, Viewport } from "next";
-import { Inter, Teko } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -15,20 +15,17 @@ import CookieBanner from "./components/CookieBanner";
 import BuildUpdateNotice from "./components/BuildUpdateNotice";
 import AffiliateReferralCapture from "./components/AffiliateReferralCapture";
 
-// Fuentes autoalojadas por next/font en el build (sin petición a Google en
-// runtime ni @import encadenado en el CSS). Mismos pesos que el antiguo
-// @import; se exponen como variables CSS (--font-inter / --font-teko) que usan
-// globals.css y los estilos en línea.
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "800"],
+// Las fuentes locales se precargan desde el sitio sin depender de Google durante la compilación.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-inter",
 });
 
-const teko = Teko({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const teko = localFont({
+  src: "./fonts/teko-latin.woff2",
+  weight: "300 700",
   display: "swap",
   variable: "--font-teko",
 });
