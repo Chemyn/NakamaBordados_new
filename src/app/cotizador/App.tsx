@@ -590,9 +590,6 @@ _Adjunto se encuentra el PDF de la cotización formal y el archivo ZIP con todas
             email: clientDetails.email,
             phone: clientDetails.phone,
             summary: summaryText,
-            garment_models: activeProduct === 'ropa'
-              ? [...new Set(garmentList.length ? garmentList.map(({ model }) => model) : [ropaConfig.model])]
-              : [],
           }),
         });
       } catch (e) {
