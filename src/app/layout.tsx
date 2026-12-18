@@ -83,6 +83,13 @@ export const metadata: Metadata = {
     description: "El puente entre la cultura anime y el streetwear de alta gama. Bordados de alta densidad y estampados exclusivos.",
     images: ["https://nakamabordados.com/og-banner.png"],
   },
+  // Verificación del dominio en Meta Business: genera
+  // <meta name="facebook-domain-verification" content="..."> en el <head>.
+  verification: {
+    other: {
+      "facebook-domain-verification": "2xifn06ttl4knzy6phm6cpsj34yypu",
+    },
+  },
 };
 
 export default function RootLayout({
