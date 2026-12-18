@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "nakama-checkout-tools.php": {
-    "mtime": 1797025957.4375083,
-    "seen": 1797029567.9118419,
-    "ast_hash": "90fbdebd5b454f2acd6087cc5cafee15",
+    "mtime": 1797529835.6425257,
+    "seen": 1797530302.4664278,
+    "ast_hash": "b0e674692bd8942c23861c83ca77e829",
     "semantic_hash": ""
   },
   "nakama-discounts/assets/js/checkout.js": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "scripts/prepare-static-deployment.mjs": {
-    "mtime": 1797026751.1892893,
-    "seen": 1797029567.913476,
-    "ast_hash": "d27e3e0de345b896e5acd0740bf18cb5",
+    "mtime": 1797529837.287661,
+    "seen": 1797530302.470232,
+    "ast_hash": "c40552831a0f2a2a0404c362a1f5ed23",
     "semantic_hash": ""
   },
   "src/app/HomeClientPage.tsx": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "src/app/cotizador/App.tsx": {
-    "mtime": 1797004741.6281598,
-    "seen": 1797007128.283935,
-    "ast_hash": "9ffe6fcc54d395c6e89f506058772f92",
+    "mtime": 1797529836.1621742,
+    "seen": 1797530302.470413,
+    "ast_hash": "ab42b9f99088d52b0cbafc63aab926db",
     "semantic_hash": ""
   },
   "src/app/cotizador/components/AuthGateModal.tsx": {
@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1797026308.2853527,
-    "seen": 1797029567.913617,
-    "ast_hash": "2f75872ac5bd63275785a89aed2aca9e",
+    "mtime": 1797562940.986905,
+    "seen": 1797563049.800986,
+    "ast_hash": "14692fe4e8431224f30baffdfc7083f5",
     "semantic_hash": ""
   },
   "src/app/mi-cuenta/AccountColors.test.ts": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "tests/prepare-static-deployment.test.mjs": {
-    "mtime": 1797026751.21952,
-    "seen": 1797029567.913828,
-    "ast_hash": "154b5a2304bc011dfe938c3d3123360f",
+    "mtime": 1797529837.9575238,
+    "seen": 1797530302.4708142,
+    "ast_hash": "400033d7814f57a63cb562c66bdee813",
     "semantic_hash": ""
   },
   "tests/production-pdf-batch.test.ts": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "nakama-checkout-restock.php": {
-    "mtime": 1796955741.3752148,
-    "seen": 1796955953.1160386,
-    "ast_hash": "3da71c45c6540e56411bae79074063f2",
+    "mtime": 1797529823.1977608,
+    "seen": 1797530302.4664257,
+    "ast_hash": "1b3f5df49cebeda24796ff95a592baab",
     "semantic_hash": ""
   },
   "nakama-cotizacion-lead/.codex/hooks.json": {
@@ -8838,9 +8838,9 @@
     "semantic_hash": ""
   },
   "tests/nakama-checkout-restock-test.php": {
-    "mtime": 1796955864.2772317,
-    "seen": 1796955953.1173577,
-    "ast_hash": "4281dfecd139a1b74a8bcf722fa980c2",
+    "mtime": 1797529856.7460127,
+    "seen": 1797530302.4707546,
+    "ast_hash": "0d9d716dabf3da63d39bcff7b50566ff",
     "semantic_hash": ""
   },
   "tests/nakama-meta-purchase-test.php": {
@@ -14343,6 +14343,18 @@
     "mtime": 1797043179.7509851,
     "seen": 1797043733.679564,
     "ast_hash": "4c9dedaa3c71e21f435506f52926ca57",
+    "semantic_hash": ""
+  },
+  "src/app/fonts/inter-OFL.txt": {
+    "mtime": 1797530398.2549794,
+    "seen": 1797531021.1615245,
+    "ast_hash": "b2dfdd1bdce4563ca13246f84faffc09",
+    "semantic_hash": ""
+  },
+  "src/app/fonts/teko-OFL.txt": {
+    "mtime": 1797530398.2589798,
+    "seen": 1797531021.1615295,
+    "ast_hash": "54b8cd7fcd0a60fa31a2b2393157b5cd",
     "semantic_hash": ""
   }
 }
